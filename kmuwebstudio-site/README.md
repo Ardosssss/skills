@@ -222,6 +222,9 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 
 ## Hochladen per FTP
 
+**Live-Server bei Infomaniak: alles in einem Ordner.** Auf kmuwebstudio.ch liegen alle Dateien ohne Unterordner direkt im Hauptverzeichnis. Dafür gibt es eine flache Fassung dieses Ordners: Alle Dateien liegen nebeneinander, und die Verweise zeigen ohne `assets/…` direkt auf die Dateinamen (`site.css`, `site.js`, `kws-logo-white.svg`, `kws-beach-waves.mp4`, `hkba-desktop-lang.webp` usw.; in `site.css` die Schriften und das Hero-Bild ebenso). Die Dateinamen sind dafür alle eindeutig. Die Versionsnummern `site.css?v=…` und `site.js?v=…` werden aus dem Inhalt der flachen Dateien neu berechnet. Nach einer Änderung hier die flache Fassung neu erzeugen und die geänderten Dateien hochladen.
+
+
 Alles in diesem Ordner gehört auf den Server, ausser `README.md`:
 
 - die sieben Seiten (`index.html`, `angebot.html`, `ablauf.html`, `referenzen.html`, `kontakt.html`, `impressum.html`, `datenschutz.html`),
