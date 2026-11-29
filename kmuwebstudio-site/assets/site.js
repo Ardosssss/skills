@@ -713,6 +713,28 @@
     window.addEventListener("resize", function () { pillTo(currentLink, true); });
   }
 
+  /* ---------- Buttons zeigen ihren Effekt einmal von selbst ----------
+     Sonst sieht man ihn nur mit der Maus. So auch am Handy und am Tablet:
+     einmal pro Seitenaufruf, wenn der Button ganz im Bild ist. Die Kopfzeile
+     macht nicht mit, damit nicht jede Seite gleich losblinkt. */
+
+  if ("IntersectionObserver" in window) {
+    var peekWatch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        peekWatch.unobserve(el);
+        window.setTimeout(function () {
+          el.classList.add("is-peek");
+          window.setTimeout(function () { el.classList.remove("is-peek"); }, 1900);
+        }, 1200);
+      });
+    }, { threshold: 0.9 });
+    $$("main .button--kws, main .button--chat, main .button--send").forEach(function (el) {
+      peekWatch.observe(el);
+    });
+  }
+
   /* ---------- Erklärbilder anhalten ----------
      Sie laufen länger als fünf Sekunden; ein Knopf hält sie an (WCAG 2.2.2). */
 

@@ -5444,6 +5444,64 @@ html:has(.anfrage[open]) {
   background: #fff;
 }
 
+/* ---------- Einmal von selbst: dieselben Effekte wie mit der Maus (Klasse .is-peek) ---------- */
+
+.button--chat.is-peek .icon--go {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.button--chat.is-peek .chat-bubble {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button--kws.is-peek .kws-btn__label {
+    opacity: 0;
+    transform: translateX(118%);
+  }
+
+  .button--kws.is-peek .kws-btn__reveal {
+    transform: none;
+    transition-delay: 60ms;
+  }
+
+  .button--kws.is-peek .kws-mark {
+    transform: none;
+    transition-delay: 140ms;
+  }
+
+  .button--kws.is-peek .icon--go {
+    animation: none;
+  }
+
+  .button--chat.is-peek .chat-bubble i {
+    animation: typing 1s ease-in-out infinite;
+  }
+
+  .button--chat.is-peek .chat-bubble i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .button--chat.is-peek .chat-bubble i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .button--send.is-peek .icon--send {
+    animation: plane-go 760ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button--kws.is-peek .kws-btn__label {
+    opacity: 0;
+  }
+
+  .button--kws.is-peek .kws-btn__reveal {
+    opacity: 1;
+  }
+}
+
 @keyframes typing {
   0%,
   60%,
