@@ -673,8 +673,9 @@
 
   /* ---------- Navigation: Eine Kapsel gleitet zum Link unter der Maus ---------- */
 
+  /* Auch mit «Bewegung reduzieren»: Die Kapsel springt dann ohne Gleiten (siehe CSS). */
   var navBar = $(".nav");
-  if (navBar && finePointer.matches && !reduceMotion.matches) {
+  if (navBar && window.matchMedia("(any-hover: hover)").matches) {
     var pill = document.createElement("span");
     var currentLink = $('a[aria-current="page"]', navBar);
     pill.className = "nav__pill";

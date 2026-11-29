@@ -5388,7 +5388,7 @@ html:has(.anfrage[open]) {
   display: none;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .button--kws:hover .kws-btn__label {
     opacity: 0;
     transform: translateX(118%);
@@ -5473,7 +5473,7 @@ html:has(.anfrage[open]) {
   transform: scale(1);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .button--chat:hover .icon--go {
     opacity: 0;
     transform: scale(0.4);
@@ -5556,7 +5556,7 @@ html:has(.anfrage[open]) {
   transform: translate(-50%, 0) scale(1);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .has-tip:hover .tip {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
@@ -5598,7 +5598,7 @@ html:has(.anfrage[open]) {
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .button--send:hover .icon--send {
     animation: plane-go 760ms var(--ease-out);
   }
@@ -5659,7 +5659,7 @@ html:has(.anfrage[open]) {
   animation-play-state: running;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .button--glass:hover::before {
     opacity: 1;
     animation-play-state: running;
@@ -5668,7 +5668,7 @@ html:has(.anfrage[open]) {
 
 /* ---------- Häufige Fragen: Das Plus dreht sich zum Öffnen ---------- */
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .faq__q:not([aria-expanded="true"]):hover i {
     transform: rotate(90deg);
     border-color: var(--blue);
@@ -5696,7 +5696,7 @@ html:has(.anfrage[open]) {
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .choice:hover .choice__icon {
     animation: choice-pop 560ms var(--ease-out);
   }
@@ -5732,7 +5732,7 @@ html:has(.anfrage[open]) {
   transform: scaleX(1);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .footer__nav a:hover::after,
   .footer__legal a:hover::after {
     transform: scaleX(1);
@@ -5742,9 +5742,6 @@ html:has(.anfrage[open]) {
 /* ---------- Bewegung reduzieren ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .kws-btn__label,
-  .kws-btn__reveal,
-  .kws-mark,
   .chat-bubble,
   .tip,
   .nav__pill,
@@ -5757,209 +5754,44 @@ html:has(.anfrage[open]) {
   .button--glass::before {
     animation: none !important;
   }
+
+  /* KWS-Button: Das Zeichen wird eingeblendet statt hereingeschoben */
+  .kws-btn__reveal,
+  .kws-mark {
+    transform: none;
+  }
+
+  .kws-btn__reveal {
+    opacity: 0;
+  }
+
+  .kws-btn__label,
+  .kws-btn__reveal {
+    transition: opacity 180ms ease;
+  }
 }
 
-/* ==========================================================
-   Grosse Bildschirme: Die Seite nutzt die ganze Breite.
-   Bis 1440 px bleibt alles wie gehabt. Darüber reicht der Inhalt
-   bis an die Ränder (120 bis 220 px Abstand), und Schrift, Abstände
-   und Knöpfe wachsen gleichmässig mit, vom Full-HD-Monitor bis zum
-   Curved-Bildschirm mit 3440 px. So steht nichts als kleine Insel
-   in der Mitte.
-   ========================================================== */
-
-@media (min-width: 1441px) {
-  :root {
-    --shell: 100%;
-    --gutter: clamp(120px, 6.25vw, 220px);
-    --section: clamp(148px, calc(148px + (100vw - 1440px) * 0.04), 240px);
-    --header-h: clamp(76px, calc(76px + (100vw - 1440px) * 0.008), 92px);
+@media (any-hover: hover) and (prefers-reduced-motion: reduce) {
+  .button--kws:hover .kws-btn__label {
+    opacity: 0;
   }
 
-  body {
-    font-size: clamp(17px, calc(17px + (100vw - 1440px) * 0.0015), 20px);
+  .button--kws:hover .kws-btn__reveal {
+    opacity: 1;
   }
 
-  /* Kopfzeile */
-  .brand img {
-    width: clamp(199px, calc(199px + (100vw - 1440px) * 0.045), 290px);
-    height: auto;
+  .button--kws:hover .icon--go {
+    animation: none;
   }
 
-  .nav a {
-    padding-inline: clamp(14px, calc(14px + (100vw - 1440px) * 0.004), 22px);
-    font-size: clamp(15px, calc(15px + (100vw - 1440px) * 0.0015), 18px);
+  /* Papierflieger: blinkt kurz auf statt wegzufliegen */
+  .button--send:hover .icon--send {
+    animation: plane-blink 600ms ease;
   }
+}
 
-  /* Knöpfe und Links */
-  .button {
-    min-height: clamp(54px, calc(54px + (100vw - 1440px) * 0.005), 66px);
-    padding-inline: clamp(26px, calc(26px + (100vw - 1440px) * 0.006), 38px);
-    font-size: clamp(15px, calc(15px + (100vw - 1440px) * 0.0015), 18px);
-  }
-
-  .button--sm {
-    min-height: clamp(44px, calc(44px + (100vw - 1440px) * 0.004), 54px);
-    padding-inline: clamp(20px, calc(20px + (100vw - 1440px) * 0.004), 28px);
-    font-size: clamp(14px, calc(14px + (100vw - 1440px) * 0.0015), 17px);
-  }
-
-  .text-link {
-    font-size: clamp(15px, calc(15px + (100vw - 1440px) * 0.0015), 18px);
-  }
-
-  .eyebrow {
-    font-size: clamp(13px, calc(13px + (100vw - 1440px) * 0.0012), 16px);
-  }
-
-  /* Überschriften (die Hero-Überschrift ist ein h1.display und wächst mit diesen) */
-  h2.display {
-    font-size: clamp(76px, calc(76px + (100vw - 1440px) * 0.03), 136px);
-  }
-
-  h1.display,
-  .contact h2.display {
-    font-size: clamp(88px, calc(88px + (100vw - 1440px) * 0.035), 160px);
-  }
-
-  .manifesto h2 {
-    font-size: clamp(116px, calc(116px + (100vw - 1440px) * 0.04), 196px);
-  }
-
-  .legal-content h1 {
-    font-size: clamp(92px, calc(92px + (100vw - 1440px) * 0.03), 150px);
-  }
-
-  .finale .display {
-    font-size: clamp(92px, calc(92px + (100vw - 1440px) * 0.035), 164px);
-  }
-
-  .next .display {
-    font-size: clamp(84px, calc(84px + (100vw - 1440px) * 0.035), 156px);
-  }
-
-  .showcase__head .display {
-    font-size: clamp(66px, calc(66px + (100vw - 1440px) * 0.028), 122px);
-  }
-
-  .showcase__colhead {
-    font-size: clamp(32px, calc(32px + (100vw - 1440px) * 0.01), 52px);
-  }
-
-  .config__step h3 {
-    font-size: clamp(36px, calc(36px + (100vw - 1440px) * 0.008), 52px);
-  }
-
-  .faq__q {
-    font-size: clamp(23px, calc(23px + (100vw - 1440px) * 0.005), 32px);
-  }
-
-  .price-card__price strong {
-    font-size: clamp(128px, calc(128px + (100vw - 1440px) * 0.02), 168px);
-  }
-
-  .price-tag {
-    width: clamp(264px, calc(264px + (100vw - 1440px) * 0.05), 360px);
-  }
-
-  /* Fliesstext: etwas grösser, Zeilen dürfen länger werden */
-  .lead,
-  .legal-content__intro {
-    font-size: clamp(19px, calc(19px + (100vw - 1440px) * 0.0035), 26px);
-  }
-
-  .hero__lead {
-    max-width: calc(580px + (100vw - 1440px) * 0.2);
-    font-size: clamp(21px, calc(21px + (100vw - 1440px) * 0.0035), 28px);
-  }
-
-  .offer__copy .lead,
-  .manifesto .lead,
-  .finale .lead {
-    max-width: calc(560px + (100vw - 1440px) * 0.2);
-  }
-
-  .contact-page__grid .lead {
-    max-width: calc(520px + (100vw - 1440px) * 0.2);
-  }
-
-  .faq__a p {
-    max-width: calc(620px + (100vw - 1440px) * 0.2);
-  }
-
-  .manifesto__inner {
-    max-width: calc(920px + (100vw - 1440px) * 0.35);
-  }
-
-  .next__inner {
-    max-width: calc(900px + (100vw - 1440px) * 0.35);
-  }
-
-  .footer__top p {
-    max-width: calc(420px + (100vw - 1440px) * 0.12);
-  }
-
-  .legal-content > * {
-    max-width: calc(760px + (100vw - 1440px) * 0.15);
-  }
-
-  .legal-content p,
-  .legal-content address,
-  .legal-list li,
-  .legal-summary li {
-    font-size: clamp(17px, calc(17px + (100vw - 1440px) * 0.0015), 20px);
-  }
-
-  /* Referenzen: Abstände und Beschriftung wachsen mit den Geräten */
-  .showcase__board {
-    row-gap: clamp(80px, calc(80px + (100vw - 1440px) * 0.02), 120px);
-    column-gap: clamp(32px, calc(32px + (100vw - 1440px) * 0.016), 64px);
-  }
-
-  .device__caption strong {
-    font-size: clamp(22px, calc(22px + (100vw - 1440px) * 0.008), 36px);
-  }
-
-  .device__caption small {
-    font-size: clamp(12px, calc(12px + (100vw - 1440px) * 0.0015), 15px);
-  }
-
-  .device__caption .text-link {
-    font-size: clamp(14px, calc(14px + (100vw - 1440px) * 0.0015), 17px);
-  }
-
-  /* Datenschutz: Das Inhaltsverzeichnis steht rechts daneben und bleibt beim Lesen sichtbar */
-  .legal-content:has(.legal-toc) {
-    display: grid;
-    grid-template-columns: minmax(0, calc(760px + (100vw - 1440px) * 0.15)) minmax(280px, 420px);
-    column-gap: clamp(64px, calc(64px + (100vw - 1440px) * 0.05), 180px);
-    align-items: start;
-  }
-
-  .legal-content:has(.legal-toc) > * {
-    grid-column: 1;
-  }
-
-  .legal-content:has(.legal-toc) > .legal-toc {
-    position: sticky;
-    top: calc(var(--header-h) + 32px);
-    grid-column: 2;
-    grid-row: 1 / span 30;
-    margin-top: 0;
-    padding: 28px 30px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-  }
-
-  .legal-content:has(.legal-toc) > .legal-toc ol {
-    columns: 1;
-  }
-
-  /* Erklärbilder im Angebot: wachsen in der Höhe mit, damit sie nicht gestaucht werden */
-  .art {
-    height: auto;
-    min-height: 220px;
-    aspect-ratio: 16 / 10;
+@keyframes plane-blink {
+  50% {
+    opacity: 0.25;
   }
 }
