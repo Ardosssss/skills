@@ -199,6 +199,14 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 - **EU-Vertreter (Art. 27 DSGVO):** Richtet sich das Angebot gezielt an Kundschaft in der EU, ist ein Vertreter in der EU nötig, ausser die Bearbeitung erfolgt nur gelegentlich und ohne nennenswertes Risiko. Bei einzelnen Anfragen aus der EU ist das in der Regel nicht der Fall.
 - **Verzeichnis der Bearbeitungstätigkeiten:** Nach DSG sind Unternehmen mit weniger als 250 Mitarbeitenden befreit, wenn ihre Datenbearbeitung nur ein geringes Risiko mit sich bringt (Art. 12 Abs. 5 DSG, Einzelheiten in der Datenschutzverordnung). Nach DSGVO (Art. 30 Abs. 5) gilt die Ausnahme nur bei gelegentlicher Bearbeitung; regelmässige Kundenanfragen fallen nicht darunter. Ein kurzes Verzeichnis (Anfragen, Kundendaten, Buchhaltung) schadet nicht.
 
+## Breite Bildschirme
+
+Bis 1440 px Breite bleibt der Inhalt in einer Spalte von höchstens 1200 px. Darüber reicht er bis an die Ränder: Der Abstand zum Rand wächst von 120 auf höchstens 220 px, und Überschriften, Fliesstext, Knöpfe, Abstände und die Referenz-Geräte wachsen gleichmässig mit, vom Full-HD-Monitor (1920 px) über 2560 px bis zum Curved-Bildschirm (3440 px). Fliesstexte behalten eine lesbare Zeilenlänge. Auf der Datenschutz-Seite steht das Inhaltsverzeichnis auf breiten Bildschirmen rechts daneben und bleibt beim Lesen sichtbar. Die Regeln stehen am Ende von `assets/site.css` unter «Grosse Bildschirme».
+
+Typische Breiten: Handy bis 720 px, Tablet 721 bis 1040 px, Laptop und Desktop 1041 bis 1440 px, Full HD 1920 px, QHD 2560 px, Ultrawide/Curved 2560 × 1080 und 3440 × 1440 px. 4K-Bildschirme sind meist auf 150 bis 200 % skaliert und verhalten sich dann wie 1920 bis 2560 px.
+
+Hinweis: Das Hero-Video hat 1280 × 720 Pixel. Auf sehr breiten Bildschirmen wirkt es etwas weich; eine Fassung mit 1920 oder 2560 Pixel Breite wäre dort schärfer.
+
 ## Bedienung und Zugänglichkeit
 
 - Geprüft mit axe-core 4.10 nach WCAG 2.2 Stufe A und AA sowie Best Practices, auf allen sieben Seiten am Computer und am Handy: keine Verstösse. Dazu ein Tastaturtest: Jeder Tabulator-Stopp hat einen sichtbaren Fokusrahmen und ist im Bild.
