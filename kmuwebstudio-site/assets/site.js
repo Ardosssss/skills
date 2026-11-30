@@ -24,6 +24,10 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* Maus vorhanden? Das Skript im Kopf der Seite setzt .has-mouse an <html>:
+     nach der Geräte-Angabe oder bei der ersten echten Mausbewegung (Ereignis «kws-mouse»). */
+  var hasMouse = function () { return document.documentElement.classList.contains("has-mouse"); };
+
   /* ---------- Kopfzeile ---------- */
 
   var header = $("#header");
@@ -134,7 +138,6 @@
      – Ohne Maus (Handy, Tablet): Jede Seite läuft beim Vorbeiscrollen
        durch. Bei «Bewegung reduzieren» bleibt sie stehen. */
 
-  var mouseQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
   var siteHeader = $(".site-header");
 
   $$("[data-showcase]").forEach(function (showcase) {
@@ -374,7 +377,7 @@
     /* ---- Darstellung wählen ---- */
 
     var applyMode = function () {
-      var next = mouseQuery.matches ? "mouse" : reduceMotion.matches ? "still" : "touch";
+      var next = hasMouse() ? "mouse" : reduceMotion.matches ? "still" : "touch";
       if (next === mode) return;
       setLive(null);
       mode = next;
@@ -407,7 +410,7 @@
       card.desk.img.addEventListener("load", remeasure);
       card.phone.img.addEventListener("load", remeasure);
     });
-    mouseQuery.addEventListener("change", applyMode);
+    window.addEventListener("kws-mouse", applyMode);
     reduceMotion.addEventListener("change", applyMode);
     applyMode();
   });
@@ -530,8 +533,6 @@
      Maus-Effekte nur mit Maus.
      ========================================================== */
 
-  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-
   /* ---------- Überschriften Wort für Wort ---------- */
 
   var splitWords = function (heading) {
@@ -636,10 +637,11 @@
 
   /* ---------- Buttons ziehen leicht zur Maus ---------- */
 
-  if (finePointer.matches && !reduceMotion.matches) {
+  if (!reduceMotion.matches) {
     $$(".button--primary, .button--glass, .button--light, [data-magnet]").forEach(function (el) {
       var pull = el.hasAttribute("data-magnet") ? 0.3 : 0.16;
       el.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
         var rect = el.getBoundingClientRect();
         var x = (event.clientX - rect.left - rect.width / 2) * pull;
         var y = (event.clientY - rect.top - rect.height / 2) * pull;
@@ -652,6 +654,7 @@
     $$("[data-tilt]").forEach(function (card) {
       var settle = 0;
       card.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
         var rect = card.getBoundingClientRect();
         var x = (event.clientX - rect.left) / rect.width - 0.5;
         var y = (event.clientY - rect.top) / rect.height - 0.5;
@@ -675,7 +678,8 @@
 
   /* Auch mit «Bewegung reduzieren»: Die Kapsel springt dann ohne Gleiten (siehe CSS). */
   var navBar = $(".nav");
-  if (navBar && window.matchMedia("(any-hover: hover)").matches) {
+  var startPill = function () {
+    if (!navBar || navBar.classList.contains("has-pill")) return;
     var pill = document.createElement("span");
     var currentLink = $('a[aria-current="page"]', navBar);
     pill.className = "nav__pill";
@@ -711,7 +715,11 @@
       if (!navBar.contains(event.relatedTarget)) pillTo(currentLink);
     });
     window.addEventListener("resize", function () { pillTo(currentLink, true); });
-  }
+    var under = $("a:hover", navBar);
+    if (under) pillTo(under);
+  };
+  if (hasMouse()) startPill();
+  window.addEventListener("kws-mouse", function () { if (hasMouse()) startPill(); });
 
   /* ---------- Erklärbilder anhalten ----------
      Sie laufen länger als fünf Sekunden; ein Knopf hält sie an (WCAG 2.2.2). */
@@ -740,9 +748,10 @@
 
   /* ---------- Lichtpunkt unter dem Mauszeiger ---------- */
 
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion.matches) {
+  if (!reduceMotion.matches) {
     $$(".price-card").forEach(function (card) {
       card.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
         var rect = card.getBoundingClientRect();
         card.style.setProperty("--mx", (event.clientX - rect.left).toFixed(0) + "px");
         card.style.setProperty("--my", (event.clientY - rect.top).toFixed(0) + "px");

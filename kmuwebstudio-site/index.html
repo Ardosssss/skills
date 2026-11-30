@@ -17,8 +17,27 @@
 <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/oswald-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-semibold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=465aed7890">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="assets/site.css?v=6996a3cf61">
+<script>
+(function (d) {
+  var c = d.classList, key = "kws-maus";
+  c.add("js");
+  /* Maus erkennen: an der Geräte-Angabe oder an der ersten echten Mausbewegung.
+     Manche Laptops melden «kein Darüberfahren», obwohl eine Maus dran ist.
+     Tippen auf den Bildschirm schaltet die Maus-Effekte wieder aus. */
+  try { if (sessionStorage.getItem(key) === "1") c.add("has-mouse"); } catch (e) {}
+  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) c.add("has-mouse");
+  var seen = function (event) {
+    var mouse = event.pointerType === "mouse";
+    if (mouse === c.contains("has-mouse")) return;
+    c.toggle("has-mouse", mouse);
+    try { sessionStorage.setItem(key, mouse ? "1" : "0"); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("kws-mouse")); } catch (e) {}
+  };
+  window.addEventListener("pointermove", seen, { passive: true });
+  window.addEventListener("pointerdown", seen, { passive: true });
+})(document.documentElement);
+</script>
 </head>
 <body>
 
@@ -372,7 +391,7 @@
       <div data-reveal style="--i:1">
         <a class="orb" href="kontakt.html#anfrage" data-anfrage data-magnet>
           <svg class="orb__ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="orb-path" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs><text><textPath href="#orb-path" textLength="508" lengthAdjust="spacing">PROJEKT STARTEN · CHF 500.– FIXPREIS · PERSÖNLICH ·</textPath></text></svg>
-          <span class="orb__core">Anfrage<br>senden <svg class="icon icon--go"><use href="#i-go"/></svg></span>
+          <span class="orb__core"><span class="orb__label">Anfrage<br>senden <svg class="icon icon--go"><use href="#i-go"/></svg></span><span class="orb__reveal" aria-hidden="true"><svg class="kws-mark" viewBox="9 9 446 176"><use href="#i-kws"/></svg><span>Los geht’s!</span></span></span>
         </a>
       </div>
     </div>
@@ -398,6 +417,6 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=5deda2bcf5" defer></script>
+<script src="assets/site.js?v=ae22dc8351" defer></script>
 </body>
 </html>

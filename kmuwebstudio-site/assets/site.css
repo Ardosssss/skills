@@ -331,25 +331,21 @@ h2.display {
   width: 100%;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button--primary:hover {
-    background: var(--blue-hover);
-    box-shadow: 0 16px 40px #2563eb70;
-  }
+.has-mouse .button--primary:hover {
+  background: var(--blue-hover);
+  box-shadow: 0 16px 40px #2563eb70;
+}
 
-  .button--glass:hover {
-    background: #ffffff29;
-  }
+.has-mouse .button--glass:hover {
+  background: #ffffff29;
+}
 
-  .button--outline:hover {
-    border-color: var(--blue);
-  }
+.has-mouse .button--outline:hover {
+  border-color: var(--blue);
+}
 
-  .button:hover .icon--go {
-    transform: translate(2px, -2px);
-  }
-
-  
+.has-mouse .button:hover .icon--go {
+  transform: translate(2px, -2px);
 }
 
 .text-link {
@@ -368,14 +364,12 @@ h2.display {
   transition: transform 220ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .text-link:hover {
-    border-color: var(--cyan);
-  }
+.has-mouse .text-link:hover {
+  border-color: var(--cyan);
+}
 
-  .text-link:hover .icon {
-    transform: translateX(3px);
-  }
+.has-mouse .text-link:hover .icon {
+  transform: translateX(3px);
 }
 
 /* Ziel des Sprunglinks: bekommt den Fokus, braucht aber keinen Rahmen */
@@ -458,10 +452,8 @@ h2.display {
   background: #ffffff14;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .nav a:hover {
-    color: #fff;
-  }
+.has-mouse .nav a:hover {
+  color: #fff;
 }
 
 .menu-toggle {
@@ -664,15 +656,13 @@ h2.display {
   transition: transform 220ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .price-tag:hover {
-    transform: translateY(-4px);
-    border-color: #22d3ee80;
-  }
+.has-mouse .price-tag:hover {
+  transform: translateY(-4px);
+  border-color: #22d3ee80;
+}
 
-  .price-tag:hover .price-tag__note .icon {
-    transform: translateY(3px);
-  }
+.has-mouse .price-tag:hover .price-tag__note .icon {
+  transform: translateY(3px);
 }
 
 .video-toggle {
@@ -804,12 +794,10 @@ h2.display {
   color: var(--muted);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    transform: translateY(-6px);
-    border-color: var(--line-strong);
-    box-shadow: 0 28px 60px #0b122014;
-  }
+.has-mouse .card:hover {
+  transform: translateY(-6px);
+  border-color: var(--line-strong);
+  box-shadow: 0 28px 60px #0b122014;
 }
 
 /* Angebot */
@@ -1225,16 +1213,14 @@ h2.display {
   display: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .choice:hover {
-    background: #ffffff14;
-    border-color: #22d3ee80;
-  }
+.has-mouse .choice:hover {
+  background: #ffffff14;
+  border-color: #22d3ee80;
+}
 
-  .choice:hover > .icon {
-    color: var(--cyan);
-    transform: translateX(3px);
-  }
+.has-mouse .choice:hover > .icon {
+  color: var(--cyan);
+  transform: translateX(3px);
 }
 
 .config__hint {
@@ -1264,10 +1250,8 @@ h2.display {
   transition: color 200ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .config__back:hover {
-    color: #fff;
-  }
+.has-mouse .config__back:hover {
+  color: #fff;
 }
 
 .button[disabled] {
@@ -1711,10 +1695,8 @@ h2.display {
   transform: rotate(0deg);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .faq__q:hover {
-    color: var(--blue);
-  }
+.has-mouse .faq__q:hover {
+  color: var(--blue);
 }
 
 .faq__a {
@@ -1903,10 +1885,8 @@ h2.display {
   transition: color 200ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .footer a:hover {
-    color: var(--blue);
-  }
+.has-mouse .footer a:hover {
+  color: var(--blue);
 }
 
 .footer__bottom {
@@ -2982,10 +2962,8 @@ html:has(.anfrage[open]) {
   height: 18px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .anfrage__close:hover {
-    background: var(--light);
-  }
+.has-mouse .anfrage__close:hover {
+  background: var(--light);
 }
 
 .anfrage__body {
@@ -3879,20 +3857,18 @@ html:has(.anfrage[open]) {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button--primary:hover::after {
-    transform: translateX(420%) skewX(-18deg);
-    transition: transform 650ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
+.has-mouse .button--primary:hover::after {
+  transform: translateX(420%) skewX(-18deg);
+  transition: transform 650ms cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-  .button:hover .icon--go {
-    animation: arrow-go 460ms var(--ease-out);
-  }
+.has-mouse .button:hover .icon--go {
+  animation: arrow-go 460ms var(--ease-out);
+}
 
-  .button:hover .icon--right {
-    transform: translateX(2px);
-    animation: arrow-right 460ms var(--ease-out);
-  }
+.has-mouse .button:hover .icon--right {
+  transform: translateX(2px);
+  animation: arrow-right 460ms var(--ease-out);
 }
 
 /* ---------- Häkchen zeichnen sich ---------- */
@@ -4004,10 +3980,8 @@ html:has(.anfrage[open]) {
   pointer-events: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .price-card.is-lit::before {
-    opacity: 1;
-  }
+.price-card.is-lit::before {
+  opacity: 1;
 }
 
 /* ---------- Formular: Senden, Erfolg, Fehlerhinweise ---------- */
@@ -4218,10 +4192,8 @@ html:has(.anfrage[open]) {
   box-shadow: 0 14px 36px #0b122047;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button--light:hover {
-    background: #eef4ff;
-  }
+.has-mouse .button--light:hover {
+  background: #eef4ff;
 }
 
 /* ---------- Neigung mit Glanz (Karten) ---------- */
@@ -4396,10 +4368,8 @@ html:has(.anfrage[open]) {
   display: block;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .motion-toggle:hover {
-    border-color: var(--blue);
-  }
+.has-mouse .motion-toggle:hover {
+  border-color: var(--blue);
 }
 
 .art i,
@@ -5074,11 +5044,85 @@ html:has(.anfrage[open]) {
   transform: scale(0.95);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .orb:hover .orb__core {
-    transform: scale(1.06);
-    background: var(--blue-hover);
-    box-shadow: 0 26px 70px #2563eba6;
+.has-mouse .orb:hover .orb__core {
+  transform: scale(1.06);
+  background: var(--blue-hover);
+  box-shadow: 0 26px 70px #2563eba6;
+}
+
+/* ---------- Runder Button «Anfrage senden»: Wechsel wie bei ardit.ch ----------
+   Mit der Maus darauf rutscht der Text weg, KWS und «Los geht’s!» kommen herein. */
+
+.orb__core {
+  overflow: hidden;
+}
+
+.orb__label,
+.orb__reveal {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+}
+
+.orb__label {
+  transition:
+    transform 560ms var(--ease-out),
+    opacity 220ms ease;
+}
+
+.orb__reveal {
+  transform: translateX(-160%);
+  transition: transform 560ms var(--ease-out);
+}
+
+.orb__reveal .kws-mark {
+  height: 26px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .orb:hover .orb__label,
+  .orb:focus-visible .orb__label {
+    opacity: 0;
+    transform: translateX(160%);
+  }
+
+  .has-mouse .orb:hover .orb__reveal,
+  .orb:focus-visible .orb__reveal {
+    transform: none;
+    transition-delay: 60ms;
+  }
+
+  .has-mouse .orb:hover .orb__reveal .kws-mark,
+  .orb:focus-visible .orb__reveal .kws-mark {
+    transform: none;
+    transition-delay: 140ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb__reveal,
+  .orb__reveal .kws-mark {
+    transform: none;
+  }
+
+  .orb__reveal {
+    opacity: 0;
+  }
+
+  .orb__label,
+  .orb__reveal {
+    transition: opacity 180ms ease;
+  }
+
+  .has-mouse .orb:hover .orb__label,
+  .orb:focus-visible .orb__label {
+    opacity: 0;
+  }
+
+  .has-mouse .orb:hover .orb__reveal,
+  .orb:focus-visible .orb__reveal {
+    opacity: 1;
   }
 }
 
@@ -5388,23 +5432,26 @@ html:has(.anfrage[open]) {
   display: none;
 }
 
-@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
-  .button--kws:hover .kws-btn__label {
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .button--kws:hover .kws-btn__label,
+  .button--kws:focus-visible .kws-btn__label {
     opacity: 0;
     transform: translateX(118%);
   }
 
-  .button--kws:hover .kws-btn__reveal {
+  .has-mouse .button--kws:hover .kws-btn__reveal,
+  .button--kws:focus-visible .kws-btn__reveal {
     transform: none;
     transition-delay: 60ms;
   }
 
-  .button--kws:hover .kws-mark {
+  .has-mouse .button--kws:hover .kws-mark,
+  .button--kws:focus-visible .kws-mark {
     transform: none;
     transition-delay: 140ms;
   }
 
-  .button--kws:hover .icon--go {
+  .has-mouse .button--kws:hover .icon--go {
     animation: none;
   }
 }
@@ -5473,28 +5520,26 @@ html:has(.anfrage[open]) {
   transform: scale(1);
 }
 
-@media (any-hover: hover) {
-  .button--chat:hover .icon--go {
-    opacity: 0;
-    transform: scale(0.4);
-    animation: none;
-  }
+.has-mouse .button--chat:hover .icon--go {
+  opacity: 0;
+  transform: scale(0.4);
+  animation: none;
+}
 
-  .button--chat:hover .chat-bubble {
-    transform: scale(1);
-  }
+.has-mouse .button--chat:hover .chat-bubble {
+  transform: scale(1);
+}
 
-  .button--chat:hover .chat-bubble i {
-    animation: typing 1s ease-in-out infinite;
-  }
+.has-mouse .button--chat:hover .chat-bubble i {
+  animation: typing 1s ease-in-out infinite;
+}
 
-  .button--chat:hover .chat-bubble i:nth-child(2) {
-    animation-delay: 0.15s;
-  }
+.has-mouse .button--chat:hover .chat-bubble i:nth-child(2) {
+  animation-delay: 0.15s;
+}
 
-  .button--chat:hover .chat-bubble i:nth-child(3) {
-    animation-delay: 0.3s;
-  }
+.has-mouse .button--chat:hover .chat-bubble i:nth-child(3) {
+  animation-delay: 0.3s;
 }
 
 /* ---------- Tooltips: kurzer Hinweis über Links und Knöpfen ---------- */
@@ -5556,12 +5601,10 @@ html:has(.anfrage[open]) {
   transform: translate(-50%, 0) scale(1);
 }
 
-@media (any-hover: hover) {
-  .has-tip:hover .tip {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-    transition-delay: 90ms;
-  }
+.has-mouse .has-tip:hover .tip {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  transition-delay: 90ms;
 }
 
 .copy.is-done .tip {
@@ -5598,8 +5641,8 @@ html:has(.anfrage[open]) {
   }
 }
 
-@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
-  .button--send:hover .icon--send {
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .button--send:hover .icon--send {
     animation: plane-go 760ms var(--ease-out);
   }
 }
@@ -5659,21 +5702,17 @@ html:has(.anfrage[open]) {
   animation-play-state: running;
 }
 
-@media (any-hover: hover) {
-  .button--glass:hover::before {
-    opacity: 1;
-    animation-play-state: running;
-  }
+.has-mouse .button--glass:hover::before {
+  opacity: 1;
+  animation-play-state: running;
 }
 
 /* ---------- Häufige Fragen: Das Plus dreht sich zum Öffnen ---------- */
 
-@media (any-hover: hover) {
-  .faq__q:not([aria-expanded="true"]):hover i {
-    transform: rotate(90deg);
-    border-color: var(--blue);
-    background: #2563eb12;
-  }
+.has-mouse .faq__q:not([aria-expanded="true"]):hover i {
+  transform: rotate(90deg);
+  border-color: var(--blue);
+  background: #2563eb12;
 }
 
 /* ---------- Konfigurator: Symbol hüpft, Plus dreht sich ---------- */
@@ -5696,12 +5735,12 @@ html:has(.anfrage[open]) {
   }
 }
 
-@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
-  .choice:hover .choice__icon {
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .choice:hover .choice__icon {
     animation: choice-pop 560ms var(--ease-out);
   }
 
-  .choice:hover > .icon--plus {
+  .has-mouse .choice:hover > .icon--plus {
     transform: rotate(90deg);
   }
 }
@@ -5732,11 +5771,9 @@ html:has(.anfrage[open]) {
   transform: scaleX(1);
 }
 
-@media (any-hover: hover) {
-  .footer__nav a:hover::after,
-  .footer__legal a:hover::after {
-    transform: scaleX(1);
-  }
+.has-mouse .footer__nav a:hover::after,
+.has-mouse .footer__legal a:hover::after {
+  transform: scaleX(1);
 }
 
 /* ---------- Bewegung reduzieren ---------- */
@@ -5771,20 +5808,22 @@ html:has(.anfrage[open]) {
   }
 }
 
-@media (any-hover: hover) and (prefers-reduced-motion: reduce) {
-  .button--kws:hover .kws-btn__label {
+@media (prefers-reduced-motion: reduce) {
+  .has-mouse .button--kws:hover .kws-btn__label,
+  .button--kws:focus-visible .kws-btn__label {
     opacity: 0;
   }
 
-  .button--kws:hover .kws-btn__reveal {
+  .has-mouse .button--kws:hover .kws-btn__reveal,
+  .button--kws:focus-visible .kws-btn__reveal {
     opacity: 1;
   }
 
-  .button--kws:hover .icon--go {
+  .has-mouse .button--kws:hover .icon--go {
     animation: none;
   }
 
-  /* Papierflieger: blinkt kurz auf statt wegzufliegen */
+  .has-mouse /* Papierflieger: blinkt kurz auf statt wegzufliegen */
   .button--send:hover .icon--send {
     animation: plane-blink 600ms ease;
   }
