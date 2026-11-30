@@ -32,6 +32,27 @@
 
   var header = $("#header");
   var toggle = $(".menu-toggle");
+  var menu = $("#mobile-menu");
+
+  /* Handy-Menü: Die Links kommen aus der Hauptnavigation. So steht jeder
+     Linktext nur einmal im HTML; geschlossen ist das Menü «inert». */
+  var mobileNav = $("[data-mobile-nav]");
+  if (mobileNav) {
+    var mobileCta = mobileNav.firstElementChild;
+    var brandLink = $(".brand");
+    var addLink = function (href, text, current) {
+      var link = document.createElement("a");
+      link.href = href;
+      if (current) link.setAttribute("aria-current", "page");
+      link.appendChild(document.createTextNode(text + " "));
+      link.insertAdjacentHTML("beforeend", '<svg class="icon icon--right"><use href="#i-right"/></svg>');
+      mobileNav.insertBefore(link, mobileCta);
+    };
+    addLink(brandLink ? brandLink.getAttribute("href") : "./", "Startseite", !$('.nav a[aria-current="page"]') && document.body.className === "");
+    $$(".nav a").forEach(function (link) {
+      addLink(link.getAttribute("href"), link.textContent, link.getAttribute("aria-current") === "page");
+    });
+  }
 
   if (header) {
     var setSolid = function () {
@@ -44,6 +65,7 @@
   function setMenu(open) {
     if (!header || !toggle) return;
     header.classList.toggle("is-open", open);
+    if (menu) menu.inert = !open;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Menü schliessen" : "Menü öffnen");
   }
@@ -151,7 +173,7 @@
         el: device,
         desk: shot(views[0]),
         phone: shot(views[1]),
-        thumb: $(".device__thumb b", device),
+        thumb: $(".device__thumb span", device),
         current: 0,
         target: 0,
         max: 0

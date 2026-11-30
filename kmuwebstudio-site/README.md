@@ -6,11 +6,12 @@ Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/
 
 | Datei | Inhalt |
 | --- | --- |
-| `index.html` | Startseite: Hero, Warum, Angebot in Kürze, Referenzen auf MacBook und iPhone, Manifest, Abschluss mit rundem Anfrage-Button |
-| `angebot.html` | Website-Paket mit Fixpreis, «Im Paket» mit vier bewegten Erklärbildern, Konfigurator |
-| `ablauf.html` | Vier Schritte, häufige Fragen |
-| `referenzen.html` | Sieben Referenzen in zwei Spalten: links vier Websites, rechts drei Lern-Apps, alle gleich gross |
-| `kontakt.html` | Anfrageformular, E-Mail-Adresse |
+| `index.html` | Startseite: Hero, Warum, Angebot in Kürze, Für wen und wo, Referenzen auf MacBook und iPhone, Manifest, häufige Fragen (8), Abschluss mit rundem Anfrage-Button |
+| `angebot.html` | Website-Paket mit Fixpreis, «Im Paket» mit vier bewegten Erklärbildern, «Was inklusive ist und was nicht» mit Zeitrahmen, Hosting und Kosten nach dem Start, Konfigurator |
+| `ablauf.html` | Vier Schritte, «Gut vorbereitet» und «Nach dem Start», häufige Fragen (7) |
+| `referenzen.html` | Sieben Referenzen in zwei Spalten: links vier Websites, rechts drei Lern-Apps, alle gleich gross, je mit Branche, Ziel und Ergebnis |
+| `ueber-uns.html` | Ardit Selimi mit Porträt, Hintergrund und Erfahrung, warum KMU Web Studio |
+| `kontakt.html` | Anfrageformular, E-Mail-Adresse, Anschrift |
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
 | `assets/site.css` | Gesamtes Styling, Farbwerte als Variablen in `:root` |
 | `assets/site.js` | Menü, Video, Referenzen, Konfigurator, FAQ, Anfrageformular, Bewegungen |
@@ -214,6 +215,17 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 - Ohne JavaScript bleiben alle Inhalte lesbar; statt des Formulars steht die E-Mail-Adresse da.
 - `prefers-reduced-motion` und `prefers-reduced-transparency` werden berücksichtigt.
 
+## Suchmaschinen und KI-Suche (SEO/GEO)
+
+- **Weiterleitungen:** `.htaccess` leitet `http://`, `http://www.`, `https://www.` und `/index.html` in einem einzigen Schritt (301) auf `https://kmuwebstudio.ch/…` weiter, nie über Zwischenschritte. Sie sendet `Content-Type: text/html; charset=utf-8`.
+- **Titel und Beschreibungen:** jede Seite eigener Titel mit Stichwort (unter 580 px) und eigene Beschreibung (unter 920 px). Die kleine Zeile über der grossen Überschrift gehört zur H1 (Klasse `.title`), zum Beispiel «Webdesign für KMU in der Schweiz».
+- **Strukturierte Daten (JSON-LD):** auf allen Seiten `WebSite`, `Organization`/`ProfessionalService` (Adresse, Gebiet, Preisrahmen, Logo, Inhaber) und `BreadcrumbList` auf den Unterseiten; Startseite und Ablauf zusätzlich `FAQPage`, Ablauf `HowTo`, Angebot `Service` mit `Offer`, Referenzen `ItemList`, Über uns `AboutPage` mit `Person`. Alle Texte darin stehen wörtlich auf der Seite. Prüfen: [Schema Markup Validator](https://validator.schema.org/) und [Rich Results Test](https://search.google.com/test/rich-results).
+- **`llms.txt`:** Zusammenfassung für KI-Assistenten (Angebot, Preis, Ablauf, Region, Kontakt, alle Seiten, Referenzen, häufige Fragen).
+- **`robots.txt`:** erlaubt ausdrücklich GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Google-Extended, Bingbot und weitere KI-Crawler; nennt die Sitemap.
+- **`sitemap.xml`:** alle acht Seiten mit `lastmod`.
+- **Kleinigkeiten:** Open Graph und Twitter Card auf allen Seiten, Apple-Touch-Icon (`apple-touch-icon.png`, 180 × 180), Logo als PNG für Google (`assets/brand/kws-logo-512.png`), Alt-Text bei allen Bildern, keine leeren `<b>`/`<strong>` und höchstens sechs Hervorhebungen pro Seite. Das Handy-Menü bekommt seine Links per Skript aus der Hauptnavigation, damit jeder Linktext nur einmal im HTML steht; geschlossen ist es `inert`.
+- **Fakten** (Angaben von Ardit Selimi, 30. November 2026): Dauer in der Regel 2–3 Wochen nach Erhalt der Inhalte; Hosting und Domain zahlt der Kunde selbst, KWS richtet sie ein; Änderungen macht KWS nach Aufwand, vorher offeriert; kein Abo, keine laufenden Kosten bei KWS. Das Porträt stammt von ardit.ch.
+
 ## Offene Punkte
 
 - **Versand:** Ohne eingetragenen Formular-Dienst geht keine Anfrage direkt per E-Mail ein (siehe oben).
@@ -227,13 +239,13 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 
 Alles in diesem Ordner gehört auf den Server, ausser `README.md`:
 
-- die sieben Seiten (`index.html`, `angebot.html`, `ablauf.html`, `referenzen.html`, `kontakt.html`, `impressum.html`, `datenschutz.html`),
+- die acht Seiten (`index.html`, `angebot.html`, `ablauf.html`, `referenzen.html`, `ueber-uns.html`, `kontakt.html`, `impressum.html`, `datenschutz.html`),
 - der Ordner `assets/` mit Stil, Skript, Schriften, Logo, Bildern und Video,
-- `.htaccess`, `robots.txt` und `sitemap.xml`.
+- `.htaccess`, `robots.txt`, `sitemap.xml`, `llms.txt` und `apple-touch-icon.png`.
 
 Die Dateien kommen direkt in das Hauptverzeichnis der Domain (je nach Anbieter `public_html`, `httpdocs`, `www` oder `web`), so dass `index.html` dort ganz oben liegt. `.htaccess` beginnt mit einem Punkt und ist deshalb in vielen Programmen versteckt; im FTP-Programm versteckte Dateien einblenden und sie mit hochladen.
 
-`.htaccess` (nur auf Apache-Servern wirksam, andere ignorieren sie) leitet auf HTTPS um, leitet die alten Adressen `/impressum` und `/datenschutz` auf die neuen Seiten weiter, setzt die Dateitypen für Schriften, Bilder und Video und lässt Browser Bilder, Schriften, Stil und Skript zwischenspeichern. Nach dem Hochladen prüfen: `http://kmuwebstudio.ch` muss auf `https://` wechseln, und ein SSL-Zertifikat muss beim Anbieter aktiv sein.
+`.htaccess` (nur auf Apache-Servern wirksam, andere ignorieren sie) leitet http, www und `/index.html` in einem Schritt auf `https://kmuwebstudio.ch/` um, leitet die alten Adressen `/impressum` und `/datenschutz` auf die neuen Seiten weiter, setzt die Dateitypen für Schriften, Bilder und Video und lässt Browser Bilder, Schriften, Stil und Skript zwischenspeichern. Nach dem Hochladen prüfen: `http://kmuwebstudio.ch` muss auf `https://` wechseln, und ein SSL-Zertifikat muss beim Anbieter aktiv sein.
 
-`sitemap.xml` listet die sieben Seiten für Suchmaschinen; sie lässt sich in der Google Search Console einreichen. Jede Seite nennt ihre eigene Adresse als Canonical (`https://kmuwebstudio.ch/angebot.html` usw.).
+`sitemap.xml` listet die acht Seiten für Suchmaschinen; sie lässt sich in der Google Search Console einreichen. Jede Seite nennt ihre eigene Adresse als Canonical (`https://kmuwebstudio.ch/angebot.html` usw.).
 - **Referenzbilder:** Momentaufnahmen (Swiss Carpoint, Logistikexperte, Sadri Selimi vom 16. November 2026; ardit.ch, HKBa Coach, HKBd Coach, QV-Assistent vom 26. November 2026). Ändert sich eine Referenzseite, die Bilder in `assets/refs/` ersetzen.

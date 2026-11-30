@@ -874,7 +874,7 @@ h2.display {
   line-height: 0.8;
 }
 
-.price-card__price span {
+.price-card__price span:not(.price-card__amount) {
   margin-top: 6px;
   font-family: var(--font-body);
   font-size: 16px;
@@ -884,7 +884,7 @@ h2.display {
   color: var(--on-dark-mute);
 }
 
-.price-card__price strong {
+.price-card__amount {
   font-size: clamp(92px, 9vw, 128px);
   font-weight: 600;
   letter-spacing: -0.04em;
@@ -1368,8 +1368,10 @@ h2.display {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.mock__nav b,
-.mock__phone b {
+.mock__nav .mock__logo,
+.mock__phone .mock__logo {
+  font-weight: bold;
+  font-style: normal;
   display: grid;
   place-items: center;
   width: 4.4cqw;
@@ -1414,7 +1416,7 @@ h2.display {
   color: var(--blue);
 }
 
-.mock__hero strong {
+.mock__hero .mock__headline {
   display: block;
   margin-top: 1.4cqw;
   font-family: var(--font-display);
@@ -1433,7 +1435,7 @@ h2.display {
   color: var(--muted);
 }
 
-.mock__hero > b {
+.mock__hero > .mock__cta {
   display: inline-block;
   margin-top: 2.4cqw;
   padding: 1.1cqw 2.4cqw;
@@ -1586,7 +1588,7 @@ h2.display {
   border-left: 1px solid #ffffff3d;
 }
 
-.values strong {
+.values__term {
   display: block;
   margin-bottom: 6px;
   font-family: var(--font-display);
@@ -2013,7 +2015,12 @@ h2.display {
   color: color-mix(in srgb, var(--ink) 78%, var(--white));
 }
 
-.legal-summary li strong {
+.legal-basis__label {
+  font-weight: bold;
+}
+
+.legal-summary li .legal-summary__term {
+  font-weight: bold;
   color: var(--ink);
 }
 
@@ -2580,6 +2587,35 @@ h1.display {
 .section-head h1 + .lead,
 .section-head h1 ~ .lead {
   align-self: end;
+}
+
+/* ---------- H1 mit Stichwort-Zeile ----------
+   Die kleine Zeile über der grossen Überschrift gehört jetzt zur H1
+   (zum Beispiel «Webdesign für KMU in der Schweiz»). Aussehen wie bisher. */
+
+.title {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.title > .eyebrow {
+  line-height: 1.3;
+  text-shadow: none;
+}
+
+.title > .display {
+  display: block;
+  font-size: clamp(44px, 6vw, 88px);
+}
+
+.hero .title > .display {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.section-head .title > .eyebrow {
+  margin-bottom: 32px;
 }
 
 /* Angebot auf der Startseite: kompakte Preiskarte */
@@ -3517,7 +3553,7 @@ html:has(.anfrage[open]) {
   color: var(--cyan);
 }
 
-.device__caption strong {
+.device__caption .device__name {
   font-family: var(--font-display);
   font-size: 22px;
   font-weight: 600;
@@ -3525,7 +3561,7 @@ html:has(.anfrage[open]) {
   text-transform: uppercase;
 }
 
-.device__caption > span {
+.device__caption > .device__style {
   order: 3;
   flex-basis: 100%;
   margin-top: 2px;
@@ -3596,7 +3632,7 @@ html:has(.anfrage[open]) {
   pointer-events: none;
 }
 
-.device__thumb b {
+.device__thumb span {
   display: block;
   height: 24%;
   border-radius: inherit;
@@ -3776,7 +3812,7 @@ html:has(.anfrage[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .device__caption strong {
+  .device__caption .device__name {
     font-size: 20px;
   }
 
@@ -4373,7 +4409,7 @@ html:has(.anfrage[open]) {
 }
 
 .art i,
-.art b {
+.art .ap-num {
   position: absolute;
   display: block;
 }
@@ -4619,7 +4655,8 @@ html:has(.anfrage[open]) {
   height: 6%;
 }
 
-.ap-page b {
+.ap-page .ap-num {
+  font-weight: bold;
   left: 10%;
   bottom: 7%;
   font-family: var(--font-display);
@@ -5187,9 +5224,14 @@ html:has(.anfrage[open]) {
   margin-top: 36px;
 }
 
-.next .text-link {
+.next .text-link,
+.manifesto .text-link {
   color: #fff;
   border-color: #ffffff8c;
+}
+
+.about__more {
+  margin-top: 36px;
 }
 
 /* ---------- Konfigurator-Vorschau als MacBook und iPhone ---------- */
@@ -5832,5 +5874,371 @@ html:has(.anfrage[open]) {
 @keyframes plane-blink {
   50% {
     opacity: 0.25;
+  }
+}
+
+/* ==========================================================
+   Inhalte für Suchmaschinen und KI-Suche (SEO/GEO)
+   ========================================================== */
+
+/* ---------- Startseite: Für wen und wo ---------- */
+
+.audience {
+  background: var(--light);
+}
+
+.audience__grid,
+.prep__grid,
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(40px, 7vw, 110px);
+}
+
+.audience__body > p + p {
+  margin-top: 18px;
+}
+
+.audience__body > p:not(.lead) {
+  font-size: 17px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
+}
+
+.audience__list {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.audience__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.audience__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--light);
+  color: var(--blue);
+}
+
+.audience__icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.audience__term,
+.terms__term {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.audience__term {
+  margin-bottom: 2px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* Häufige Fragen auf der Startseite: Link statt Knopf, auf Weiss in Blau */
+.faq__head .text-link {
+  margin-top: 28px;
+  color: var(--blue);
+  border-bottom-color: #2563eb66;
+}
+
+.has-mouse .faq__head .text-link:hover {
+  border-color: var(--blue);
+}
+
+/* ---------- Angebot: Was inklusive ist und was nicht ---------- */
+
+.terms {
+  background: var(--white);
+}
+
+.terms__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: clamp(48px, 6vw, 80px);
+}
+
+.terms__col {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.terms__col--no {
+  background: var(--white);
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+.terms__title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.terms__list {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.terms__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.terms__list .icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  color: var(--blue);
+  stroke-width: 2.25;
+}
+
+.terms__list--no .icon {
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.fact {
+  padding: 32px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: #fff;
+}
+
+.fact__value {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.fact__label {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--on-dark-soft);
+}
+
+.fact__text {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--on-dark-soft);
+}
+
+/* ---------- Ablauf: Gut vorbereitet, nach dem Start ---------- */
+
+.prep {
+  background: var(--navy);
+}
+
+.prep .lead {
+  margin-top: 24px;
+}
+
+.prep .checklist {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+
+.prep .checklist li {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.prep__after {
+  margin-top: 36px;
+  padding: 28px 30px;
+  border: 1px solid var(--hair-dark);
+  border-radius: var(--radius);
+  background: #ffffff0a;
+}
+
+.prep__after h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.prep__after p {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--on-dark-soft);
+}
+
+.step[id] {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+/* ---------- Referenzen: zwei, drei Sätze pro Projekt ---------- */
+
+.device__text {
+  order: 4;
+  flex-basis: 100%;
+  max-width: 560px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--on-dark-soft);
+}
+
+/* ---------- Über uns ---------- */
+
+.about {
+  padding-bottom: var(--section);
+  background: var(--navy);
+  color: #fff;
+}
+
+.about__grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+}
+
+.about__copy .lead {
+  margin-top: 28px;
+}
+
+.about__text {
+  max-width: 580px;
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--on-dark-soft);
+}
+
+.about__portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: 0 40px 90px #00000059;
+}
+
+.about__portrait figcaption {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--on-dark-mute);
+}
+
+.about__refs {
+  max-width: 760px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.about-cards .card h3 {
+  padding-top: 40px;
+}
+
+/* ---------- Kontakt: Adresse ---------- */
+
+.contact-page__address {
+  margin-top: 28px;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--on-dark-soft);
+}
+
+/* ---------- Fusszeile: Adresse und «Du bist hier» ---------- */
+
+.footer__address {
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 14px;
+}
+
+.footer .footer__address a {
+  min-height: 24px;
+  font-weight: 400;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.crumbs li + li::before {
+  content: "›";
+  margin-right: 10px;
+  color: var(--line-strong);
+}
+
+.crumbs a {
+  min-height: 24px;
+  font-weight: 400;
+}
+
+.crumbs [aria-current] {
+  color: var(--ink);
+}
+
+@media (max-width: 1040px) {
+  .audience__grid,
+  .prep__grid,
+  .about__grid,
+  .terms__grid,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about__portrait {
+    max-width: 420px;
   }
 }
