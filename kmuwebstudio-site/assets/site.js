@@ -856,7 +856,7 @@
           '<span data-submit-label>' + (direct ? "Anfrage senden" : "Anfrage per E-Mail senden") + '</span>' + icon("send", "icon--send") +
           '<span class="spinner" aria-hidden="true"></span>' +
         '</button>' +
-        '<p class="form__note">Wir verwenden Deine Angaben, um Deine Anfrage zu beantworten. Mehr dazu in der <a href="datenschutz.html#kontakt">Datenschutzerklärung</a>.</p>' +
+        '<p class="form__note">Wir verwenden Deine Angaben, um Deine Anfrage zu beantworten. Mehr dazu in der <a href="datenschutz#kontakt">Datenschutzerklärung</a>.</p>' +
       '</form>' +
       '<div class="form__done" tabindex="-1" hidden>' +
         '<span class="form__done-icon">' + icon("check") + '</span>' +

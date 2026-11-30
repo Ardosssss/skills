@@ -15,23 +15,32 @@ AddDefaultCharset UTF-8
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteBase /
 
   # Jede Weiterleitung führt in EINEM Schritt zur endgültigen Adresse
-  # https://kmuwebstudio.ch/… (immer HTTPS, ohne www), nie über Zwischenschritte.
+  # https://kmuwebstudio.ch/… (immer HTTPS, ohne www, ohne «.html»),
+  # nie über Zwischenschritte.
 
   # 1. Startseite immer ohne «index.html» in der Adresse
-  RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
-  RewriteRule ^index\.html$ https://kmuwebstudio.ch/ [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+index(\.html)?[?\s] [NC]
+  RewriteRule ^ https://kmuwebstudio.ch/ [R=301,L]
 
-  # 2. Adressen der früheren Website auf die neuen Seiten
-  RewriteRule ^impressum/?$ https://kmuwebstudio.ch/impressum.html [R=301,L]
-  RewriteRule ^datenschutz/?$ https://kmuwebstudio.ch/datenschutz.html [R=301,L]
+  # 2. Saubere Adressen: /ueber-uns statt /ueber-uns.html.
+  #    Wer noch eine alte Adresse mit «.html» oder mit «/» am Ende aufruft
+  #    (Lesezeichen, Google, die frühere Website), kommt direkt dorthin.
+  RewriteCond %{THE_REQUEST} \s/+(angebot|ablauf|referenzen|ueber-uns|kontakt|impressum|datenschutz)(\.html|/)[?\s]
+  RewriteRule ^ https://kmuwebstudio.ch/%1 [R=301,L]
 
   # 3. http://, http://www. und https://www. auf https://kmuwebstudio.ch
   #    HTTPS wird direkt erkannt oder hinter einem Proxy über X-Forwarded-Proto.
   RewriteCond %{HTTP_HOST} !^kmuwebstudio\.ch$ [NC,OR]
   RewriteCond %{HTTPS}:%{HTTP:X-Forwarded-Proto} !^(on:.*|.*:https)$ [NC]
   RewriteRule ^ https://kmuwebstudio.ch%{REQUEST_URI} [R=301,L,NE]
+
+  # 4. Die saubere Adresse zeigt im Hintergrund die Datei:
+  #    /ueber-uns liefert ueber-uns.html aus, die Adresse oben bleibt /ueber-uns.
+  #    Eine neue Seite hier und in Regel 2 ergänzen.
+  RewriteRule ^(angebot|ablauf|referenzen|ueber-uns|kontakt|impressum|datenschutz)$ $1.html [L]
 </IfModule>
 
 # Zwischenspeichern im Browser: Stil und Skript tragen eine Versionsnummer,

@@ -37,18 +37,18 @@ Beromünster, Kanton Luzern, Zentralschweiz und die ganze Schweiz.
 
 - E-Mail: hallo@kmuwebstudio.ch
 - Adresse: KMU Web Studio, Inhaber Ardit Selimi, Chappelhof 2, 6215 Beromünster, Schweiz
-- Anfrage: [Kontaktformular](https://kmuwebstudio.ch/kontakt.html)
+- Anfrage: [Kontaktformular](https://kmuwebstudio.ch/kontakt)
 
 ## Seiten
 
 - [Startseite](https://kmuwebstudio.ch/): Überblick: Angebot zum Fixpreis, Zielgruppe und Region, Referenzen und häufige Fragen zu Kosten, Dauer, Hosting und Pflege.
-- [Angebot](https://kmuwebstudio.ch/angebot.html): Das Website-Paket für CHF 500.–: was inklusive ist, was nicht, Zeitrahmen, Hosting, Kosten nach dem Start und ein Konfigurator.
-- [Ablauf](https://kmuwebstudio.ch/ablauf.html): Die vier Schritte von der Idee bis zur Veröffentlichung, was Du für den Start brauchst, und Fragen zum Ablauf.
-- [Referenzen](https://kmuwebstudio.ch/referenzen.html): Sieben Projekte mit Branche, Ziel und Ergebnis: vier Websites und drei Lern-Apps, jede auf MacBook und iPhone.
-- [Über uns](https://kmuwebstudio.ch/ueber-uns.html): Ardit Selimi, Inhaber von KMU Web Studio: Hintergrund, Erfahrung und warum KMU Web Studio so arbeitet.
-- [Kontakt](https://kmuwebstudio.ch/kontakt.html): Anfrageformular, E-Mail-Adresse und Anschrift für ein unverbindliches Erstgespräch.
-- [Impressum](https://kmuwebstudio.ch/impressum.html): Angaben zum Betreiber: KMU Web Studio, Inhaber Ardit Selimi, Chappelhof 2, 6215 Beromünster.
-- [Datenschutz](https://kmuwebstudio.ch/datenschutz.html): Welche Personendaten beim Besuch der Website und bei einer Anfrage bearbeitet werden.
+- [Angebot](https://kmuwebstudio.ch/angebot): Das Website-Paket für CHF 500.–: was inklusive ist, was nicht, Zeitrahmen, Hosting, Kosten nach dem Start und ein Konfigurator.
+- [Ablauf](https://kmuwebstudio.ch/ablauf): Die vier Schritte von der Idee bis zur Veröffentlichung, was Du für den Start brauchst, und Fragen zum Ablauf.
+- [Referenzen](https://kmuwebstudio.ch/referenzen): Sieben Projekte mit Branche, Ziel und Ergebnis: vier Websites und drei Lern-Apps, jede auf MacBook und iPhone.
+- [Über uns](https://kmuwebstudio.ch/ueber-uns): Ardit Selimi, Inhaber von KMU Web Studio: Hintergrund, Erfahrung und warum KMU Web Studio so arbeitet.
+- [Kontakt](https://kmuwebstudio.ch/kontakt): Anfrageformular, E-Mail-Adresse und Anschrift für ein unverbindliches Erstgespräch.
+- [Impressum](https://kmuwebstudio.ch/impressum): Angaben zum Betreiber: KMU Web Studio, Inhaber Ardit Selimi, Chappelhof 2, 6215 Beromünster.
+- [Datenschutz](https://kmuwebstudio.ch/datenschutz): Welche Personendaten beim Besuch der Website und bei einer Anfrage bearbeitet werden.
 
 ## Referenzen
 

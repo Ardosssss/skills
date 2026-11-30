@@ -17,15 +17,28 @@ Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/
 | `assets/site.js` | Menü, Video, Referenzen, Konfigurator, FAQ, Anfrageformular, Bewegungen |
 | `assets/brand/`, `assets/fonts/`, `assets/media/`, `assets/refs/` | Logo, Schriften, Hero-Bild und -Video, Bildschirmfotos der Referenzen |
 
-Keine Build-Tools nötig: Ordner auf einen beliebigen Static-Host legen (siehe «Hochladen per FTP»). Lokal ansehen:
+**Adressen ohne `.html`:** Im Browser heissen die Seiten `kmuwebstudio.ch/angebot`, `/ablauf`, `/referenzen`, `/ueber-uns`, `/kontakt`, `/impressum` und `/datenschutz`. Die Dateien behalten ihre Endung; die `.htaccess` liefert `/ueber-uns` aus der Datei `ueber-uns.html` aus und leitet alte Adressen mit `.html` (oder mit `/` am Ende) in einem Schritt auf die saubere Adresse um. Alle Links, Canonicals, strukturierten Daten, die Sitemap und `llms.txt` nennen die sauberen Adressen. Ohne Apache (zum Beispiel direkt geöffnet oder auf einem anderen Static-Host) funktionieren diese Links nicht; dann braucht der Host eine gleichwertige Regel. Eine neue Seite in der `.htaccess` in Regel 2 und Regel 4 ergänzen.
+
+Keine Build-Tools nötig: Ordner auf einen Apache-Server legen, zum Beispiel Infomaniak (siehe «Hochladen per FTP»). Lokal ansehen, mit Adressen ohne `.html` wie auf dem Server:
 
 ```bash
-python3 -m http.server 8000
+python3 - <<'PY'
+import http.server, os
+class Seiten(http.server.SimpleHTTPRequestHandler):
+    def send_head(self):
+        pfad = self.path.split('?')[0].split('#')[0]
+        if pfad != '/' and os.path.isfile('.' + pfad + '.html'):
+            self.path = pfad + '.html'
+        return super().send_head()
+http.server.ThreadingHTTPServer(('', 8000), Seiten).serve_forever()
+PY
 ```
 
-Kopfzeile, Fusszeile und Symbole stehen in jeder HTML-Datei. Wer dort etwas ändert, ändert es in allen sieben Dateien.
+Danach `http://localhost:8000/` öffnen.
 
-`assets/site.css` und `assets/site.js` sind mit einer Versionsnummer eingebunden (`site.css?v=…`). Nach einer Änderung an einer der beiden Dateien die Nummer in allen sieben Seiten durch einen neuen Wert ersetzen; sonst zeigen Browser, die die Seite schon kennen, noch die alte Fassung.
+Kopfzeile, Fusszeile und Symbole stehen in jeder HTML-Datei. Wer dort etwas ändert, ändert es in allen acht Dateien.
+
+`assets/site.css` und `assets/site.js` sind mit einer Versionsnummer eingebunden (`site.css?v=…`). Nach einer Änderung an einer der beiden Dateien die Nummer in allen acht Seiten durch einen neuen Wert ersetzen; sonst zeigen Browser, die die Seite schon kennen, noch die alte Fassung.
 
 ## Referenzen: MacBook und iPhone
 
@@ -217,7 +230,7 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 
 ## Suchmaschinen und KI-Suche (SEO/GEO)
 
-- **Weiterleitungen:** `.htaccess` leitet `http://`, `http://www.`, `https://www.` und `/index.html` in einem einzigen Schritt (301) auf `https://kmuwebstudio.ch/…` weiter, nie über Zwischenschritte. Sie sendet `Content-Type: text/html; charset=utf-8`.
+- **Weiterleitungen:** `.htaccess` leitet `http://`, `http://www.`, `https://www.`, `/index.html` und alte Adressen mit `.html` in einem einzigen Schritt (301) auf `https://kmuwebstudio.ch/…` weiter, nie über Zwischenschritte (zum Beispiel `http://www.kmuwebstudio.ch/ueber-uns.html` direkt auf `https://kmuwebstudio.ch/ueber-uns`). Sie sendet `Content-Type: text/html; charset=utf-8`.
 - **Titel und Beschreibungen:** jede Seite eigener Titel mit Stichwort (unter 580 px) und eigene Beschreibung (unter 920 px). Die kleine Zeile über der grossen Überschrift gehört zur H1 (Klasse `.title`), zum Beispiel «Webdesign für KMU in der Schweiz».
 - **Strukturierte Daten (JSON-LD):** auf allen Seiten `WebSite`, `Organization`/`ProfessionalService` (Adresse, Gebiet, Preisrahmen, Logo, Inhaber) und `BreadcrumbList` auf den Unterseiten; Startseite und Ablauf zusätzlich `FAQPage`, Ablauf `HowTo`, Angebot `Service` mit `Offer`, Referenzen `ItemList`, Über uns `AboutPage` mit `Person`. Alle Texte darin stehen wörtlich auf der Seite. Prüfen: [Schema Markup Validator](https://validator.schema.org/) und [Rich Results Test](https://search.google.com/test/rich-results).
 - **`llms.txt`:** Zusammenfassung für KI-Assistenten (Angebot, Preis, Ablauf, Region, Kontakt, alle Seiten, Referenzen, häufige Fragen).
@@ -245,7 +258,7 @@ Alles in diesem Ordner gehört auf den Server, ausser `README.md`:
 
 Die Dateien kommen direkt in das Hauptverzeichnis der Domain (je nach Anbieter `public_html`, `httpdocs`, `www` oder `web`), so dass `index.html` dort ganz oben liegt. `.htaccess` beginnt mit einem Punkt und ist deshalb in vielen Programmen versteckt; im FTP-Programm versteckte Dateien einblenden und sie mit hochladen.
 
-`.htaccess` (nur auf Apache-Servern wirksam, andere ignorieren sie) leitet http, www und `/index.html` in einem Schritt auf `https://kmuwebstudio.ch/` um, leitet die alten Adressen `/impressum` und `/datenschutz` auf die neuen Seiten weiter, setzt die Dateitypen für Schriften, Bilder und Video und lässt Browser Bilder, Schriften, Stil und Skript zwischenspeichern. Nach dem Hochladen prüfen: `http://kmuwebstudio.ch` muss auf `https://` wechseln, und ein SSL-Zertifikat muss beim Anbieter aktiv sein.
+`.htaccess` (nur auf Apache-Servern wirksam, andere ignorieren sie) leitet http, www und `/index.html` in einem Schritt auf `https://kmuwebstudio.ch/` um, liefert die Seiten unter Adressen ohne `.html` aus (`/ueber-uns`), leitet alte Adressen mit `.html` oder mit `/` am Ende (`/ueber-uns.html`, `/impressum/`) in einem Schritt dorthin weiter, setzt die Dateitypen für Schriften, Bilder und Video und lässt Browser Bilder, Schriften, Stil und Skript zwischenspeichern. Nach dem Hochladen prüfen: `http://kmuwebstudio.ch` muss auf `https://` wechseln, und ein SSL-Zertifikat muss beim Anbieter aktiv sein.
 
-`sitemap.xml` listet die acht Seiten für Suchmaschinen; sie lässt sich in der Google Search Console einreichen. Jede Seite nennt ihre eigene Adresse als Canonical (`https://kmuwebstudio.ch/angebot.html` usw.).
+`sitemap.xml` listet die acht Seiten für Suchmaschinen; sie lässt sich in der Google Search Console einreichen. Jede Seite nennt ihre eigene Adresse als Canonical (`https://kmuwebstudio.ch/angebot` usw.).
 - **Referenzbilder:** Momentaufnahmen (Swiss Carpoint, Logistikexperte, Sadri Selimi vom 16. November 2026; ardit.ch, HKBa Coach, HKBd Coach, QV-Assistent vom 26. November 2026). Ändert sich eine Referenzseite, die Bilder in `assets/refs/` ersetzen.
