@@ -24,6 +24,11 @@
 <meta name="twitter:image" content="https://kmuwebstudio.ch/assets/media/og.jpg">
 <meta name="twitter:image:alt" content="KMU Web Studio: Webdesign für KMU zum Fixpreis von CHF 500.–">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+if (location.hostname === "kmuwebstudio.ch" && /\.html$/.test(location.pathname) && history.replaceState) {
+  history.replaceState(history.state, "", location.pathname.slice(0, -5) + location.search + location.hash);
+}
+</script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",

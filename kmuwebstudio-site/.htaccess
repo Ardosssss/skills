@@ -28,7 +28,15 @@ AddDefaultCharset UTF-8
   # 2. Saubere Adressen: /ueber-uns statt /ueber-uns.html.
   #    Wer noch eine alte Adresse mit «.html» oder mit «/» am Ende aufruft
   #    (Lesezeichen, Google, die frühere Website), kommt direkt dorthin.
-  RewriteCond %{THE_REQUEST} \s/+(angebot|ablauf|referenzen|ueber-uns|kontakt|impressum|datenschutz)(\.html|/)[?\s]
+  RewriteCond %{THE_REQUEST} \s/+(angebot|ablauf|referenzen|ueber-uns|kontakt)(\.html|/)[?\s]
+  RewriteRule ^ https://kmuwebstudio.ch/%1 [R=301,L]
+
+  # 2b. Impressum und Datenschutz: nur «/» am Ende umleiten.
+  #     /impressum.html und /datenschutz.html bleiben direkt erreichbar: Eine frühere
+  #     Fassung dieser Datei leitete /impressum auf /impressum.html um, und Browser
+  #     merken sich das. Eine Umleitung zurück ergäbe dort eine Endlosschleife.
+  #     Das Canonical und ein kleines Skript auf der Seite zeigen /impressum.
+  RewriteCond %{THE_REQUEST} \s/+(impressum|datenschutz)/[?\s]
   RewriteRule ^ https://kmuwebstudio.ch/%1 [R=301,L]
 
   # 3. http://, http://www. und https://www. auf https://kmuwebstudio.ch
@@ -43,24 +51,27 @@ AddDefaultCharset UTF-8
   RewriteRule ^(angebot|ablauf|referenzen|ueber-uns|kontakt|impressum|datenschutz)$ $1.html [L]
 </IfModule>
 
-# Zwischenspeichern im Browser: Stil und Skript tragen eine Versionsnummer,
-# darum dürfen sie lange bleiben. Seiten selbst werden immer frisch geladen.
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType text/html "access plus 0 seconds"
-  ExpiresByType text/plain "access plus 1 day"
-  ExpiresByType text/css "access plus 1 year"
-  ExpiresByType application/javascript "access plus 1 year"
-  ExpiresByType text/javascript "access plus 1 year"
-  ExpiresByType font/woff2 "access plus 1 year"
-  ExpiresByType image/webp "access plus 1 month"
-  ExpiresByType image/jpeg "access plus 1 month"
-  ExpiresByType image/png "access plus 1 month"
-  ExpiresByType image/svg+xml "access plus 1 month"
-  ExpiresByType video/mp4 "access plus 1 month"
+# Zwischenspeichern im Browser. Infomaniak hat kein mod_expires, darum über mod_headers
+# (das ist dort aktiv).
+# Seiten fragen jedes Mal kurz beim Server nach: Eine neu hochgeladene Seite gilt sofort.
+# Stil und Skript tragen eine Versionsnummer (site.css?v=…) und dürfen ein Jahr bleiben,
+# Bilder, Schriften und Video einen Monat.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|txt|xml)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|webp|jpe?g|png|svg|ico|mp4)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Weiterleitungen merken sich Browser nur eine Stunde, nicht für immer.
+  # So lassen sich Adressen später ändern, ohne dass Browser im Kreis laufen.
+  Header always set Cache-Control "max-age=3600" "expr=%{REQUEST_STATUS} == 301"
 </IfModule>
