@@ -5470,8 +5470,14 @@ html:has(.anfrage[open]) {
   height: 18px;
 }
 
-.button--sm .kws-btn__reveal > span {
-  display: none;
+/* «Los geht’s!» kommt aus dem Stil, damit der Linktext für Crawler nur «Projekt starten» heisst */
+.kws-btn__reveal::after,
+.orb__reveal::after {
+  content: "Los geht\2019s!";
+}
+
+.button--sm .kws-btn__reveal::after {
+  content: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
