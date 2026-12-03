@@ -95,3 +95,12 @@ Jede Karte ist ein `<div class="float">` in der `.scene`. Position und Grösse s
 ## Offene Punkte
 
 - Ansichten hinter einem Login (z. B. der Assistent im QV-Assistent) sind nicht aufgenommen.
+
+## Vorschau «Garten»
+
+`vorschau-garten.html` ist eine Variante der Seite (nicht indexiert, `index.html` bleibt unverändert). Sie entsteht mit `python3 tools/vorschau-garten.py` aus `index.html` und legt Folgendes darüber:
+
+- **Höhlengarten-Video im Hero:** Füllt den ersten Bildschirm, Porträt und Karten schweben darüber, unten geht es weich in die helle Seite über. Beim Scrollen zieht es langsamer mit und kommt leicht näher. Es gibt zwei Fassungen: breit (2560 × 1920) und als Hochformat-Ausschnitt fürs Handy (1080 × 1920), jeweils als AV1, HEVC und H.264. Das Skript nimmt das beste Format, das der Browser kann (`garden-d-*.mp4`, `garden-m-*.mp4`, Standbilder `garden-poster-d/m.webp`). Das Video läuft nur, solange der Hero zu sehen ist, und bei reduzierter Bewegung gar nicht.
+- **Schärfe des Videos:** Die Kamera steht still. Aus allen Bildern wird ein rauschfreies Standbild gebildet und mit Real-ESRGAN verdoppelt. Pro Bild kommen Farben, Licht und Bewegung aus dem Video, die feinen Details aus dem Standbild. Sie werden mit optischem Fluss der Bewegung der Pflanzen nachgeführt; nur wo das nicht passt (Wasser), bleiben die Details aus dem Video. Die letzte halbe Sekunde ist in den Anfang überblendet, damit der Loop nicht springt.
+- **Ranken:** Oben an jedem Abschnitt wächst an beiden Rändern ein Blätterbüschel, aus dem Ranken herunterhängen. Sie wachsen beim Hereinscrollen herunter und pendeln leise. Sie bleiben im Rand neben dem Inhalt, über den Farbflächen und unter Texten und Fenstern.
+- **Blütenblätter und Licht:** Rosa Blütenblätter wie vom Baum im Video treiben vereinzelt über die Seite. Warme Lichtstrahlen fallen von oben links und schimmern, dazu treibt Staub im Licht.
