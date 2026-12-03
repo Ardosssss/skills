@@ -38,8 +38,8 @@ main{position:relative}
 .vines{position:absolute;left:0;top:0;width:100%;height:0;z-index:1;pointer-events:none;overflow:clip}
 .vines svg.vc{position:absolute;left:0;overflow:visible}
 .vines .st{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.vines .lf{transform:scale(0);transform-box:fill-box;transform-origin:0 50%;transition:transform 700ms cubic-bezier(.34,1.45,.64,1)}
-.vines .lf.on{transform:scale(1)}
+.vines .lf{transform:scale(.001);opacity:0;transform-box:fill-box;transition:transform 900ms cubic-bezier(.2,1.25,.4,1),opacity 500ms ease}
+.vines .lf.on{transform:none;opacity:1}
 .vines .td{position:absolute;top:0;overflow:visible;transform-origin:var(--ox) 0}
 .motion .vines .td.vis{animation:vn-sway var(--t) cubic-bezier(.37,0,.63,1) var(--dl) infinite alternate;will-change:transform}
 @keyframes vn-sway{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(var(--a))}}
@@ -88,18 +88,11 @@ RAYS = [  # x, Breite, Winkel, Deckkraft, Dauer, Versatz, Unschärfe
 SUN = '<canvas class="petals" id="gPetals" aria-hidden="true"></canvas>\n<div class="sun" aria-hidden="true">' + ''.join(
     f'<i style="--x:{x};--w:{w};--a:{a};--o:{o};--t:{t};--dl:{dl};--b:{b}"></i>' for x, w, a, o, t, dl, b in RAYS
 ) + '<canvas id="gMotes"></canvas></div>\n'
-DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <linearGradient id="la1" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#9DBE3C"/><stop offset="1" stop-color="#DCE77A"/></linearGradient>
-  <linearGradient id="lb1" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#7FA531"/><stop offset="1" stop-color="#557F24"/></linearGradient>
-  <linearGradient id="la2" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#5E8F2C"/><stop offset="1" stop-color="#A6C64C"/></linearGradient>
-  <linearGradient id="lb2" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#4E7D26"/><stop offset="1" stop-color="#2F5A1D"/></linearGradient>
-  <linearGradient id="la3" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#355A1E"/><stop offset="1" stop-color="#6E9238"/></linearGradient>
-  <linearGradient id="lb3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2C4D1A"/><stop offset="1" stop-color="#1D3613"/></linearGradient>
-  <symbol id="lv1" viewBox="0 -8 20 16" overflow="visible"><path d="M0 0C1.6 -3.6 7.6 -7.6 12.6 -5.8C16.2 -4.4 18.6 -1.9 20 0Z" fill="url(#la1)"/><path d="M0 0C2 3.8 7.8 7 12.8 5.3C16.4 4 18.6 1.7 20 0Z" fill="url(#lb1)"/><path d="M.6 0Q10 -.7 19.2 0" fill="none" stroke="rgba(240,248,196,.6)" stroke-width=".55"/></symbol>
-  <symbol id="lv2" viewBox="0 -8 20 16" overflow="visible"><path d="M0 0C1.6 -3.6 7.6 -7.6 12.6 -5.8C16.2 -4.4 18.6 -1.9 20 0Z" fill="url(#la2)"/><path d="M0 0C2 3.8 7.8 7 12.8 5.3C16.4 4 18.6 1.7 20 0Z" fill="url(#lb2)"/><path d="M.6 0Q10 -.7 19.2 0" fill="none" stroke="rgba(214,232,160,.42)" stroke-width=".5"/></symbol>
-  <symbol id="lv3" viewBox="0 -8 20 16" overflow="visible"><path d="M0 0C1.6 -3.6 7.6 -7.6 12.6 -5.8C16.2 -4.4 18.6 -1.9 20 0Z" fill="url(#la3)"/><path d="M0 0C2 3.8 7.8 7 12.8 5.3C16.4 4 18.6 1.7 20 0Z" fill="url(#lb3)"/><path d="M.6 0Q10 -.7 19.2 0" fill="none" stroke="rgba(170,200,120,.3)" stroke-width=".45"/></symbol>
-</defs></svg>
-"""
+import json, os
+ATLAS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vine-atlas.json')))
+DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>\n' + ''.join(
+    f'  <symbol id="vp{i}" viewBox="{x} {y} {w} {h}"><image href="assets/vine-atlas.webp" width="{ATLAS["w"]}" height="{ATLAS["h"]}"/></symbol>\n'
+    for i, (x, y, w, h, *_) in enumerate(ATLAS['p'])) + '</defs></svg>\n')
 rep('<div class="hat" id="hat"', DEFS + SUN + '<div class="hat" id="hat"')
 
 JS = r"""
@@ -145,8 +138,18 @@ JS = r"""
   let vSegs = [], vLeaves = [], vTds = [], sLo = 0, lLo = 0, tLo = 0, vFront = 0, builtW = 0, builtH = 0, intro = 0;
   const tdIO = new IntersectionObserver((list) => { for (const e of list) e.target.classList.toggle('vis', e.isIntersecting); });
 
-  const leaf = (x, y, ang, sc, v, cls = 'lf') =>
-    `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${sc.toFixed(2)})"><g class="${cls}"><use href="#lv${v}" width="20" height="16" y="-8"/></g></g>`;
+  // Echte Blattgruppen aus dem Video: [x, y, w, h, Ansatz x, Ansatz y, Ende x, Ende y, Einzelblatt] im Atlas
+  const VP = __VP__, VA = __VA__;
+  const vBig = VP.map((p, i) => i).filter((i) => !VP[i][8]), vOne = VP.map((p, i) => i).filter((i) => VP[i][8]);
+  // Stück k mit dem Ansatz auf (x, y) hängen, entlang der Richtung phi (Abweichung von der Senkrechten)
+  const piece = (k, x, y, phi, s, flip, jit, extra = '', inner = 'class="lf"') => {
+    const [, , w, h, ax, ay, bx, by] = VP[k];
+    const th = Math.atan2((bx - ax) * flip, by - ay);
+    const rot = (th - phi) * 57.3 + jit;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(flip * s).toFixed(3)} ${s.toFixed(3)}) translate(${-ax} ${-ay})"${extra}><g ${inner} style="transform-origin:${ax}px ${ay}px"><use href="#vp${k}" width="${w}" height="${h}"/></g></g>`;
+  };
+  // Seite wählen, auf der die Blattmasse liegt: bei wenig Rand nach aussen
+  const outward = (k, side) => { const [, , w, , ax] = VP[k]; return (w / 2 - ax) * -side > 0 ? 1 : -1; };
   const smooth = (pts, ox = 0, oy = 0) => {
     let d = `M${(pts[0][0] + ox).toFixed(1)} ${(pts[0][1] + oy).toFixed(1)}`;
     for (let i = 1; i < pts.length - 1; i++) {
@@ -156,25 +159,22 @@ JS = r"""
     const e = pts[pts.length - 1];
     return d + `L${(e[0] + ox).toFixed(1)} ${(e[1] + oy).toFixed(1)}`;
   };
-  // Farbton nach Licht: oben und links heller, im Schatten dunkler
-  const tone = (R, x, w, lit) => { const r = R() + lit * 0.35 - (x / w) * 0.15; return r > 0.72 ? 1 : r > 0.32 ? 2 : 3; };
 
   // Kurze Seitenranke, die vom Hauptstrang herabhängt und leise pendelt
-  function tendril(R, L, small) {
+  function tendril(R, L, small, s0) {
     const pts = [], amp = 3 + R() * (small ? 4 : 8), ph = R() * 6.28, drift = (R() - 0.5) * (small ? 8 : 16);
     for (let t = 0; t <= L; t += 6) { const u = t / L; pts.push([amp * Math.sin(u * 2.4 + ph) * u + drift * u * u, t]); }
     const minX = Math.min(...pts.map((p) => p[0])), maxX = Math.max(...pts.map((p) => p[0]));
     const pad = small ? 18 : 26, W = Math.ceil(maxX - minX + pad * 2), H = Math.ceil(L + pad), ox = pad - minX;
-    let html = `<path class="st" d="${smooth(pts, ox)}" stroke="#4F5E25" stroke-width="${small ? 1 : 1.3}"/>`;
-    let t = 6 + R() * 6, side = R() < 0.5 ? -1 : 1;
-    while (t < L - 3) {
+    let html = `<path class="st" d="${smooth(pts, ox)}" stroke="#4E5419" stroke-opacity=".8" stroke-width="${small ? 0.9 : 1.2}"/>`;
+    let t = 4 + R() * 6, side = R() < 0.5 ? -1 : 1;
+    while (t < L - 2) {
       const p = pts[Math.min(pts.length - 1, Math.round(t / 6))];
-      const sc = (small ? 0.62 : 0.85) * (0.55 + 0.45 * Math.sqrt(1 - t / L)) * (0.8 + R() * 0.4);
-      html += leaf(p[0] + ox, t, 90 + side * (35 + R() * 35), sc, tone(R, 0, 1, 0.2), 'lf on');
-      side = -side; t += (small ? 7 : 9) + R() * 6;
+      const k = vOne[Math.floor(R() * vOne.length)];
+      const sc = s0 * (0.75 + 0.35 * Math.sqrt(1 - t / L)) * (0.85 + R() * 0.3);
+      html += piece(k, p[0] + ox, t, 0, sc, side, side * (25 + R() * 30), '', 'class="lf on"');
+      side = -side; t += (small ? 8 : 11) + R() * 7;
     }
-    const e = pts[pts.length - 1];
-    html += leaf(e[0] + ox, L, 90, small ? 0.4 : 0.55, 1, 'lf on');
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'td');
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -201,6 +201,8 @@ JS = r"""
     const bw = gbg.offsetWidth, bh = gbg.offsetHeight;
     const iw = tall ? 1080 : 2560, ih = 1920, isc = Math.max(bw / iw, bh / ih);
     const ix = (fx) => (bw - iw * isc) / 2 + fx * iw * isc, iy = (fy) => (bh - ih * isc) / 2 + fy * ih * isc;
+    // Blattgruppen im gleichen Massstab wie im Video (Standbild 3840 px breit, Video 2560 px)
+    const base = isc * (2 / 3) / VA * (small ? 0.78 : 1);
     // Karten im Hero nicht überdecken
     const fl = [...hero.querySelectorAll('.float')].map((e) => e.getBoundingClientRect());
     const mt = main.getBoundingClientRect().top;
@@ -209,7 +211,7 @@ JS = r"""
     // Ansatzpunkte: auf dem Desktop an den Ranken der Höhlenwände, am Handy unten in den Ecken des Bildes
     const starts = tall || small
       ? [[-1, 0.035, 0], [-1, 0.012, 1], [1, 0.965, 0], [1, 0.988, 1]].map(([side, fx, k]) => [side, w * fx, Math.max(cardB - 40, heroH * 0.7) + k * 50])
-      : [[-1, 0.145, 0.40], [-1, 0.06, 0.52], [-1, 0.105, 0.63], [1, 0.915, 0.42], [1, 0.965, 0.5], [1, 0.885, 0.61]].map(([side, fx, fy]) => {
+      : [[-1, 0.145, 0.40], [-1, 0.06, 0.52], [1, 0.915, 0.42], [1, 0.965, 0.5]].map(([side, fx, fy]) => {
           let x = ix(fx);
           x = side < 0 ? Math.min(x, cardL - 24) : Math.max(x, cardR + 24);
           return [side, Math.max(4, Math.min(w - 4, x)), Math.min(iy(fy), heroH * 0.8)];
@@ -222,7 +224,7 @@ JS = r"""
 
     starts.forEach(([side, sx, sy], vi) => {
       const edge = (d) => (side < 0 ? d : w - d);
-      const target = small ? 4 + (vi % 2) * 4 + R() * 2 : band * (0.22 + 0.6 * ((vi % 3) / 2) * (0.7 + R() * 0.3));
+      const target = small ? 4 + (vi % 2) * 4 + R() * 2 : band * (vi % 2 ? 0.18 : 0.42) * (0.8 + R() * 0.3);
       const la = 340 + R() * 420, lb = 150 + R() * 90, pa = R() * 6.28, pb = R() * 6.28;
       const aa = small ? 3 : band * 0.28, ab = small ? 1.5 : band * 0.12;
       const settle = Math.max(heroH - sy, 0) + 380 + R() * 200;
@@ -230,7 +232,7 @@ JS = r"""
       for (let y = sy; y <= H + 10; y += 8) {
         const u = clamp((y - sy) / settle); const e = u * u * (3 - 2 * u);
         const wob = (aa * Math.sin((y - sy) / la * 6.28 + pa) + ab * Math.sin((y - sy) / lb * 6.28 + pb)) * Math.min(1, (y - sy) / 220);
-        const d = Math.max(3, Math.min(small ? 11 : band * 1.15, target + wob));
+        const d = Math.max(3, Math.min(small ? 11 : band * 0.72, target + wob));
         const xs = (side < 0 ? sx : w - sx) * (1 - e) + d * e;   // vom Ansatz im Bild zum Rand
         pts.push([edge(xs), y]);
       }
@@ -241,36 +243,42 @@ JS = r"""
         const op = fadeIn(y0, sy);
         const c = chunk(y0);
         const id = vSegs.length;
-        c.html.push(`<path class="st" data-s="${id}" pathLength="1" d="${smooth(part, 0, -c.k * CH)}" stroke="#4A5823" stroke-width="${small ? 1.3 : 1.8}" style="stroke-dasharray:1 1;stroke-dashoffset:1;opacity:${op.toFixed(2)}"/>`);
+        c.html.push(`<path class="st" data-s="${id}" pathLength="1" d="${smooth(part, 0, -c.k * CH)}" stroke="#4E5419" stroke-opacity=".85" stroke-width="${small ? 1.1 : 1.6}" style="stroke-dasharray:1 1;stroke-dashoffset:1;opacity:${op.toFixed(2)}"/>`);
         vSegs.push({ id, y0, span: part[part.length - 1][1] - y0, f: 0 });
       }
-      // Blätter: wechselständig, hängend; gelegentlich ein kleiner Büschel
-      let t = sy + 6, alt = 1;
+      // Echte Blattgruppen aus dem Video, Stück an Stück entlang der Ranke
+      let t = sy + 4, last = -1;
       while (t < H - 10) {
-        const i = Math.min(pts.length - 2, Math.round((t - sy) / 8));
-        const [x, y] = pts[i], [x2, y2] = pts[i + 1];
-        const a = Math.atan2(y2 - y, x2 - x) * 57.3;
+        const i = Math.min(pts.length - 4, Math.round((t - sy) / 8));
+        const [x, y] = pts[i], [x2, y2] = pts[i + 3];
+        const phi = Math.atan2(x2 - x, y2 - y);
         const op = fadeIn(y, sy);
-        const lit = clamp(1 - y / (heroH * 2.2));
-        const n = R() < 0.14 ? 3 : R() < 0.3 ? 2 : 1;
-        for (let k = 0; k < n; k++) {
-          const sc = (small ? 0.6 : 1.0) * (0.75 + R() * 0.55) * (k ? 0.8 : 1);
-          const inward = alt === side && tight;
-          const ang = a + alt * (inward ? 12 + R() * 16 : 32 + R() * 40) + (k && !inward ? (R() - 0.5) * 60 : 0);
-          const c = chunk(y);
-          const id = vLeaves.length;
-          c.html.push(`<g transform="translate(${x.toFixed(1)} ${(y - c.k * CH).toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${sc.toFixed(2)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ''}><g class="lf" data-l="${id}"><use href="#lv${tone(R, side < 0 ? x : w - x, w, lit)}" width="20" height="16" y="-8"/></g></g>`);
-          vLeaves.push({ id, y });
-          alt = -alt;
+        const ex = op < 1 ? ` opacity="${op.toFixed(2)}"` : '';
+        let k; do { k = vBig[Math.floor(R() * vBig.length)]; } while (k === last);
+        last = k;
+        const dE = side < 0 ? x : w - x;   // Abstand zum Rand: weiter innen hängt die Blattmasse nach aussen
+        const fl = tight || dE > band * 0.3 ? outward(k, side) : (R() < 0.5 ? 1 : -1);
+        const sc = base * (0.82 + R() * 0.36);
+        let c = chunk(y), id = vLeaves.length;
+        c.html.push(piece(k, x + (R() - 0.5) * (tight ? 2 : 6), y - c.k * CH, phi, sc, fl, (R() - 0.5) * (tight ? 8 : 16), ex, `class="lf" data-l="${id}"`));
+        vLeaves.push({ id, y });
+        // ab und zu ein einzelnes Blatt oder eine kleine Gruppe daneben, damit die Ranke voller wirkt
+        if (!tight && R() < 0.22) {
+          const one = R() < 0.6;
+          const k2 = one ? vOne[Math.floor(R() * vOne.length)] : vBig[Math.floor(R() * vBig.length)];
+          const yb = y + 10 + R() * 30, xb = clamp(x + side * (6 + R() * 12), 2, w - 2);
+          c = chunk(yb); id = vLeaves.length;
+          c.html.push(piece(k2, xb, yb - c.k * CH, phi, sc * (one ? 1.1 : 0.7), R() < 0.5 ? 1 : -1, (R() - 0.5) * 30, ex, `class="lf" data-l="${id}"`));
+          vLeaves.push({ id, y: yb });
         }
-        t += (small ? 11 : 13) + R() * (small ? 8 : 11);
+        t += Math.max(16, (VP[k][7] - VP[k][5]) * sc * (0.78 + R() * 0.2));
       }
       // Seitenranken hängen ab und zu herab
       let nt = sy + Math.max(160, heroH - sy) + R() * 200;
       while (nt < H - 120) {
         const i = Math.min(pts.length - 1, Math.round((nt - sy) / 8));
         const [x, y] = pts[i];
-        const td = tendril(R, (small ? 36 : 60) + R() * (small ? 60 : 130), small);
+        const td = tendril(R, (small ? 36 : 60) + R() * (small ? 60 : 130), small, base * (small ? 0.8 : 0.95));
         td.svg.style.left = (x - td.ox).toFixed(1) + 'px';
         td.svg.style.top = y.toFixed(1) + 'px';
         td.svg.style.setProperty('--ox', td.ox.toFixed(1) + 'px');
@@ -451,6 +459,6 @@ JS = r"""
 })();
 </script>
 """
-rep('</body>', JS + '</body>')
+rep('</body>', JS.replace('__VP__', json.dumps(ATLAS['p'], separators=(',', ':'))).replace('__VA__', str(ATLAS['scale'])) + '</body>')
 open(OUT, 'w').write(s)
 print('ok', OUT, len(s))
