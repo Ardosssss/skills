@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Baut aus portfolio-site/index.html die Vorschau «Garten»: Höhlengarten-Video im Hero,
-# hängende Ranken oben an jedem Abschnitt, Blütenblätter und Sonnenstrahlen, die durchschimmern.
+# Ranken, die aus dem Bild über die ganze Seite herabfallen, Blütenblätter und Sonnenstrahlen, die durchschimmern.
 import re, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'index.html')
@@ -33,22 +33,17 @@ main{position:relative}
 .hero .cue span{background:#FFF8EA}
 .hero .card,.hero .portrait img{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 80px -30px rgba(4,10,4,.75)}
 
-/* Ranken: hängen oben an jedem Abschnitt im Rand, über den Flächen und unter Texten und Fenstern */
-.vines{position:absolute;left:0;top:0;width:100%;height:0;z-index:1;pointer-events:none}
-.vn-c{position:absolute;top:0;height:0}
-.vn{position:absolute;top:0;overflow:visible;transform-origin:var(--ox) 0}
-.motion .vn-c.vis .vn{animation:vn-sway var(--t) cubic-bezier(.37,0,.63,1) var(--dl) infinite alternate;will-change:transform}
+/* Ranken: setzen im Bild an, wo im Video Ranken hängen, und laufen ohne Unterbruch am Rand der ganzen Seite hinunter.
+   Über den Flächen der Abschnitte, unter Texten und Fenstern. */
+.vines{position:absolute;left:0;top:0;width:100%;height:0;z-index:1;pointer-events:none;overflow:clip}
+.vines svg.vc{position:absolute;left:0;overflow:visible}
+.vines .st{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vines .lf{transform:scale(0);transform-box:fill-box;transform-origin:0 50%;transition:transform 700ms cubic-bezier(.34,1.45,.64,1)}
+.vines .lf.on{transform:scale(1)}
+.vines .td{position:absolute;top:0;overflow:visible;transform-origin:var(--ox) 0}
+.motion .vines .td.vis{animation:vn-sway var(--t) cubic-bezier(.37,0,.63,1) var(--dl) infinite alternate;will-change:transform}
 @keyframes vn-sway{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(var(--a))}}
-.vn .st{fill:none;stroke:#566A2A;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset var(--g) cubic-bezier(.33,0,.2,1)}
-.vn .lf{transform:scale(0);transform-box:fill-box;transform-origin:0 50%;transition:transform 640ms cubic-bezier(.34,1.5,.64,1)}
-.vn-l{position:absolute;top:0;overflow:visible}
-.vn-l .lf{transform:scale(0);transform-box:fill-box;transform-origin:0 50%;transition:transform 640ms cubic-bezier(.34,1.5,.64,1)}
-.vn-c.in .vn-l .lf{transform:scale(1)}
-.soft .vn-l .lf{transition:none}
-.vn-l .rib,.vn .rib{fill:none;stroke:rgba(28,48,14,.38);stroke-width:.32}
-.vn-c.in .st{stroke-dashoffset:0}
-.vn-c.in .lf{transform:scale(1)}
-.soft .vn .st,.soft .vn .lf{transition:none}
+.soft .vines .lf{transition:none}
 
 /* Blütenblätter und Staub laufen auf eigenen Ebenen */
 .petals{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
@@ -94,10 +89,15 @@ SUN = '<canvas class="petals" id="gPetals" aria-hidden="true"></canvas>\n<div cl
     f'<i style="--x:{x};--w:{w};--a:{a};--o:{o};--t:{t};--dl:{dl};--b:{b}"></i>' for x, w, a, o, t, dl, b in RAYS
 ) + '<canvas id="gMotes"></canvas></div>\n'
 DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <linearGradient id="gl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFDB7E"/><stop offset="1" stop-color="#4C7A28"/></linearGradient>
-  <linearGradient id="gl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#94C055"/><stop offset="1" stop-color="#355E1E"/></linearGradient>
-  <linearGradient id="gl3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DCEDA0"/><stop offset="1" stop-color="#6F9C36"/></linearGradient>
-  <linearGradient id="gl4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6F9440"/><stop offset="1" stop-color="#2A4718"/></linearGradient>
+  <linearGradient id="la1" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#9DBE3C"/><stop offset="1" stop-color="#DCE77A"/></linearGradient>
+  <linearGradient id="lb1" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#7FA531"/><stop offset="1" stop-color="#557F24"/></linearGradient>
+  <linearGradient id="la2" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#5E8F2C"/><stop offset="1" stop-color="#A6C64C"/></linearGradient>
+  <linearGradient id="lb2" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#4E7D26"/><stop offset="1" stop-color="#2F5A1D"/></linearGradient>
+  <linearGradient id="la3" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#355A1E"/><stop offset="1" stop-color="#6E9238"/></linearGradient>
+  <linearGradient id="lb3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2C4D1A"/><stop offset="1" stop-color="#1D3613"/></linearGradient>
+  <symbol id="lv1" viewBox="0 -8 20 16" overflow="visible"><path d="M0 0C1.6 -3.6 7.6 -7.6 12.6 -5.8C16.2 -4.4 18.6 -1.9 20 0Z" fill="url(#la1)"/><path d="M0 0C2 3.8 7.8 7 12.8 5.3C16.4 4 18.6 1.7 20 0Z" fill="url(#lb1)"/><path d="M.6 0Q10 -.7 19.2 0" fill="none" stroke="rgba(240,248,196,.6)" stroke-width=".55"/></symbol>
+  <symbol id="lv2" viewBox="0 -8 20 16" overflow="visible"><path d="M0 0C1.6 -3.6 7.6 -7.6 12.6 -5.8C16.2 -4.4 18.6 -1.9 20 0Z" fill="url(#la2)"/><path d="M0 0C2 3.8 7.8 7 12.8 5.3C16.4 4 18.6 1.7 20 0Z" fill="url(#lb2)"/><path d="M.6 0Q10 -.7 19.2 0" fill="none" stroke="rgba(214,232,160,.42)" stroke-width=".5"/></symbol>
+  <symbol id="lv3" viewBox="0 -8 20 16" overflow="visible"><path d="M0 0C1.6 -3.6 7.6 -7.6 12.6 -5.8C16.2 -4.4 18.6 -1.9 20 0Z" fill="url(#la3)"/><path d="M0 0C2 3.8 7.8 7 12.8 5.3C16.4 4 18.6 1.7 20 0Z" fill="url(#lb3)"/><path d="M.6 0Q10 -.7 19.2 0" fill="none" stroke="rgba(170,200,120,.3)" stroke-width=".45"/></symbol>
 </defs></svg>
 """
 rep('<div class="hat" id="hat"', DEFS + SUN + '<div class="hat" id="hat"')
@@ -135,151 +135,208 @@ JS = r"""
   document.addEventListener('visibilitychange', videoState);
   calm.addEventListener('change', videoState);
 
-  /* ---- Ranken: hängen oben an jedem Abschnitt im Rand, wachsen beim Hereinscrollen herunter und pendeln leise ---- */
+  /* ---- Ranken: setzen im Bild an (wo im Video Ranken hängen) und fallen durchgehend am Rand der ganzen Seite hinunter ---- */
   const NS = 'http://www.w3.org/2000/svg';
   const layer = document.createElement('div');
   layer.className = 'vines';
   layer.setAttribute('aria-hidden', 'true');
   main.appendChild(layer);
-  const anchors = [document.getElementById('machen'), ...document.querySelectorAll('.project'), document.getElementById('mehr'), document.getElementById('kontakt')].filter(Boolean);
-  let clusters = [], builtW = 0;
-  const io = new IntersectionObserver((list) => {
-    for (const e of list) {
-      e.target.classList.toggle('vis', e.isIntersecting);
-      if (e.isIntersecting) e.target.classList.add('in');
-    }
-  }, { rootMargin: '0px 0px -8% 0px' });
-  const LEAF = 'M0 0C2.6 -3.5 7.4 -3.9 12 0C7.4 3.9 2.6 3.5 0 0Z';
+  const gbg = hero.querySelector('.g-bg');
+  let vSegs = [], vLeaves = [], vTds = [], sLo = 0, lLo = 0, tLo = 0, vFront = 0, builtW = 0, builtH = 0, intro = 0;
+  const tdIO = new IntersectionObserver((list) => { for (const e of list) e.target.classList.toggle('vis', e.isIntersecting); });
 
-  function strand(R, L, small) {
-    // Stiel: hängt nach unten, leicht geschwungen
-    const pts = [], amp = (small ? 3 : 5) + R() * (small ? 5 : 10), ph = R() * 6.28, drift = (R() - 0.5) * (small ? 8 : 18);
-    for (let t = 0; t <= L; t += 6) {
-      const u = t / L;
-      pts.push([amp * Math.sin(u * Math.PI * 0.8 + ph) * u + drift * u * u, t]);
-    }
-    const minX = Math.min(...pts.map((p) => p[0])), maxX = Math.max(...pts.map((p) => p[0]));
-    const pad = small ? 20 : 30;
-    const W = Math.ceil(maxX - minX + pad * 2), H = Math.ceil(L + pad);
-    const ox = pad - minX;
-    let d = `M${(pts[0][0] + ox).toFixed(1)} 0`;
+  const leaf = (x, y, ang, sc, v, cls = 'lf') =>
+    `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${sc.toFixed(2)})"><g class="${cls}"><use href="#lv${v}" width="20" height="16" y="-8"/></g></g>`;
+  const smooth = (pts, ox = 0, oy = 0) => {
+    let d = `M${(pts[0][0] + ox).toFixed(1)} ${(pts[0][1] + oy).toFixed(1)}`;
     for (let i = 1; i < pts.length - 1; i++) {
-      const mx = (pts[i][0] + pts[i + 1][0]) / 2 + ox, my = (pts[i][1] + pts[i + 1][1]) / 2;
-      d += `Q${(pts[i][0] + ox).toFixed(1)} ${pts[i][1]} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2 + ox, my = (pts[i][1] + pts[i + 1][1]) / 2 + oy;
+      d += `Q${(pts[i][0] + ox).toFixed(1)} ${(pts[i][1] + oy).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
     }
-    const grow = Math.round(700 + L * 2.4);
-    let html = `<path class="st" pathLength="1" d="${d}" stroke-width="${small ? 1 : 1.3}"/>`;
-    // Blätter: wechselständig, hängend, zur Spitze hin kleiner
-    const base = (small ? 1.05 : 1.5) * (0.85 + R() * 0.35);
-    let t = 4 + R() * 6, side = R() < 0.5 ? -1 : 1;
-    const at = (t) => { const i = Math.min(pts.length - 2, Math.floor(t / 6)); const a = pts[i], b = pts[i + 1]; const f = (t - a[1]) / 6; return [a[0] + (b[0] - a[0]) * f + ox, t, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
-    while (t < L - 4) {
-      const [x, y, a] = at(t);
-      const u = t / L;
-      const sc = base * (0.5 + 0.5 * Math.pow(1 - u, 0.5)) * (0.8 + R() * 0.4);
-      const ang = (a * 57.3) + side * (38 + R() * 30);
-      const g = R(), fill = g < 0.3 ? 'gl3' : g < 0.62 ? 'gl1' : g < 0.88 ? 'gl2' : 'gl4';
-      html += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${sc.toFixed(2)})"><g class="lf" style="transition-delay:${Math.round(120 + u * grow * 0.9)}ms"><path d="${LEAF}" fill="url(#${fill})"/><path class="rib" d="M.8 0L10 0"/></g></g>`;
-      if (R() < 0.18) { // gelegentlich ein Blatt gegenüber
-        const ang2 = (a * 57.3) - side * (40 + R() * 30);
-        html += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang2.toFixed(0)}) scale(${(sc * 0.8).toFixed(2)})"><g class="lf" style="transition-delay:${Math.round(160 + u * grow * 0.9)}ms"><path d="${LEAF}" fill="url(#gl1)"/></g></g>`;
-      }
-      side = -side;
-      t += (small ? 8 : 11) + R() * (small ? 5 : 7);
-    }
-    // Spitze: ein kleines Blatt nach unten
-    const [ex, ey, ea] = at(L - 2);
-    html += `<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) rotate(${(ea * 57.3).toFixed(0)}) scale(${(base * 0.55).toFixed(2)})"><g class="lf" style="transition-delay:${Math.round(150 + grow * 0.95)}ms"><path d="${LEAF}" fill="url(#gl3)"/></g></g>`;
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'vn');
-    svg.setAttribute('width', W); svg.setAttribute('height', H);
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = html;
-    return { svg, W, H, ox: pts[0][0] + ox, grow };
-  }
+    const e = pts[pts.length - 1];
+    return d + `L${(e[0] + ox).toFixed(1)} ${(e[1] + oy).toFixed(1)}`;
+  };
+  // Farbton nach Licht: oben und links heller, im Schatten dunkler
+  const tone = (R, x, w, lit) => { const r = R() + lit * 0.35 - (x / w) * 0.15; return r > 0.72 ? 1 : r > 0.32 ? 2 : 3; };
 
-  // Dichter Bewuchs entlang der oberen Kante, aus dem die Ranken herabhängen
-  function ledge(R, Wl, small, side, r) {
-    const n = small ? 26 : 54, pad = 26;
-    let html = '';
-    const items = [];
-    for (let i = 0; i < n; i++) {
-      const u = Math.pow(R(), 1.5);                    // dichter am Rand
-      const dx = u * Wl;
-      const y0 = r && dx < r ? r - Math.sqrt(r * r - (r - dx) * (r - dx)) : 0;
-      const y = y0 - 4 + R() * (10 + 16 * (1 - u));
-      const ang = 90 + (R() - 0.5) * 150;
-      const sc = (small ? 1.15 : 1.7) * (0.65 + R() * 0.6) * (1 - 0.35 * u);
-      const g = R(), fill = g < 0.28 ? 'gl3' : g < 0.6 ? 'gl1' : g < 0.86 ? 'gl2' : 'gl4';
-      items.push({ x: side < 0 ? dx + pad : Wl - dx + pad, y: y + pad, ang, sc, fill, d: Math.round(40 + u * 520 + R() * 120) });
+  // Kurze Seitenranke, die vom Hauptstrang herabhängt und leise pendelt
+  function tendril(R, L, small) {
+    const pts = [], amp = 3 + R() * (small ? 4 : 8), ph = R() * 6.28, drift = (R() - 0.5) * (small ? 8 : 16);
+    for (let t = 0; t <= L; t += 6) { const u = t / L; pts.push([amp * Math.sin(u * 2.4 + ph) * u + drift * u * u, t]); }
+    const minX = Math.min(...pts.map((p) => p[0])), maxX = Math.max(...pts.map((p) => p[0]));
+    const pad = small ? 18 : 26, W = Math.ceil(maxX - minX + pad * 2), H = Math.ceil(L + pad), ox = pad - minX;
+    let html = `<path class="st" d="${smooth(pts, ox)}" stroke="#4F5E25" stroke-width="${small ? 1 : 1.3}"/>`;
+    let t = 6 + R() * 6, side = R() < 0.5 ? -1 : 1;
+    while (t < L - 3) {
+      const p = pts[Math.min(pts.length - 1, Math.round(t / 6))];
+      const sc = (small ? 0.62 : 0.85) * (0.55 + 0.45 * Math.sqrt(1 - t / L)) * (0.8 + R() * 0.4);
+      html += leaf(p[0] + ox, t, 90 + side * (35 + R() * 35), sc, tone(R, 0, 1, 0.2), 'lf on');
+      side = -side; t += (small ? 7 : 9) + R() * 6;
     }
-    items.sort((a, b) => b.sc - a.sc);                 // grosse Blätter hinten
-    for (const it of items) html += `<g transform="translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.ang.toFixed(0)}) scale(${it.sc.toFixed(2)})"><g class="lf" style="transition-delay:${it.d}ms"><path d="${LEAF}" fill="url(#${it.fill})"/><path class="rib" d="M.8 0L10 0"/></g></g>`;
+    const e = pts[pts.length - 1];
+    html += leaf(e[0] + ox, L, 90, small ? 0.4 : 0.55, 1, 'lf on');
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'vn-l');
-    const W = Math.ceil(Wl + pad * 2), H = Math.ceil(pad * 2 + 40 + (r || 0));
+    svg.setAttribute('class', 'td');
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = html;
-    return { svg, W, pad };
+    return { svg, ox: pts[0][0] + ox };
   }
 
-  function buildVines() {
-    const w = main.clientWidth;
-    builtW = w;
+  function buildVines(first) {
+    const w = main.clientWidth, H = main.offsetHeight;
+    builtW = w; builtH = H;
+    layer.style.height = H + 'px';
     layer.textContent = '';
-    io.disconnect();
-    clusters = [];
+    tdIO.disconnect();
+    vSegs = []; vLeaves = []; vTds = []; sLo = lLo = tLo = 0;
     const small = w < 760;
+    const R = rng(31);
     const gutter = Math.min(64, Math.max(20, w * 0.044));
     const margin = (w - Math.min(w, 1360)) / 2;
-    const reach = small ? Math.max(14, gutter * 0.8) : Math.min(220, margin + gutter * 0.85);
-    const lmax = small ? 150 : Math.min(440, 180 + innerHeight * 0.28);
-    const R = rng(23);
-    anchors.forEach((el, k) => {
-      const cs = getComputedStyle(el.firstElementChild || el);
-      const padTop = Math.max(parseFloat(getComputedStyle(el).paddingTop) || 0, parseFloat(cs.paddingTop) || 0, small ? 50 : 70);
-      const inner = Math.min(small ? 60 : 130, padTop * 0.75);
-      const r = el.classList.contains('project') || el.id === 'mehr' || el.id === 'kontakt' ? 36 : 0;  // runde Ecken der Flächen
-      for (const side of [-1, 1]) {
-        const c = document.createElement('div');
-        c.className = 'vn-c';
-        c.style.left = '0';
-        c.style.width = w + 'px';
-        const n = small ? 5 : 9;
-        for (let i = 0; i < n; i++) {
-          const u = i / (n - 1);
-          const dx = 4 + Math.pow(u, 1.45) * reach * (small ? 2.6 : 2.3);
-          const L = dx <= reach * 1.05 ? lmax * (0.4 + 0.6 * R()) * (1 - 0.45 * dx / reach) : inner * (0.45 + 0.55 * R());
-          if (L < 24) continue;
-          const st = strand(R, L, small);
-          const x = side < 0 ? dx : w - dx;
-          const y0 = r && dx < r ? r - Math.sqrt(r * r - (r - dx) * (r - dx)) : 0;
-          st.svg.style.left = (x - st.ox).toFixed(1) + 'px';
-          st.svg.style.top = (y0 + 2 + R() * 8).toFixed(1) + 'px';
-          st.svg.style.setProperty('--ox', st.ox.toFixed(1) + 'px');
-          st.svg.style.setProperty('--g', st.grow + 'ms');
-          st.svg.style.setProperty('--t', (4.2 + R() * 3.6).toFixed(2) + 's');
-          st.svg.style.setProperty('--dl', (-R() * 6).toFixed(2) + 's');
-          st.svg.style.setProperty('--a', (0.8 + R() * 1.8 * (120 / Math.max(120, L))).toFixed(2) + 'deg');
-          c.appendChild(st.svg);
+    const band = small ? Math.max(12, gutter * 0.75) : Math.min(210, margin + gutter * 0.9);
+    const heroH = hero.offsetHeight;
+    const tight = small || band < 130;   // wenig Rand: Blätter hängen nach unten statt in den Text
+
+    // Wo liegt das Bild? (object-fit: cover auf 2560 x 1920 bzw. 1080 x 1920)
+    const bw = gbg.offsetWidth, bh = gbg.offsetHeight;
+    const iw = tall ? 1080 : 2560, ih = 1920, isc = Math.max(bw / iw, bh / ih);
+    const ix = (fx) => (bw - iw * isc) / 2 + fx * iw * isc, iy = (fy) => (bh - ih * isc) / 2 + fy * ih * isc;
+    // Karten im Hero nicht überdecken
+    const fl = [...hero.querySelectorAll('.float')].map((e) => e.getBoundingClientRect());
+    const mt = main.getBoundingClientRect().top;
+    const cardL = Math.min(...fl.map((r) => r.left)), cardR = Math.max(...fl.map((r) => r.right)), cardB = Math.max(...fl.map((r) => r.bottom)) - mt;
+
+    // Ansatzpunkte: auf dem Desktop an den Ranken der Höhlenwände, am Handy unten in den Ecken des Bildes
+    const starts = tall || small
+      ? [[-1, 0.035, 0], [-1, 0.012, 1], [1, 0.965, 0], [1, 0.988, 1]].map(([side, fx, k]) => [side, w * fx, Math.max(cardB - 40, heroH * 0.7) + k * 50])
+      : [[-1, 0.145, 0.40], [-1, 0.06, 0.52], [-1, 0.105, 0.63], [1, 0.915, 0.42], [1, 0.965, 0.5], [1, 0.885, 0.61]].map(([side, fx, fy]) => {
+          let x = ix(fx);
+          x = side < 0 ? Math.min(x, cardL - 24) : Math.max(x, cardR + 24);
+          return [side, Math.max(4, Math.min(w - 4, x)), Math.min(iy(fy), heroH * 0.8)];
+        });
+
+    const CH = 1600;   // in Bänder teilen, damit der Browser nur kleine Flächen neu zeichnet
+    const chunks = [];
+    const chunk = (y) => { const k = Math.max(0, Math.floor(y / CH)); return (chunks[k] ||= { k, html: [] }); };
+    const fadeIn = (y, y0) => clamp((y - y0) / 260);   // aus dem Bild heraus einblenden
+
+    starts.forEach(([side, sx, sy], vi) => {
+      const edge = (d) => (side < 0 ? d : w - d);
+      const target = small ? 4 + (vi % 2) * 4 + R() * 2 : band * (0.22 + 0.6 * ((vi % 3) / 2) * (0.7 + R() * 0.3));
+      const la = 340 + R() * 420, lb = 150 + R() * 90, pa = R() * 6.28, pb = R() * 6.28;
+      const aa = small ? 3 : band * 0.28, ab = small ? 1.5 : band * 0.12;
+      const settle = Math.max(heroH - sy, 0) + 380 + R() * 200;
+      const pts = [];
+      for (let y = sy; y <= H + 10; y += 8) {
+        const u = clamp((y - sy) / settle); const e = u * u * (3 - 2 * u);
+        const wob = (aa * Math.sin((y - sy) / la * 6.28 + pa) + ab * Math.sin((y - sy) / lb * 6.28 + pb)) * Math.min(1, (y - sy) / 220);
+        const d = Math.max(3, Math.min(small ? 11 : band * 1.15, target + wob));
+        const xs = (side < 0 ? sx : w - sx) * (1 - e) + d * e;   // vom Ansatz im Bild zum Rand
+        pts.push([edge(xs), y]);
+      }
+      // Stiel in Stücken, damit er mit dem Scrollen wachsen kann
+      for (let i = 0; i < pts.length - 1; i += 10) {
+        const part = pts.slice(i, Math.min(pts.length, i + 11));
+        const y0 = part[0][1];
+        const op = fadeIn(y0, sy);
+        const c = chunk(y0);
+        const id = vSegs.length;
+        c.html.push(`<path class="st" data-s="${id}" pathLength="1" d="${smooth(part, 0, -c.k * CH)}" stroke="#4A5823" stroke-width="${small ? 1.3 : 1.8}" style="stroke-dasharray:1 1;stroke-dashoffset:1;opacity:${op.toFixed(2)}"/>`);
+        vSegs.push({ id, y0, span: part[part.length - 1][1] - y0, f: 0 });
+      }
+      // Blätter: wechselständig, hängend; gelegentlich ein kleiner Büschel
+      let t = sy + 6, alt = 1;
+      while (t < H - 10) {
+        const i = Math.min(pts.length - 2, Math.round((t - sy) / 8));
+        const [x, y] = pts[i], [x2, y2] = pts[i + 1];
+        const a = Math.atan2(y2 - y, x2 - x) * 57.3;
+        const op = fadeIn(y, sy);
+        const lit = clamp(1 - y / (heroH * 2.2));
+        const n = R() < 0.14 ? 3 : R() < 0.3 ? 2 : 1;
+        for (let k = 0; k < n; k++) {
+          const sc = (small ? 0.6 : 1.0) * (0.75 + R() * 0.55) * (k ? 0.8 : 1);
+          const inward = alt === side && tight;
+          const ang = a + alt * (inward ? 12 + R() * 16 : 32 + R() * 40) + (k && !inward ? (R() - 0.5) * 60 : 0);
+          const c = chunk(y);
+          const id = vLeaves.length;
+          c.html.push(`<g transform="translate(${x.toFixed(1)} ${(y - c.k * CH).toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${sc.toFixed(2)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ''}><g class="lf" data-l="${id}"><use href="#lv${tone(R, side < 0 ? x : w - x, w, lit)}" width="20" height="16" y="-8"/></g></g>`);
+          vLeaves.push({ id, y });
+          alt = -alt;
         }
-        const Wl = reach * (small ? 2.9 : 2.5);
-        const lg = ledge(R, Wl, small, side, r);
-        lg.svg.style.left = (side < 0 ? -lg.pad : w - Wl - lg.pad) + 'px';
-        lg.svg.style.top = (-lg.pad) + 'px';
-        c.appendChild(lg.svg);
-        c.style.height = Math.max(0, ...[...c.children].map((v) => +v.getAttribute('height'))) + 'px';
-        layer.appendChild(c);
-        clusters.push({ c, el });
-        if (calm.matches) c.classList.add('in');
-        io.observe(c);
+        t += (small ? 11 : 13) + R() * (small ? 8 : 11);
+      }
+      // Seitenranken hängen ab und zu herab
+      let nt = sy + Math.max(160, heroH - sy) + R() * 200;
+      while (nt < H - 120) {
+        const i = Math.min(pts.length - 1, Math.round((nt - sy) / 8));
+        const [x, y] = pts[i];
+        const td = tendril(R, (small ? 36 : 60) + R() * (small ? 60 : 130), small);
+        td.svg.style.left = (x - td.ox).toFixed(1) + 'px';
+        td.svg.style.top = y.toFixed(1) + 'px';
+        td.svg.style.setProperty('--ox', td.ox.toFixed(1) + 'px');
+        td.svg.style.setProperty('--t', (4 + R() * 3.5).toFixed(2) + 's');
+        td.svg.style.setProperty('--dl', (-R() * 6).toFixed(2) + 's');
+        td.svg.style.setProperty('--a', (1.4 + R() * 2.2).toFixed(2) + 'deg');
+        td.svg.style.opacity = '0';
+        td.svg.style.transition = 'opacity 900ms ease';
+        vTds.push({ el: td.svg, y });
+        nt += (small ? 360 : 300) + R() * 320;
       }
     });
-    placeVines();
+
+    const frag = document.createDocumentFragment();
+    for (const c of chunks) {
+      if (!c) continue;
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'vc');
+      const ch = Math.min(CH, H - c.k * CH + 40);
+      svg.setAttribute('width', w); svg.setAttribute('height', ch);
+      svg.setAttribute('viewBox', `0 0 ${w} ${ch}`);
+      svg.style.top = c.k * CH + 'px';
+      svg.innerHTML = c.html.join('');
+      frag.appendChild(svg);
+    }
+    for (const t of vTds) { frag.appendChild(t.el); tdIO.observe(t.el); }
+    layer.appendChild(frag);
+    // Elemente einsammeln, nach Höhe sortiert
+    const sEl = layer.querySelectorAll('.st[data-s]'), lEl = layer.querySelectorAll('.lf[data-l]');
+    for (const el of sEl) vSegs[+el.dataset.s].el = el;
+    for (const el of lEl) vLeaves[+el.dataset.l].el = el;
+    vSegs.sort((a, b) => a.y0 - b.y0); vLeaves.sort((a, b) => a.y - b.y); vTds.sort((a, b) => a.y - b.y);
+    vFront = 0;
+    if (calm.matches) growVines(H + 100); else if (!first) growVines(null);
   }
-  function placeVines() {
-    const mt = main.getBoundingClientRect().top;
-    for (const { c, el } of clusters) c.style.top = (el.getBoundingClientRect().top - mt).toFixed(1) + 'px';
+
+  // Die Ranken fallen mit dem Scrollen weiter herunter; was gewachsen ist, bleibt
+  function growVines(force) {
+    const target = force != null ? force : scrollY + innerHeight * 0.92;
+    const f = Math.max(vFront, intro ? Math.min(target, intro) : target);
+    if (f <= vFront && force == null) return;
+    vFront = f;
+    while (sLo < vSegs.length && vSegs[sLo].f === 1) sLo++;
+    for (let j = sLo; j < vSegs.length && vSegs[j].y0 < vFront; j++) {
+      const sg = vSegs[j];
+      if (sg.f === 1) continue;
+      const v = clamp((vFront - sg.y0) / Math.max(1, sg.span));
+      if (v !== sg.f) { sg.f = v; sg.el.style.strokeDashoffset = 1 - v; }
+    }
+    while (lLo < vLeaves.length && vLeaves[lLo].y < vFront - 6) vLeaves[lLo++].el.classList.add('on');
+    while (tLo < vTds.length && vTds[tLo].y < vFront - 10) vTds[tLo++].el.style.opacity = '1';
+  }
+  function placeVines() { if (Math.abs(main.offsetHeight - builtH) > 40) buildVines(); }
+
+  // Beim Laden fallen die Ranken aus dem Bild bis zum unteren Rand des Fensters
+  function introFall() {
+    if (calm.matches) return;
+    const startY = Math.min(...vSegs.map((s) => s.y0));
+    const end = scrollY + innerHeight * 0.92, t0 = performance.now(), dur = 2200;
+    intro = startY;
+    (function step(now) {
+      const u = clamp((now - t0) / dur), e = 1 - Math.pow(1 - u, 3);
+      intro = startY + (end - startY) * e;
+      growVines(null);
+      if (u < 1) requestAnimationFrame(step); else { intro = 0; growVines(null); }
+    })(t0);
   }
 
   /* ---- Blütenblätter (vom Baum im Video) und Staub im Licht ---- */
@@ -367,6 +424,7 @@ JS = r"""
     queued = false;
     const hh = hero.offsetHeight;
     const p = clamp(scrollY / hh);
+    growVines(null);
     if (!calm.matches && p < 1) move.style.transform = `translate3d(0,${(p * hh * 0.32).toFixed(1)}px,0) scale(${(1 + p * 0.1).toFixed(4)})`;
   }
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
@@ -385,7 +443,8 @@ JS = r"""
   calm.addEventListener('change', animState);
 
   sizeCanvas();
-  buildVines();
+  buildVines(true);
+  introFall();
   animState();
   videoState();
   frame();
