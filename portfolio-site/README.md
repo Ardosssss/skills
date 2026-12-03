@@ -17,7 +17,7 @@ Keine Build-Tools nötig. Lokal ansehen: im Repo-Ordner `python3 -m http.server`
 
 KMU Web Studio, HKBa Coach, HKBd Coach und QV-Assistent, aufgenommen von den Live-Seiten.
 
-Die Aufnahme von HKBd Coach setzt Startseite und Seite «Leistungsziele» untereinander, weil die Startseite allein zu kurz zum Durchscrollen ist. KMU Web Studio ist mit reduzierter Bewegung aufgenommen, damit alle Abschnitte sichtbar sind.
+Die Aufnahme von HKBd Coach setzt Startseite und Seite «Leistungsziele» untereinander, weil die Startseite allein zu kurz zum Durchscrollen ist. KMU Web Studio ist mit reduzierter Bewegung aufgenommen, damit alle Abschnitte sichtbar sind. Die Aufnahme von KMU Web Studio ist vom 3.12.2026 (neue Seite). Ihre grösste Desktop-Variante ist 2464 statt 2560 px breit, weil WebP höchstens 16383 px hoch sein darf. Die KWS-Bilder tragen `?v=2` in der Adresse, damit Browser nicht die alten Aufnahmen aus dem Zwischenspeicher zeigen.
 
 ## Porträt tauschen
 
