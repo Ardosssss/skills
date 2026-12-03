@@ -6,25 +6,39 @@ Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/
 
 | Datei | Inhalt |
 | --- | --- |
-| `index.html` | Startseite: Hero, Warum, Angebot in Kürze, Referenzen auf MacBook und iPhone, Manifest, Abschluss mit rundem Anfrage-Button |
-| `angebot.html` | Website-Paket mit Fixpreis, «Im Paket» mit vier bewegten Erklärbildern, Konfigurator |
-| `ablauf.html` | Vier Schritte, häufige Fragen |
-| `referenzen.html` | Sieben Referenzen in zwei Spalten: links vier Websites, rechts drei Lern-Apps, alle gleich gross |
-| `kontakt.html` | Anfrageformular, E-Mail-Adresse |
+| `index.html` | Startseite: Hero, Warum, Angebot in Kürze, Für wen und wo, Referenzen auf MacBook und iPhone, Manifest, häufige Fragen (8), Abschluss mit rundem Anfrage-Button |
+| `angebot.html` | Website-Paket mit Fixpreis, «Im Paket» mit vier bewegten Erklärbildern, «Was inklusive ist und was nicht» mit Zeitrahmen, Hosting und Kosten nach dem Start, Konfigurator |
+| `ablauf.html` | Vier Schritte, «Gut vorbereitet» und «Nach dem Start», häufige Fragen (7) |
+| `referenzen.html` | Sieben Referenzen in zwei Spalten: links vier Websites, rechts drei Lern-Apps, alle gleich gross, je mit Branche, Ziel und Ergebnis |
+| `ueber-uns.html` | Ardit Selimi mit Porträt, Hintergrund und Erfahrung, warum KMU Web Studio |
+| `kontakt.html` | Anfrageformular, E-Mail-Adresse, Anschrift |
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
 | `assets/site.css` | Gesamtes Styling, Farbwerte als Variablen in `:root` |
 | `assets/site.js` | Menü, Video, Referenzen, Konfigurator, FAQ, Anfrageformular, Bewegungen |
 | `assets/brand/`, `assets/fonts/`, `assets/media/`, `assets/refs/` | Logo, Schriften, Hero-Bild und -Video, Bildschirmfotos der Referenzen |
 
-Keine Build-Tools nötig: Ordner auf einen beliebigen Static-Host legen. Lokal ansehen:
+**Adressen ohne `.html`:** Im Browser heissen die Seiten `kmuwebstudio.ch/angebot`, `/ablauf`, `/referenzen`, `/ueber-uns`, `/kontakt`, `/impressum` und `/datenschutz`. Die Dateien behalten ihre Endung; die `.htaccess` liefert `/ueber-uns` aus der Datei `ueber-uns.html` aus und leitet alte Adressen mit `.html` (oder mit `/` am Ende) in einem Schritt auf die saubere Adresse um. Alle Links, Canonicals, strukturierten Daten, die Sitemap und `llms.txt` nennen die sauberen Adressen. Ausnahme: `/impressum.html` und `/datenschutz.html` leiten nicht um, sondern zeigen die Seite direkt. Eine frühere `.htaccess` leitete `/impressum` auf `/impressum.html` um, und Browser speichern solche Weiterleitungen dauerhaft; eine Umleitung zurück ergäbe dort eine Endlosschleife. Das Canonical und ein kleines Skript auf diesen beiden Seiten zeigen trotzdem die saubere Adresse. Ohne Apache (zum Beispiel direkt geöffnet oder auf einem anderen Static-Host) funktionieren diese Links nicht; dann braucht der Host eine gleichwertige Regel. Eine neue Seite in der `.htaccess` in Regel 2 und Regel 4 ergänzen.
+
+Keine Build-Tools nötig: Ordner auf einen Apache-Server legen, zum Beispiel Infomaniak (siehe «Hochladen per FTP»). Lokal ansehen, mit Adressen ohne `.html` wie auf dem Server:
 
 ```bash
-python3 -m http.server 8000
+python3 - <<'PY'
+import http.server, os
+class Seiten(http.server.SimpleHTTPRequestHandler):
+    def send_head(self):
+        pfad = self.path.split('?')[0].split('#')[0]
+        if pfad != '/' and os.path.isfile('.' + pfad + '.html'):
+            self.path = pfad + '.html'
+        return super().send_head()
+http.server.ThreadingHTTPServer(('', 8000), Seiten).serve_forever()
+PY
 ```
 
-Kopfzeile, Fusszeile und Symbole stehen in jeder HTML-Datei. Wer dort etwas ändert, ändert es in allen sieben Dateien.
+Danach `http://localhost:8000/` öffnen.
 
-`assets/site.css` und `assets/site.js` sind mit einer Versionsnummer eingebunden (`site.css?v=…`). Nach einer Änderung an einer der beiden Dateien die Nummer in allen sieben Seiten durch einen neuen Wert ersetzen; sonst zeigen Browser, die die Seite schon kennen, noch die alte Fassung.
+Kopfzeile, Fusszeile und Symbole stehen in jeder HTML-Datei. Wer dort etwas ändert, ändert es in allen acht Dateien.
+
+`assets/site.css` und `assets/site.js` sind mit einer Versionsnummer eingebunden (`site.css?v=…`). Nach einer Änderung an einer der beiden Dateien die Nummer in allen acht Seiten durch einen neuen Wert ersetzen; sonst zeigen Browser, die die Seite schon kennen, noch die alte Fassung.
 
 ## Referenzen: MacBook und iPhone
 
@@ -77,7 +91,7 @@ Auf der Startseite stehen die Kategorie und der Name; die Seite `referenzen.html
 
 ## Bewegung
 
-Angeregt von [uiverse.io](https://uiverse.io/elements) (Buttons, Karten, Eingaben), [prompt-motion.com](https://prompt-motion.com/) (bewegte Typografie) und den Produktseiten von Apple (Geräte, Zoom, Überschriften, die Wort für Wort aufsteigen). Eigener Code, ohne Bibliotheken; animiert werden nur `transform`, `opacity` und Strichlängen. [refs.gallery](https://refs.gallery/category/motion) liess sich nicht laden: Die Seite blockiert automatische Browser mit einer Prüfung.
+Angeregt von [uiverse.io](https://uiverse.io/elements) (Buttons, Tooltips, Karten, Eingaben), vom letzten Button auf [ardit.ch](https://ardit.ch/) (KWS-Button), [prompt-motion.com](https://prompt-motion.com/) (bewegte Typografie) und den Produktseiten von Apple (Geräte, Zoom, Überschriften, die Wort für Wort aufsteigen). Eigener Code, ohne Bibliotheken; animiert werden nur `transform`, `opacity` und Strichlängen. [refs.gallery](https://refs.gallery/category/motion) liess sich nicht laden: Die Seite blockiert automatische Browser mit einer Prüfung.
 
 | Stelle | Bewegung |
 | --- | --- |
@@ -94,6 +108,13 @@ Angeregt von [uiverse.io](https://uiverse.io/elements) (Buttons, Karten, Eingabe
 | Häkchen in Listen, Konfigurator | Zeichnen sich nacheinander, wenn die Liste erscheint oder etwas gewählt wird |
 | Schritte im Ablauf | Jede Nummer sendet einen Ring aus, sobald die Linie sie erreicht |
 | «Kopieren», Formular | Symbol blendet zum Häkchen über; drehender Ring beim Senden, Fehlerhinweise gleiten ein, Häkchen beim Erfolg |
+| «Projekt starten» (Kopfzeile, Startseite, Referenzen) | Nach dem letzten Button auf ardit.ch: Der Text gleitet hinaus, das KWS-Zeichen fährt herein, dazu «Los geht’s!» (in der Kopfzeile nur das Zeichen) |
+| «Frage stellen» (Ablauf) | Aus dem Pfeil wird eine Chat-Blase mit drei tippenden Punkten |
+| Anfrage-Buttons («Unverbindlich anfragen», «Idee an KWS senden», Formular) | Ein Papierflieger hebt ab und kommt wieder |
+| Tooltips | «Angebot ansehen»: «CHF 500.– Fixpreis»; «So arbeiten wir»: «In 4 Schritten online»; Referenz-Links: «Öffnet in neuem Tab»; «Kopieren»: «In die Zwischenablage» |
+| Navigation in der Kopfzeile | Eine Kapsel gleitet zum Link unter der Maus und zurück zur aktuellen Seite |
+| «Das ist dabei» (Startseite) | Ein Lichtrand läuft um den Glas-Button |
+| Häufige Fragen, Konfigurator, Fusszeile | Das Plus dreht sich; das Branchen-Symbol hüpft; unter Fusszeilen-Links wächst ein Strich |
 
 Bei «Bewegung reduzieren» entfallen diese Bewegungen: Überschriften, Bilder und Karten stehen sofort da, der Ring steht still. Effekte mit der Maus gibt es nur auf Geräten mit Maus. Ohne JavaScript ist alles sichtbar.
 
@@ -144,6 +165,7 @@ Diese Sätze gab es auf der bisherigen Seite nicht:
 - Datenschutz: Kurzfassung «Das Wichtigste in Kürze», Inhaltsverzeichnis, die Abschnitte 2 (Welches Recht gilt), 7 (Links), 11 (Beschwerde) und 12 (Keine automatisierten Entscheidungen), die Rechtsgrundlagen nach DSGVO, das Widerspruchsrecht sowie Ergänzungen in den Abschnitten 5, 6, 8, 9 und 10.
 - Hinweis unter dem Formular: «Wir verwenden Deine Angaben, um Deine Anfrage zu beantworten. Mehr dazu in der Datenschutzerklärung.»
 - Angebot: «Animationen anhalten» / «Animationen abspielen». Externe Links: «(öffnet in neuem Tab)» für Screenreader.
+- Buttons und Tooltips: «Los geht’s!», «CHF 500.– Fixpreis», «In 4 Schritten online», «Öffnet in neuem Tab», «In die Zwischenablage».
 - Links zwischen den Seiten: «Angebot ansehen», «Anfrage senden».
 
 ## Was sich gegenüber der Live-Seite geändert hat
@@ -173,7 +195,7 @@ Geprüft am 27. November 2026 anhand der DSGVO auf [dsgvo-gesetz.de](https://dsg
 - Links zu den Referenzen öffnen fremde Websites erst beim Klick.
 - Das Formular fragt nur, was für eine Antwort nötig ist (Telefon freiwillig), hat nichts vorausgewählt (Art. 25 DSGVO) und fängt Spam mit einem unsichtbaren Feld statt mit reCAPTCHA ab. Solange kein Formular-Dienst eingetragen ist, öffnet es das E-Mail-Programm; es geht also nichts an Dritte.
 
-**Datenschutzerklärung (`datenschutz.html`):** Sie enthält jetzt alle Angaben nach Art. 13 DSGVO und Art. 19 DSG, in einfacher Sprache (Art. 12 DSGVO): Kurzfassung, Inhaltsverzeichnis, verantwortliche Stelle, anwendbares Recht, Zwecke mit Rechtsgrundlagen und berechtigten Interessen, Empfänger und Hosting mit Hinweis auf den Angemessenheitsbeschluss für die Schweiz, Pflichtangaben im Formular, Speicherdauer mit Kriterien, Rechte (Auskunft, Berichtigung, Löschung, Einschränkung, Herausgabe, Widerspruch), ein vom übrigen Text abgehobenes Widerspruchsrecht (Art. 21 Abs. 4 DSGVO), das Beschwerderecht beim EDÖB und bei den EU-Aufsichtsbehörden (Art. 77 DSGVO) sowie keine automatisierten Entscheidungen. Fakten zum Betrieb (Adresse, Hosting bei ChatGPT Sites) sind unverändert übernommen.
+**Datenschutzerklärung (`datenschutz.html`):** Sie enthält jetzt alle Angaben nach Art. 13 DSGVO und Art. 19 DSG, in einfacher Sprache (Art. 12 DSGVO): Kurzfassung, Inhaltsverzeichnis, verantwortliche Stelle, anwendbares Recht, Zwecke mit Rechtsgrundlagen und berechtigten Interessen, Empfänger und Hosting mit Hinweis auf den Angemessenheitsbeschluss für die Schweiz, Pflichtangaben im Formular, Speicherdauer mit Kriterien, Rechte (Auskunft, Berichtigung, Löschung, Einschränkung, Herausgabe, Widerspruch), ein vom übrigen Text abgehobenes Widerspruchsrecht (Art. 21 Abs. 4 DSGVO), das Beschwerderecht beim EDÖB und bei den EU-Aufsichtsbehörden (Art. 77 DSGVO) sowie keine automatisierten Entscheidungen. Die Adresse ist unverändert übernommen. Abschnitt 4 nennt den Hosting-Anbieter allgemein als Auftragsbearbeiter, weil die Website per FTP zu einem neuen Anbieter umzieht.
 
 **Was KMU Web Studio selbst einhalten muss,** weil es in der Erklärung steht: Anfragen ohne Auftrag löschen, sobald sie erledigt sind; Buchungsbelege zehn Jahre aufbewahren (Art. 958f OR); Auskunftsgesuche kostenlos und in der Regel innerhalb von 30 Tagen beantworten; die Website nur über HTTPS ausliefern.
 
@@ -183,7 +205,7 @@ Geprüft am 27. November 2026 anhand der DSGVO auf [dsgvo-gesetz.de](https://dsg
 
 Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, und mit ihm einen Vertrag zur Auftragsverarbeitung abschliessen (Art. 28 DSGVO, Art. 9 DSG).
 
-**Wenn das Hosting wechselt:** Abschnitt 4 (Hosting und Empfänger) an den neuen Anbieter anpassen.
+**Hosting:** In Abschnitt 4 (Hosting und Empfänger) Name und Sitz des Hosting-Anbieters ergänzen. Liegen dessen Server ausserhalb der Schweiz und der EU, gehört ein Hinweis auf die Garantien dazu (zum Beispiel Standardvertragsklauseln).
 
 **Weitere Punkte zum Prüfen:**
 
@@ -206,9 +228,42 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 - Ohne JavaScript bleiben alle Inhalte lesbar; statt des Formulars steht die E-Mail-Adresse da.
 - `prefers-reduced-motion` und `prefers-reduced-transparency` werden berücksichtigt.
 
+## Suchmaschinen und KI-Suche (SEO/GEO)
+
+- **Weiterleitungen:** `.htaccess` leitet `http://`, `http://www.`, `https://www.`, `/index.html` und alte Adressen mit `.html` in einem einzigen Schritt (301) auf `https://kmuwebstudio.ch/…` weiter, nie über Zwischenschritte (zum Beispiel `http://www.kmuwebstudio.ch/ueber-uns.html` direkt auf `https://kmuwebstudio.ch/ueber-uns`). Sie sendet `Content-Type: text/html; charset=utf-8`.
+- **Titel und Beschreibungen:** jede Seite eigener Titel mit Stichwort (unter 580 px) und eigene Beschreibung (unter 920 px). Die kleine Zeile über der grossen Überschrift gehört zur H1 (Klasse `.title`), zum Beispiel «Webdesign für KMU in der Schweiz».
+- **Strukturierte Daten (JSON-LD):** auf allen Seiten `WebSite`, `Organization`/`ProfessionalService` (Adresse, Gebiet, Preisrahmen, Logo, Inhaber) und `BreadcrumbList` auf den Unterseiten; Startseite und Ablauf zusätzlich `FAQPage`, Ablauf `HowTo`, Angebot `Service` mit `Offer`, Referenzen `ItemList`, Über uns `AboutPage` mit `Person`. Alle Texte darin stehen wörtlich auf der Seite. Prüfen: [Schema Markup Validator](https://validator.schema.org/) und [Rich Results Test](https://search.google.com/test/rich-results).
+- **`llms.txt`:** Zusammenfassung für KI-Assistenten (Angebot, Preis, Ablauf, Region, Kontakt, alle Seiten, Referenzen, häufige Fragen).
+- **`robots.txt`:** erlaubt ausdrücklich GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Google-Extended, Bingbot und weitere KI-Crawler; nennt die Sitemap.
+- **`sitemap.xml`:** alle acht Seiten mit `lastmod`.
+- **Kleinigkeiten:** Open Graph (Teilen-Bild 1200 × 630) und Twitter Card auf allen Seiten, Apple-Touch-Icon (`apple-touch-icon.png`, 180 × 180), Logo als PNG für Google (`assets/brand/kws-logo-512.png`), Alt-Text bei allen Bildern, keine leeren `<b>`/`<strong>` und höchstens sechs Hervorhebungen pro Seite. Das Handy-Menü bekommt seine Links per Skript aus der Hauptnavigation, damit jeder Linktext nur einmal im HTML steht; geschlossen ist es `inert`.
+- **Lesbarer Text für Crawler:** Der Generator setzt Leerzeichen zwischen Elemente und vor jedes `<br>`. Ein Crawler liest die H1 so als «Webdesign für KMU in der Schweiz Deine Website. Professionell und fair.» statt «…SchweizDeine…», die Adresse im Impressum als «Chappelhof 2 6215 Beromünster» statt «Chappelhof 26215». Optisch ändert das nichts (Pixelvergleich aller Seiten am Computer und am Handy). «Los geht’s!» in den KWS-Knöpfen kommt aus dem Stil (`::after`), damit der Linktext nur die Beschriftung ist.
+- **Linktexte:** Im Inhalt kommt kein Linktext doppelt vor. Der Startbereich und der Abschluss der Referenzen heissen «Offerte anfragen», die Kopfzeile behält «Projekt starten». Gleich bleiben nur Navigation, Fusszeile und E-Mail-Adressen.
+- **Teilen-Bild:** `assets/media/og-kmu-web-studio.jpg`, 1200 × 630, im Stil des Startbereichs (Foto, Logo, Stichwort-Zeile, H1, Preis-Etikett, Adresse).
+- **Lokale Angaben (NAP):** überall «KMU Web Studio, Chappelhof 2, 6215 Beromünster» (Fusszeile, Kontakt, Impressum, strukturierte Daten), die Region als «Kanton Luzern». Eine Telefonnummer gibt es noch nicht. Kommt eine dazu, an allen vier Stellen gleich schreiben.
+- **Startseite, strukturierte Daten:** zusätzlich das Angebot (`Offer`: Website-Paket bis 4 Seiten, CHF 500) mit demselben `@id` wie auf der Angebotsseite.
+- **Fakten** (Angaben von Ardit Selimi, 30. November 2026): Dauer in der Regel 2–3 Wochen nach Erhalt der Inhalte; Hosting und Domain zahlt der Kunde selbst, KWS richtet sie ein; Änderungen macht KWS nach Aufwand, vorher offeriert; kein Abo, keine laufenden Kosten bei KWS. Das Porträt stammt von ardit.ch.
+
 ## Offene Punkte
 
 - **Versand:** Ohne eingetragenen Formular-Dienst geht keine Anfrage direkt per E-Mail ein (siehe oben).
 - **Datenschutz:** Wird ein Formular-Dienst eingetragen oder wechselt das Hosting, die Datenschutzerklärung anpassen (siehe «Datenschutz (DSGVO und Schweizer DSG)»). UID oder MWST-Nummer ins Impressum, falls vorhanden.
 - **Live-Seite:** Dieser Ordner ist ein eigenständiger Nachbau. Er ersetzt die Live-Seite erst, wenn er veröffentlicht wird.
+
+## Hochladen per FTP
+
+**Live-Server bei Infomaniak: alles in einem Ordner.** Auf kmuwebstudio.ch liegen alle Dateien ohne Unterordner direkt im Hauptverzeichnis. Dafür gibt es eine flache Fassung dieses Ordners: Alle Dateien liegen nebeneinander, und die Verweise zeigen ohne `assets/…` direkt auf die Dateinamen (`site.css`, `site.js`, `kws-logo-white.svg`, `kws-beach-waves.mp4`, `hkba-desktop-lang.webp` usw.; in `site.css` die Schriften und das Hero-Bild ebenso). Die Dateinamen sind dafür alle eindeutig. Die Versionsnummern `site.css?v=…` und `site.js?v=…` werden aus dem Inhalt der flachen Dateien neu berechnet. Nach einer Änderung hier die flache Fassung neu erzeugen und die geänderten Dateien hochladen.
+
+
+Alles in diesem Ordner gehört auf den Server, ausser `README.md`:
+
+- die acht Seiten (`index.html`, `angebot.html`, `ablauf.html`, `referenzen.html`, `ueber-uns.html`, `kontakt.html`, `impressum.html`, `datenschutz.html`),
+- der Ordner `assets/` mit Stil, Skript, Schriften, Logo, Bildern und Video,
+- `.htaccess`, `robots.txt`, `sitemap.xml`, `llms.txt` und `apple-touch-icon.png`.
+
+Die Dateien kommen direkt in das Hauptverzeichnis der Domain (je nach Anbieter `public_html`, `httpdocs`, `www` oder `web`), so dass `index.html` dort ganz oben liegt. `.htaccess` beginnt mit einem Punkt und ist deshalb in vielen Programmen versteckt; im FTP-Programm versteckte Dateien einblenden und sie mit hochladen.
+
+`.htaccess` (nur auf Apache-Servern wirksam, andere ignorieren sie) leitet http, www und `/index.html` in einem Schritt auf `https://kmuwebstudio.ch/` um, liefert die Seiten unter Adressen ohne `.html` aus (`/ueber-uns`), leitet alte Adressen mit `.html` oder mit `/` am Ende (`/ueber-uns.html`, `/impressum/`) in einem Schritt dorthin weiter, setzt die Dateitypen für Schriften, Bilder und Video und regelt das Zwischenspeichern im Browser über `mod_headers` (Infomaniak hat kein `mod_expires`): Seiten fragen jedes Mal beim Server nach, Stil und Skript bleiben dank Versionsnummer ein Jahr, Bilder, Schriften und Video einen Monat, Weiterleitungen eine Stunde. Nach dem Hochladen prüfen: `http://kmuwebstudio.ch` muss auf `https://` wechseln, und ein SSL-Zertifikat muss beim Anbieter aktiv sein.
+
+`sitemap.xml` listet die acht Seiten für Suchmaschinen; sie lässt sich in der Google Search Console einreichen. Jede Seite nennt ihre eigene Adresse als Canonical (`https://kmuwebstudio.ch/angebot` usw.).
 - **Referenzbilder:** Momentaufnahmen (Swiss Carpoint, Logistikexperte, Sadri Selimi vom 16. November 2026; ardit.ch, HKBa Coach, HKBd Coach, QV-Assistent vom 26. November 2026). Ändert sich eine Referenzseite, die Bilder in `assets/refs/` ersetzen.

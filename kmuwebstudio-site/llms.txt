@@ -1,0 +1,95 @@
+# KMU Web Studio
+
+> KMU Web Studio aus Beromünster im Kanton Luzern bietet professionelles Webdesign für KMU in der Schweiz: persönlich, fair und zum Fixpreis von CHF 500.–.
+
+KMU Web Studio ist das Webstudio von Ardit Selimi (Inhaber) in Beromünster, Kanton Luzern. Es gestaltet und programmiert kompakte, individuell gestaltete Websites für kleine und mittlere Unternehmen und Selbständige in der ganzen Schweiz.
+
+## Angebot
+
+- Website-Paket: bis zu 4 Seiten, einmaliger Fixpreis CHF 500.–
+- Im Fixpreis inklusive:
+  - Individuelles Design: Ein eigener Look für Dein KMU, ohne Vorlage von der Stange.
+  - Bis zu 4 Seiten: Zum Beispiel Startseite, Leistungen, Über uns und Kontakt.
+  - Optimiert für alle Geräte: Sauber nutzbar auf Smartphone, Tablet und Desktop.
+  - Klare Kontaktführung: Der Weg zu Deiner Anfrage ist auf jeder Seite sichtbar.
+  - Persönliche Zusammenarbeit: Ein direkter Ansprechpartner von der Idee bis zum Start.
+  - Saubere Veröffentlichung: Wir schalten die Website bei Deinem Hosting-Anbieter auf.
+- Nicht im Fixpreis:
+  - Hosting und Domain: Beides läuft auf Deinen Namen beim Anbieter Deiner Wahl, die Kosten bezahlst Du direkt dort.
+  - Mehr als 4 Seiten oder spezielle Funktionen: Solche Zusatzwünsche offerieren wir vorab klar und separat.
+  - Änderungen nach dem Start: Sie werden nach Aufwand verrechnet und vorher offeriert.
+- Dauer: in der Regel 2–3 Wochen nach Erhalt der Inhalte
+- Kosten nach dem Start: kein Abo und keine laufenden Kosten bei KMU Web Studio; Änderungen nur auf Wunsch, nach Aufwand und vorher offeriert
+- Bearbeiten: Die Websites sind ohne Redaktionssystem gebaut; Änderungen übernimmt KMU Web Studio
+
+## Ablauf
+
+1. Kennenlernen: Im unverbindlichen Erstgespräch klären wir Ziel, Zielgruppe und was bereits vorhanden ist, zum Beispiel Logo, Texte oder Fotos. Danach weisst Du, welcher Umfang sinnvoll ist und was Deine Website kostet.
+2. Planen: Wir ordnen Deine Inhalte und legen den passenden Seitenaufbau fest, zum Beispiel Startseite, Leistungen, Über uns und Kontakt. So ist vor dem Gestalten klar, welche Seite welche Aufgabe hat.
+3. Umsetzen: Design und Website entstehen Schritt für Schritt, abgestimmt auf Dein KMU und optimiert für Smartphone, Tablet und Desktop. Dabei achten wir auf klare Texte, kurze Wege und einen gut sichtbaren Kontakt.
+4. Veröffentlichen: Nach Deiner Freigabe geht Dein neuer Auftritt online. KMU Web Studio richtet die Website bei Deinem Hosting-Anbieter ein und schaltet sie auf Deiner Domain auf.
+
+## Region
+
+Beromünster, Kanton Luzern, Zentralschweiz und die ganze Schweiz.
+
+## Kontakt
+
+- E-Mail: hallo@kmuwebstudio.ch
+- Adresse: KMU Web Studio, Inhaber Ardit Selimi, Chappelhof 2, 6215 Beromünster, Schweiz
+- Anfrage: [Kontaktformular](https://kmuwebstudio.ch/kontakt)
+
+## Seiten
+
+- [Startseite](https://kmuwebstudio.ch/): Überblick: Angebot zum Fixpreis, Zielgruppe und Region, Referenzen und häufige Fragen zu Kosten, Dauer, Hosting und Pflege.
+- [Angebot](https://kmuwebstudio.ch/angebot): Das Website-Paket für CHF 500.–: was inklusive ist, was nicht, Zeitrahmen, Hosting, Kosten nach dem Start und ein Konfigurator.
+- [Ablauf](https://kmuwebstudio.ch/ablauf): Die vier Schritte von der Idee bis zur Veröffentlichung, was Du für den Start brauchst, und Fragen zum Ablauf.
+- [Referenzen](https://kmuwebstudio.ch/referenzen): Sieben Projekte mit Branche, Ziel und Ergebnis: vier Websites und drei Lern-Apps, jede auf MacBook und iPhone.
+- [Über uns](https://kmuwebstudio.ch/ueber-uns): Ardit Selimi, Inhaber von KMU Web Studio: Hintergrund, Erfahrung und warum KMU Web Studio so arbeitet.
+- [Kontakt](https://kmuwebstudio.ch/kontakt): Anfrageformular, E-Mail-Adresse und Anschrift für ein unverbindliches Erstgespräch.
+- [Impressum](https://kmuwebstudio.ch/impressum): Angaben zum Betreiber: KMU Web Studio, Inhaber Ardit Selimi, Chappelhof 2, 6215 Beromünster.
+- [Datenschutz](https://kmuwebstudio.ch/datenschutz): Welche Personendaten beim Besuch der Website und bei einer Anfrage bearbeitet werden.
+
+## Referenzen
+
+- [Swiss Carpoint](https://swisscarpoint.ch/) (Fahrzeugservice): Swiss Carpoint ist ein markenunabhängiger Fahrzeugservice in der Schweiz für Inspektion, Reparaturen und Wartung. Ziel war ein hochwertiger, dunkler Auftritt, der Vertrauen schafft. Ergebnis: Die Leistungen sind auf einen Blick klar, und ein Termin ist direkt angefragt.
+- [Logistikexperte](https://logistikexperte.ch/) (Bildung & Beratung): Logistikexperte bietet Bildung und Beratung für die Logistik in der Schweiz, von Stützkursen bis zu Firmenworkshops. Die Website soll das breite Angebot klar und kompetent erklären. Ergebnis: Lernende, Fachpersonen und Unternehmen finden ihr Angebot in wenigen Klicks.
+- [Sadri Selimi](https://selimi.ch/) (Personal Branding): Sadri Selimi ist Erwachsenenbildner, Dozent und Experte für digitale Bildung, KI und Logistik in Luzern. Gewünscht war ein redaktioneller, persönlicher Auftritt. Ergebnis: Werdegang, Schwerpunkte und Tätigkeiten stehen übersichtlich auf einer Seite.
+- [Ardit Selimi](https://ardit.ch/) (Portfolio): ardit.ch ist das Portfolio von Ardit Selimi, dem Inhaber von KMU Web Studio. Die Seite zeigt seine Projekte mit Animationen und Scroll-Effekten. Ergebnis: Jede Website läuft beim Scrollen direkt vor den Besucherinnen und Besuchern durch.
+- [HKBa Coach](https://hkba.live/) (KI-Lerncoach): HKBa Coach ist ein KI-Lerncoach für die kaufmännische Ausbildung. Lernende wählen Lehrjahr und Leistungsziele und üben mit Multiple Choice, offenen Fragen und Fallbeispielen. Ergebnis: sofortige Bewertung mit Musterlösung und eine ganze Prüfungssimulation.
+- [HKBd Coach](https://hkbd.live/) (Lern-App): HKBd Coach ist das Gegenstück für den Bereich Kunden- und Lieferantenbeziehungen. Die App ist bewusst schlicht: Leistungsziele auswählen, üben, Fortschritt sehen. Ergebnis: Der Kopf bleibt beim Lernen und nicht bei der Bedienung.
+- [QV-Assistent](https://qv-assistent.ch/) (QV-Vorbereitung): Der QV-Assistent ist ein digitaler Lerncoach für das Qualifikationsverfahren der Kaufleute EFZ. Er bietet Übungen aus dem KV-Alltag, Prüfungssimulationen mit Zeitlimit und einen KI-Assistenten. Ergebnis: Fortschritt und Badges zeigen, wie nah die Prüfungsreife ist.
+
+## Häufige Fragen
+
+### Was kostet eine Website für ein KMU?
+
+Bei KMU Web Studio kostet eine kompakte Website mit bis zu 4 Seiten einmalig CHF 500.–, zum Fixpreis. Braucht Dein Projekt mehr, etwa weitere Seiten oder spezielle Funktionen, offerieren wir den Zusatzumfang vorab klar und separat.
+
+### Was ist im Fixpreis enthalten?
+
+Im Fixpreis enthalten sind ein individuelles Design, bis zu 4 Seiten, die Optimierung für Smartphone, Tablet und Desktop, eine klare Kontaktführung, die persönliche Zusammenarbeit und die saubere Veröffentlichung Deiner Website.
+
+### Wie lange dauert es, bis meine Website online ist?
+
+In der Regel ist Deine Website 2 bis 3 Wochen nach Erhalt der Inhalte online. Im unverbindlichen Erstgespräch klären wir, welche Texte und Bilder schon da sind und was noch fehlt.
+
+### Sind Hosting und Domain inklusive?
+
+Nein, Hosting und Domain sind nicht im Fixpreis enthalten. Sie laufen auf Deinen Namen beim Anbieter Deiner Wahl, und KMU Web Studio hilft Dir beim Einrichten und Aufschalten der Website.
+
+### Kann ich die Website selbst bearbeiten?
+
+Nein, unsere Websites sind schlank und ohne Redaktionssystem gebaut. Änderungen an Texten oder Bildern übernimmt KMU Web Studio für Dich, nach Aufwand und vorher offeriert.
+
+### Gibt es laufende Kosten nach dem Start?
+
+Bei KMU Web Studio gibt es kein Abo und keine laufenden Kosten. Änderungen oder Betreuung erhältst Du nur auf Wunsch, nach Aufwand und vorher offeriert. Hosting und Domain bezahlst Du direkt beim Anbieter.
+
+### Für wen ist das Angebot gedacht?
+
+Das Angebot richtet sich an kleine und mittlere Unternehmen und Selbständige in der Schweiz, die eine kompakte, professionelle Website suchen. Es passt besonders zu Betrieben aus Handwerk, Beratung, Bildung, Handel und Dienstleistung.
+
+### Arbeitet KMU Web Studio nur in der Region Luzern?
+
+Nein. KMU Web Studio sitzt in Beromünster im Kanton Luzern und erstellt Websites für KMU in der ganzen Schweiz, nicht nur in der Zentralschweiz.

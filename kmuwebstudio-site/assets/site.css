@@ -331,25 +331,21 @@ h2.display {
   width: 100%;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button--primary:hover {
-    background: var(--blue-hover);
-    box-shadow: 0 16px 40px #2563eb70;
-  }
+.has-mouse .button--primary:hover {
+  background: var(--blue-hover);
+  box-shadow: 0 16px 40px #2563eb70;
+}
 
-  .button--glass:hover {
-    background: #ffffff29;
-  }
+.has-mouse .button--glass:hover {
+  background: #ffffff29;
+}
 
-  .button--outline:hover {
-    border-color: var(--blue);
-  }
+.has-mouse .button--outline:hover {
+  border-color: var(--blue);
+}
 
-  .button:hover .icon--go {
-    transform: translate(2px, -2px);
-  }
-
-  
+.has-mouse .button:hover .icon--go {
+  transform: translate(2px, -2px);
 }
 
 .text-link {
@@ -368,14 +364,12 @@ h2.display {
   transition: transform 220ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .text-link:hover {
-    border-color: var(--cyan);
-  }
+.has-mouse .text-link:hover {
+  border-color: var(--cyan);
+}
 
-  .text-link:hover .icon {
-    transform: translateX(3px);
-  }
+.has-mouse .text-link:hover .icon {
+  transform: translateX(3px);
 }
 
 /* Ziel des Sprunglinks: bekommt den Fokus, braucht aber keinen Rahmen */
@@ -434,6 +428,7 @@ h2.display {
 }
 
 .nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -457,10 +452,8 @@ h2.display {
   background: #ffffff14;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .nav a:hover {
-    color: #fff;
-  }
+.has-mouse .nav a:hover {
+  color: #fff;
 }
 
 .menu-toggle {
@@ -663,15 +656,13 @@ h2.display {
   transition: transform 220ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .price-tag:hover {
-    transform: translateY(-4px);
-    border-color: #22d3ee80;
-  }
+.has-mouse .price-tag:hover {
+  transform: translateY(-4px);
+  border-color: #22d3ee80;
+}
 
-  .price-tag:hover .price-tag__note .icon {
-    transform: translateY(3px);
-  }
+.has-mouse .price-tag:hover .price-tag__note .icon {
+  transform: translateY(3px);
 }
 
 .video-toggle {
@@ -803,12 +794,10 @@ h2.display {
   color: var(--muted);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    transform: translateY(-6px);
-    border-color: var(--line-strong);
-    box-shadow: 0 28px 60px #0b122014;
-  }
+.has-mouse .card:hover {
+  transform: translateY(-6px);
+  border-color: var(--line-strong);
+  box-shadow: 0 28px 60px #0b122014;
 }
 
 /* Angebot */
@@ -885,7 +874,7 @@ h2.display {
   line-height: 0.8;
 }
 
-.price-card__price span {
+.price-card__price span:not(.price-card__amount) {
   margin-top: 6px;
   font-family: var(--font-body);
   font-size: 16px;
@@ -895,7 +884,7 @@ h2.display {
   color: var(--on-dark-mute);
 }
 
-.price-card__price strong {
+.price-card__amount {
   font-size: clamp(92px, 9vw, 128px);
   font-weight: 600;
   letter-spacing: -0.04em;
@@ -1224,16 +1213,14 @@ h2.display {
   display: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .choice:hover {
-    background: #ffffff14;
-    border-color: #22d3ee80;
-  }
+.has-mouse .choice:hover {
+  background: #ffffff14;
+  border-color: #22d3ee80;
+}
 
-  .choice:hover > .icon {
-    color: var(--cyan);
-    transform: translateX(3px);
-  }
+.has-mouse .choice:hover > .icon {
+  color: var(--cyan);
+  transform: translateX(3px);
 }
 
 .config__hint {
@@ -1263,10 +1250,8 @@ h2.display {
   transition: color 200ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .config__back:hover {
-    color: #fff;
-  }
+.has-mouse .config__back:hover {
+  color: #fff;
 }
 
 .button[disabled] {
@@ -1383,8 +1368,10 @@ h2.display {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.mock__nav b,
-.mock__phone b {
+.mock__nav .mock__logo,
+.mock__phone .mock__logo {
+  font-weight: bold;
+  font-style: normal;
   display: grid;
   place-items: center;
   width: 4.4cqw;
@@ -1429,7 +1416,7 @@ h2.display {
   color: var(--blue);
 }
 
-.mock__hero strong {
+.mock__hero .mock__headline {
   display: block;
   margin-top: 1.4cqw;
   font-family: var(--font-display);
@@ -1448,7 +1435,7 @@ h2.display {
   color: var(--muted);
 }
 
-.mock__hero > b {
+.mock__hero > .mock__cta {
   display: inline-block;
   margin-top: 2.4cqw;
   padding: 1.1cqw 2.4cqw;
@@ -1601,7 +1588,7 @@ h2.display {
   border-left: 1px solid #ffffff3d;
 }
 
-.values strong {
+.values__term {
   display: block;
   margin-bottom: 6px;
   font-family: var(--font-display);
@@ -1710,10 +1697,8 @@ h2.display {
   transform: rotate(0deg);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .faq__q:hover {
-    color: var(--blue);
-  }
+.has-mouse .faq__q:hover {
+  color: var(--blue);
 }
 
 .faq__a {
@@ -1902,10 +1887,8 @@ h2.display {
   transition: color 200ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .footer a:hover {
-    color: var(--blue);
-  }
+.has-mouse .footer a:hover {
+  color: var(--blue);
 }
 
 .footer__bottom {
@@ -2032,7 +2015,12 @@ h2.display {
   color: color-mix(in srgb, var(--ink) 78%, var(--white));
 }
 
-.legal-summary li strong {
+.legal-basis__label {
+  font-weight: bold;
+}
+
+.legal-summary li .legal-summary__term {
+  font-weight: bold;
   color: var(--ink);
 }
 
@@ -2601,6 +2589,35 @@ h1.display {
   align-self: end;
 }
 
+/* ---------- H1 mit Stichwort-Zeile ----------
+   Die kleine Zeile über der grossen Überschrift gehört jetzt zur H1
+   (zum Beispiel «Webdesign für KMU in der Schweiz»). Aussehen wie bisher. */
+
+.title {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.title > .eyebrow {
+  line-height: 1.3;
+  text-shadow: none;
+}
+
+.title > .display {
+  display: block;
+  font-size: clamp(44px, 6vw, 88px);
+}
+
+.hero .title > .display {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.section-head .title > .eyebrow {
+  margin-bottom: 32px;
+}
+
 /* Angebot auf der Startseite: kompakte Preiskarte */
 
 .price-card--compact .price-card__caption {
@@ -2981,10 +2998,8 @@ html:has(.anfrage[open]) {
   height: 18px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .anfrage__close:hover {
-    background: var(--light);
-  }
+.has-mouse .anfrage__close:hover {
+  background: var(--light);
 }
 
 .anfrage__body {
@@ -3538,7 +3553,7 @@ html:has(.anfrage[open]) {
   color: var(--cyan);
 }
 
-.device__caption strong {
+.device__caption .device__name {
   font-family: var(--font-display);
   font-size: 22px;
   font-weight: 600;
@@ -3546,7 +3561,7 @@ html:has(.anfrage[open]) {
   text-transform: uppercase;
 }
 
-.device__caption > span {
+.device__caption > .device__style {
   order: 3;
   flex-basis: 100%;
   margin-top: 2px;
@@ -3617,7 +3632,7 @@ html:has(.anfrage[open]) {
   pointer-events: none;
 }
 
-.device__thumb b {
+.device__thumb span {
   display: block;
   height: 24%;
   border-radius: inherit;
@@ -3797,7 +3812,7 @@ html:has(.anfrage[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .device__caption strong {
+  .device__caption .device__name {
     font-size: 20px;
   }
 
@@ -3878,20 +3893,18 @@ html:has(.anfrage[open]) {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button--primary:hover::after {
-    transform: translateX(420%) skewX(-18deg);
-    transition: transform 650ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
+.has-mouse .button--primary:hover::after {
+  transform: translateX(420%) skewX(-18deg);
+  transition: transform 650ms cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-  .button:hover .icon--go {
-    animation: arrow-go 460ms var(--ease-out);
-  }
+.has-mouse .button:hover .icon--go {
+  animation: arrow-go 460ms var(--ease-out);
+}
 
-  .button:hover .icon--right {
-    transform: translateX(2px);
-    animation: arrow-right 460ms var(--ease-out);
-  }
+.has-mouse .button:hover .icon--right {
+  transform: translateX(2px);
+  animation: arrow-right 460ms var(--ease-out);
 }
 
 /* ---------- Häkchen zeichnen sich ---------- */
@@ -4003,10 +4016,8 @@ html:has(.anfrage[open]) {
   pointer-events: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .price-card.is-lit::before {
-    opacity: 1;
-  }
+.price-card.is-lit::before {
+  opacity: 1;
 }
 
 /* ---------- Formular: Senden, Erfolg, Fehlerhinweise ---------- */
@@ -4217,10 +4228,8 @@ html:has(.anfrage[open]) {
   box-shadow: 0 14px 36px #0b122047;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button--light:hover {
-    background: #eef4ff;
-  }
+.has-mouse .button--light:hover {
+  background: #eef4ff;
 }
 
 /* ---------- Neigung mit Glanz (Karten) ---------- */
@@ -4395,14 +4404,12 @@ html:has(.anfrage[open]) {
   display: block;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .motion-toggle:hover {
-    border-color: var(--blue);
-  }
+.has-mouse .motion-toggle:hover {
+  border-color: var(--blue);
 }
 
 .art i,
-.art b {
+.art .ap-num {
   position: absolute;
   display: block;
 }
@@ -4648,7 +4655,8 @@ html:has(.anfrage[open]) {
   height: 6%;
 }
 
-.ap-page b {
+.ap-page .ap-num {
+  font-weight: bold;
   left: 10%;
   bottom: 7%;
   font-family: var(--font-display);
@@ -5073,11 +5081,85 @@ html:has(.anfrage[open]) {
   transform: scale(0.95);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .orb:hover .orb__core {
-    transform: scale(1.06);
-    background: var(--blue-hover);
-    box-shadow: 0 26px 70px #2563eba6;
+.has-mouse .orb:hover .orb__core {
+  transform: scale(1.06);
+  background: var(--blue-hover);
+  box-shadow: 0 26px 70px #2563eba6;
+}
+
+/* ---------- Runder Button «Anfrage senden»: Wechsel wie bei ardit.ch ----------
+   Mit der Maus darauf rutscht der Text weg, KWS und «Los geht’s!» kommen herein. */
+
+.orb__core {
+  overflow: hidden;
+}
+
+.orb__label,
+.orb__reveal {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+}
+
+.orb__label {
+  transition:
+    transform 560ms var(--ease-out),
+    opacity 220ms ease;
+}
+
+.orb__reveal {
+  transform: translateX(-160%);
+  transition: transform 560ms var(--ease-out);
+}
+
+.orb__reveal .kws-mark {
+  height: 26px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .orb:hover .orb__label,
+  .orb:focus-visible .orb__label {
+    opacity: 0;
+    transform: translateX(160%);
+  }
+
+  .has-mouse .orb:hover .orb__reveal,
+  .orb:focus-visible .orb__reveal {
+    transform: none;
+    transition-delay: 60ms;
+  }
+
+  .has-mouse .orb:hover .orb__reveal .kws-mark,
+  .orb:focus-visible .orb__reveal .kws-mark {
+    transform: none;
+    transition-delay: 140ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb__reveal,
+  .orb__reveal .kws-mark {
+    transform: none;
+  }
+
+  .orb__reveal {
+    opacity: 0;
+  }
+
+  .orb__label,
+  .orb__reveal {
+    transition: opacity 180ms ease;
+  }
+
+  .has-mouse .orb:hover .orb__label,
+  .orb:focus-visible .orb__label {
+    opacity: 0;
+  }
+
+  .has-mouse .orb:hover .orb__reveal,
+  .orb:focus-visible .orb__reveal {
+    opacity: 1;
   }
 }
 
@@ -5142,9 +5224,14 @@ html:has(.anfrage[open]) {
   margin-top: 36px;
 }
 
-.next .text-link {
+.next .text-link,
+.manifesto .text-link {
   color: #fff;
   border-color: #ffffff8c;
+}
+
+.about__more {
+  margin-top: 36px;
 }
 
 /* ---------- Konfigurator-Vorschau als MacBook und iPhone ---------- */
@@ -5323,5 +5410,841 @@ html:has(.anfrage[open]) {
 
   [data-tilt]::after {
     display: none;
+  }
+}
+
+/* ==========================================================
+   Feinheiten nach uiverse.io, Teil 2
+   KWS-Button (nach dem letzten Button auf ardit.ch), Chat-Blase,
+   Tooltips, Papierflieger, Kapsel in der Navigation, Lichtrand am
+   Glas-Button und kleine Effekte an FAQ, Branchenwahl und Fusszeile.
+   Effekte mit der Maus nur auf Geräten mit Maus; bei «Bewegung
+   reduzieren» ohne Bewegung.
+   ========================================================== */
+
+/* ---------- KWS-Button: Bei «Projekt starten» fährt das KWS-Zeichen herein ---------- */
+
+.button--kws {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.kws-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  transition:
+    transform 560ms var(--ease-out),
+    opacity 220ms ease;
+}
+
+.kws-btn__reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  transform: translateX(-112%);
+  transition: transform 560ms var(--ease-out);
+  pointer-events: none;
+}
+
+.button--light .kws-btn__reveal {
+  color: var(--navy);
+}
+
+.kws-mark {
+  flex: none;
+  width: auto;
+  height: 20px;
+  aspect-ratio: 446 / 176;
+  overflow: visible;
+  transform: scale(0.5) rotate(-12deg);
+  transition: transform 640ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.button--sm .kws-mark {
+  height: 18px;
+}
+
+/* «Los geht’s!» kommt aus dem Stil, damit der Linktext für Crawler nur «Projekt starten» heisst */
+.kws-btn__reveal::after,
+.orb__reveal::after {
+  content: "Los geht\2019s!";
+}
+
+.button--sm .kws-btn__reveal::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .button--kws:hover .kws-btn__label,
+  .button--kws:focus-visible .kws-btn__label {
+    opacity: 0;
+    transform: translateX(118%);
+  }
+
+  .has-mouse .button--kws:hover .kws-btn__reveal,
+  .button--kws:focus-visible .kws-btn__reveal {
+    transform: none;
+    transition-delay: 60ms;
+  }
+
+  .has-mouse .button--kws:hover .kws-mark,
+  .button--kws:focus-visible .kws-mark {
+    transform: none;
+    transition-delay: 140ms;
+  }
+
+  .has-mouse .button--kws:hover .icon--go {
+    animation: none;
+  }
+}
+
+/* ---------- «Frage stellen»: Aus dem Pfeil wird eine Chat-Blase, die tippt ---------- */
+
+.chat-slot {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.chat-bubble {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 30px;
+  height: 22px;
+  margin: -11px 0 0 -15px;
+  border-radius: 11px 11px 11px 3px;
+  background: var(--blue);
+  box-shadow: 0 6px 16px #2563eb59;
+  transform: scale(0);
+  transform-origin: 15% 100%;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.chat-bubble i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.button--chat .icon--go {
+  transition:
+    opacity 160ms ease,
+    transform 220ms var(--ease-out);
+}
+
+.button--chat:focus-visible .icon--go {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.button--chat:focus-visible .chat-bubble {
+  transform: scale(1);
+}
+
+.has-mouse .button--chat:hover .icon--go {
+  opacity: 0;
+  transform: scale(0.4);
+  animation: none;
+}
+
+.has-mouse .button--chat:hover .chat-bubble {
+  transform: scale(1);
+}
+
+.has-mouse .button--chat:hover .chat-bubble i {
+  animation: typing 1s ease-in-out infinite;
+}
+
+.has-mouse .button--chat:hover .chat-bubble i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.has-mouse .button--chat:hover .chat-bubble i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* ---------- Tooltips: kurzer Hinweis über Links und Knöpfen ---------- */
+
+.has-tip {
+  position: relative;
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 4;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px #0b122033;
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(0.92);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 180ms ease,
+    transform 280ms var(--ease-out);
+  pointer-events: none;
+}
+
+.tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: var(--navy);
+}
+
+.on-dark .tip,
+.on-blue .tip {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 12px 28px #0000004d;
+}
+
+.on-dark .tip::after,
+.on-blue .tip::after {
+  border-top-color: #fff;
+}
+
+.has-tip:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.has-mouse .has-tip:hover .tip {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  transition-delay: 90ms;
+}
+
+.copy.is-done .tip {
+  opacity: 0 !important;
+}
+
+/* ---------- Anfrage-Buttons: Der Papierflieger hebt ab ---------- */
+
+@keyframes plane-go {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+
+  38% {
+    opacity: 0;
+    transform: translate(16px, -16px) rotate(10deg) scale(0.6);
+  }
+
+  39% {
+    opacity: 0;
+    transform: translate(-14px, 14px) scale(0.6);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button--send:focus-visible .icon--send {
+    animation: plane-go 760ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .button--send:hover .icon--send {
+    animation: plane-go 760ms var(--ease-out);
+  }
+}
+
+/* ---------- Navigation: Die Kapsel gleitet zum Link unter der Maus ---------- */
+
+.nav__pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: #ffffff14;
+  opacity: 0;
+  transition:
+    transform 420ms var(--ease-out),
+    width 420ms var(--ease-out),
+    opacity 200ms ease;
+  pointer-events: none;
+}
+
+.nav.has-pill a {
+  z-index: 1;
+}
+
+.nav.has-pill a[aria-current="page"] {
+  background: transparent;
+}
+
+/* ---------- Glas-Button: Ein Lichtrand läuft um den Button ---------- */
+
+.button--glass {
+  position: relative;
+}
+
+.button--glass::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--beam), #22d3ee00 0deg, #22d3ee00 250deg, #22d3ee 322deg, #fff 345deg, #22d3ee00 360deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  animation: beam 2.4s linear infinite;
+  animation-play-state: paused;
+  pointer-events: none;
+}
+
+.button--glass:focus-visible::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.has-mouse .button--glass:hover::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+/* ---------- Häufige Fragen: Das Plus dreht sich zum Öffnen ---------- */
+
+.has-mouse .faq__q:not([aria-expanded="true"]):hover i {
+  transform: rotate(90deg);
+  border-color: var(--blue);
+  background: #2563eb12;
+}
+
+/* ---------- Konfigurator: Symbol hüpft, Plus dreht sich ---------- */
+
+@keyframes choice-pop {
+  0% {
+    transform: none;
+  }
+
+  35% {
+    transform: scale(1.14) rotate(-8deg);
+  }
+
+  65% {
+    transform: scale(0.96) rotate(4deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-mouse .choice:hover .choice__icon {
+    animation: choice-pop 560ms var(--ease-out);
+  }
+
+  .has-mouse .choice:hover > .icon--plus {
+    transform: rotate(90deg);
+  }
+}
+
+/* ---------- Fusszeile: Der Strich wächst unter dem Link ---------- */
+
+.footer__nav a,
+.footer__legal a {
+  position: relative;
+}
+
+.footer__nav a::after,
+.footer__legal a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform 320ms var(--ease-out);
+}
+
+.footer__nav a:focus-visible::after,
+.footer__legal a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.has-mouse .footer__nav a:hover::after,
+.has-mouse .footer__legal a:hover::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Bewegung reduzieren ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-bubble,
+  .tip,
+  .nav__pill,
+  .footer__nav a::after,
+  .footer__legal a::after {
+    transition: none;
+  }
+
+  .chat-bubble i,
+  .button--glass::before {
+    animation: none !important;
+  }
+
+  /* KWS-Button: Das Zeichen wird eingeblendet statt hereingeschoben */
+  .kws-btn__reveal,
+  .kws-mark {
+    transform: none;
+  }
+
+  .kws-btn__reveal {
+    opacity: 0;
+  }
+
+  .kws-btn__label,
+  .kws-btn__reveal {
+    transition: opacity 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-mouse .button--kws:hover .kws-btn__label,
+  .button--kws:focus-visible .kws-btn__label {
+    opacity: 0;
+  }
+
+  .has-mouse .button--kws:hover .kws-btn__reveal,
+  .button--kws:focus-visible .kws-btn__reveal {
+    opacity: 1;
+  }
+
+  .has-mouse .button--kws:hover .icon--go {
+    animation: none;
+  }
+
+  .has-mouse /* Papierflieger: blinkt kurz auf statt wegzufliegen */
+  .button--send:hover .icon--send {
+    animation: plane-blink 600ms ease;
+  }
+}
+
+@keyframes plane-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ==========================================================
+   Inhalte für Suchmaschinen und KI-Suche (SEO/GEO)
+   ========================================================== */
+
+/* ---------- Startseite: Für wen und wo ---------- */
+
+.audience {
+  background: var(--light);
+}
+
+.audience__grid,
+.prep__grid,
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(40px, 7vw, 110px);
+}
+
+.audience__body > p + p {
+  margin-top: 18px;
+}
+
+.audience__body > p:not(.lead) {
+  font-size: 17px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
+}
+
+.audience__list {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.audience__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.audience__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--light);
+  color: var(--blue);
+}
+
+.audience__icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.audience__term,
+.terms__term {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.audience__term {
+  margin-bottom: 2px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* Häufige Fragen auf der Startseite: Link statt Knopf, auf Weiss in Blau */
+.faq__head .text-link {
+  margin-top: 28px;
+  color: var(--blue);
+  border-bottom-color: #2563eb66;
+}
+
+.has-mouse .faq__head .text-link:hover {
+  border-color: var(--blue);
+}
+
+/* ---------- Angebot: Was inklusive ist und was nicht ---------- */
+
+.terms {
+  background: var(--white);
+}
+
+.terms__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: clamp(48px, 6vw, 80px);
+}
+
+.terms__col {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.terms__col--no {
+  background: var(--white);
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+.terms__title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.terms__list {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.terms__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.terms__list .icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  color: var(--blue);
+  stroke-width: 2.25;
+}
+
+.terms__list--no .icon {
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.fact {
+  padding: 32px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: #fff;
+}
+
+.fact__value {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.fact__label {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--on-dark-soft);
+}
+
+.fact__text {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--on-dark-soft);
+}
+
+/* ---------- Ablauf: Gut vorbereitet, nach dem Start ---------- */
+
+.prep {
+  background: var(--navy);
+}
+
+.prep .lead {
+  margin-top: 24px;
+}
+
+.prep .checklist {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+
+.prep .checklist li {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.prep__after {
+  margin-top: 36px;
+  padding: 28px 30px;
+  border: 1px solid var(--hair-dark);
+  border-radius: var(--radius);
+  background: #ffffff0a;
+}
+
+.prep__after h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.prep__after p {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--on-dark-soft);
+}
+
+.step[id] {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+/* ---------- Referenzen: zwei, drei Sätze pro Projekt ---------- */
+
+.device__text {
+  order: 4;
+  flex-basis: 100%;
+  max-width: 560px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--on-dark-soft);
+}
+
+/* ---------- Über uns ---------- */
+
+.about {
+  padding-bottom: var(--section);
+  background: var(--navy);
+  color: #fff;
+}
+
+.about__grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+}
+
+.about__copy .lead {
+  margin-top: 28px;
+}
+
+.about__text {
+  max-width: 580px;
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--on-dark-soft);
+}
+
+.about__portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: 0 40px 90px #00000059;
+}
+
+.about__portrait figcaption {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--on-dark-mute);
+}
+
+.about__refs {
+  max-width: 760px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.about-cards .card h3 {
+  padding-top: 40px;
+}
+
+/* ---------- Kontakt: Adresse ---------- */
+
+.contact-page__address {
+  margin-top: 28px;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--on-dark-soft);
+}
+
+/* ---------- Fusszeile: Adresse und «Du bist hier» ---------- */
+
+.footer__address {
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 14px;
+}
+
+.footer .footer__address a {
+  min-height: 24px;
+  font-weight: 400;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.crumbs li + li::before {
+  content: "›";
+  margin-right: 10px;
+  color: var(--line-strong);
+}
+
+.crumbs a {
+  min-height: 24px;
+  font-weight: 400;
+}
+
+.crumbs [aria-current] {
+  color: var(--ink);
+}
+
+@media (max-width: 1040px) {
+  .audience__grid,
+  .prep__grid,
+  .about__grid,
+  .terms__grid,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about__portrait {
+    max-width: 420px;
   }
 }

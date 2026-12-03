@@ -24,10 +24,35 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* Maus vorhanden? Das Skript im Kopf der Seite setzt .has-mouse an <html>:
+     nach der Geräte-Angabe oder bei der ersten echten Mausbewegung (Ereignis «kws-mouse»). */
+  var hasMouse = function () { return document.documentElement.classList.contains("has-mouse"); };
+
   /* ---------- Kopfzeile ---------- */
 
   var header = $("#header");
   var toggle = $(".menu-toggle");
+  var menu = $("#mobile-menu");
+
+  /* Handy-Menü: Die Links kommen aus der Hauptnavigation. So steht jeder
+     Linktext nur einmal im HTML; geschlossen ist das Menü «inert». */
+  var mobileNav = $("[data-mobile-nav]");
+  if (mobileNav) {
+    var mobileCta = mobileNav.firstElementChild;
+    var brandLink = $(".brand");
+    var addLink = function (href, text, current) {
+      var link = document.createElement("a");
+      link.href = href;
+      if (current) link.setAttribute("aria-current", "page");
+      link.appendChild(document.createTextNode(text + " "));
+      link.insertAdjacentHTML("beforeend", '<svg class="icon icon--right"><use href="#i-right"/></svg>');
+      mobileNav.insertBefore(link, mobileCta);
+    };
+    addLink(brandLink ? brandLink.getAttribute("href") : "./", "Startseite", !$('.nav a[aria-current="page"]') && document.body.className === "");
+    $$(".nav a").forEach(function (link) {
+      addLink(link.getAttribute("href"), link.textContent, link.getAttribute("aria-current") === "page");
+    });
+  }
 
   if (header) {
     var setSolid = function () {
@@ -40,6 +65,7 @@
   function setMenu(open) {
     if (!header || !toggle) return;
     header.classList.toggle("is-open", open);
+    if (menu) menu.inert = !open;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Menü schliessen" : "Menü öffnen");
   }
@@ -134,7 +160,6 @@
      – Ohne Maus (Handy, Tablet): Jede Seite läuft beim Vorbeiscrollen
        durch. Bei «Bewegung reduzieren» bleibt sie stehen. */
 
-  var mouseQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
   var siteHeader = $(".site-header");
 
   $$("[data-showcase]").forEach(function (showcase) {
@@ -148,7 +173,7 @@
         el: device,
         desk: shot(views[0]),
         phone: shot(views[1]),
-        thumb: $(".device__thumb b", device),
+        thumb: $(".device__thumb span", device),
         current: 0,
         target: 0,
         max: 0
@@ -374,7 +399,7 @@
     /* ---- Darstellung wählen ---- */
 
     var applyMode = function () {
-      var next = mouseQuery.matches ? "mouse" : reduceMotion.matches ? "still" : "touch";
+      var next = hasMouse() ? "mouse" : reduceMotion.matches ? "still" : "touch";
       if (next === mode) return;
       setLive(null);
       mode = next;
@@ -407,7 +432,7 @@
       card.desk.img.addEventListener("load", remeasure);
       card.phone.img.addEventListener("load", remeasure);
     });
-    mouseQuery.addEventListener("change", applyMode);
+    window.addEventListener("kws-mouse", applyMode);
     reduceMotion.addEventListener("change", applyMode);
     applyMode();
   });
@@ -530,8 +555,6 @@
      Maus-Effekte nur mit Maus.
      ========================================================== */
 
-  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-
   /* ---------- Überschriften Wort für Wort ---------- */
 
   var splitWords = function (heading) {
@@ -636,10 +659,11 @@
 
   /* ---------- Buttons ziehen leicht zur Maus ---------- */
 
-  if (finePointer.matches && !reduceMotion.matches) {
+  if (!reduceMotion.matches) {
     $$(".button--primary, .button--glass, .button--light, [data-magnet]").forEach(function (el) {
       var pull = el.hasAttribute("data-magnet") ? 0.3 : 0.16;
       el.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
         var rect = el.getBoundingClientRect();
         var x = (event.clientX - rect.left - rect.width / 2) * pull;
         var y = (event.clientY - rect.top - rect.height / 2) * pull;
@@ -652,6 +676,7 @@
     $$("[data-tilt]").forEach(function (card) {
       var settle = 0;
       card.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
         var rect = card.getBoundingClientRect();
         var x = (event.clientX - rect.left) / rect.width - 0.5;
         var y = (event.clientY - rect.top) / rect.height - 0.5;
@@ -670,6 +695,53 @@
       });
     });
   }
+
+  /* ---------- Navigation: Eine Kapsel gleitet zum Link unter der Maus ---------- */
+
+  /* Auch mit «Bewegung reduzieren»: Die Kapsel springt dann ohne Gleiten (siehe CSS). */
+  var navBar = $(".nav");
+  var startPill = function () {
+    if (!navBar || navBar.classList.contains("has-pill")) return;
+    var pill = document.createElement("span");
+    var currentLink = $('a[aria-current="page"]', navBar);
+    pill.className = "nav__pill";
+    pill.setAttribute("aria-hidden", "true");
+    navBar.insertBefore(pill, navBar.firstChild);
+    navBar.classList.add("has-pill");
+    var pillTo = function (link, instant) {
+      if (!link) {
+        pill.style.opacity = "0";
+        return;
+      }
+      /* Ist die Kapsel unsichtbar, erscheint sie gleich am Link, statt vom Rand herzugleiten. */
+      var jump = instant || pill.style.opacity !== "1";
+      if (jump) pill.style.transition = instant ? "none" : "opacity 200ms ease";
+      pill.style.width = link.offsetWidth + "px";
+      pill.style.height = link.offsetHeight + "px";
+      pill.style.transform = "translate(" + link.offsetLeft + "px," + link.offsetTop + "px)";
+      if (jump) void pill.offsetWidth;
+      pill.style.opacity = "1";
+      if (jump) {
+        void pill.offsetWidth;
+        pill.style.transition = "";
+      }
+    };
+    pillTo(currentLink, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { pillTo(currentLink, true); });
+    $$("a", navBar).forEach(function (link) {
+      link.addEventListener("pointerenter", function () { pillTo(link); });
+      link.addEventListener("focus", function () { pillTo(link); });
+    });
+    navBar.addEventListener("pointerleave", function () { pillTo(currentLink); });
+    navBar.addEventListener("focusout", function (event) {
+      if (!navBar.contains(event.relatedTarget)) pillTo(currentLink);
+    });
+    window.addEventListener("resize", function () { pillTo(currentLink, true); });
+    var under = $("a:hover", navBar);
+    if (under) pillTo(under);
+  };
+  if (hasMouse()) startPill();
+  window.addEventListener("kws-mouse", function () { if (hasMouse()) startPill(); });
 
   /* ---------- Erklärbilder anhalten ----------
      Sie laufen länger als fünf Sekunden; ein Knopf hält sie an (WCAG 2.2.2). */
@@ -698,9 +770,10 @@
 
   /* ---------- Lichtpunkt unter dem Mauszeiger ---------- */
 
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion.matches) {
+  if (!reduceMotion.matches) {
     $$(".price-card").forEach(function (card) {
       card.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
         var rect = card.getBoundingClientRect();
         card.style.setProperty("--mx", (event.clientX - rect.left).toFixed(0) + "px");
         card.style.setProperty("--my", (event.clientY - rect.top).toFixed(0) + "px");
@@ -779,11 +852,11 @@
           '<label>Bitte leer lassen<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>' +
         '</div>' +
         '<p class="form__status" role="status" aria-live="polite"></p>' +
-        '<button class="button button--primary button--wide" type="submit">' +
-          '<span data-submit-label>' + (direct ? "Anfrage senden" : "Anfrage per E-Mail senden") + '</span>' + icon("go", "icon--go") +
+        '<button class="button button--primary button--wide button--send" type="submit">' +
+          '<span data-submit-label>' + (direct ? "Anfrage senden" : "Anfrage per E-Mail senden") + '</span>' + icon("send", "icon--send") +
           '<span class="spinner" aria-hidden="true"></span>' +
         '</button>' +
-        '<p class="form__note">Wir verwenden Deine Angaben, um Deine Anfrage zu beantworten. Mehr dazu in der <a href="datenschutz.html#kontakt">Datenschutzerklärung</a>.</p>' +
+        '<p class="form__note">Wir verwenden Deine Angaben, um Deine Anfrage zu beantworten. Mehr dazu in der <a href="datenschutz#kontakt">Datenschutzerklärung</a>.</p>' +
       '</form>' +
       '<div class="form__done" tabindex="-1" hidden>' +
         '<span class="form__done-icon">' + icon("check") + '</span>' +
