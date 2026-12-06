@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Baut aus portfolio-site/index.html die Vorschau «Garten»: Höhlengarten-Video im Hero,
-# Ranken, die aus dem Bild über die ganze Seite herabfallen, Blütenblätter und Sonnenstrahlen, die durchschimmern.
+# Blütenblätter und Sonnenstrahlen, die durchschimmern.
 import re, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'index.html')
@@ -13,8 +13,7 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 CSS = r"""
-/* ================= Garten: Video im Hero, Ranken, Blütenblätter, Sonnenlicht ================= */
-main{position:relative}
+/* ================= Garten: Video im Hero, Blütenblätter, Sonnenlicht ================= */
 .hero{position:relative;isolation:isolate;min-height:100svh}
 .hero>.wrap{position:relative;z-index:2}
 .g-bg{position:absolute;left:0;right:0;top:0;height:calc(100% + 22vh);z-index:-1;overflow:hidden;pointer-events:none;background:#14200F}
@@ -32,18 +31,6 @@ main{position:relative}
 .hero .cue{border-color:#FFF8EA;opacity:.8}
 .hero .cue span{background:#FFF8EA}
 .hero .card,.hero .portrait img{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 80px -30px rgba(4,10,4,.75)}
-
-/* Ranken: setzen im Bild an, wo im Video Ranken hängen, und laufen ohne Unterbruch am Rand der ganzen Seite hinunter.
-   Über den Flächen der Abschnitte, unter Texten und Fenstern. */
-.vines{position:absolute;left:0;top:0;width:100%;height:0;z-index:1;pointer-events:none;overflow:clip}
-.vines svg.vc{position:absolute;left:0;overflow:visible}
-.vines .st{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.vines .lf{transform:scale(.001);opacity:0;transform-box:fill-box;transition:transform 900ms cubic-bezier(.2,1.25,.4,1),opacity 500ms ease}
-.vines .lf.on{transform:none;opacity:1}
-.vines .td{position:absolute;top:0;overflow:visible;transform-origin:var(--ox) 0}
-.motion .vines .td.vis{animation:vn-sway var(--t) cubic-bezier(.37,0,.63,1) var(--dl) infinite alternate;will-change:transform}
-@keyframes vn-sway{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(var(--a))}}
-.soft .vines .lf{transition:none}
 
 /* Blütenblätter und Staub laufen auf eigenen Ebenen */
 .petals{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
@@ -88,20 +75,14 @@ RAYS = [  # x, Breite, Winkel, Deckkraft, Dauer, Versatz, Unschärfe
 SUN = '<canvas class="petals" id="gPetals" aria-hidden="true"></canvas>\n<div class="sun" aria-hidden="true">' + ''.join(
     f'<i style="--x:{x};--w:{w};--a:{a};--o:{o};--t:{t};--dl:{dl};--b:{b}"></i>' for x, w, a, o, t, dl, b in RAYS
 ) + '<canvas id="gMotes"></canvas></div>\n'
-import json, os
-ATLAS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vine-atlas.json')))
-DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>\n' + ''.join(
-    f'  <symbol id="vp{i}" viewBox="{x} {y} {w} {h}"><image href="assets/vine-atlas.webp" width="{ATLAS["w"]}" height="{ATLAS["h"]}"/></symbol>\n'
-    for i, (x, y, w, h, *_) in enumerate(ATLAS['p'])) + '</defs></svg>\n')
-rep('<div class="hat" id="hat"', DEFS + SUN + '<div class="hat" id="hat"')
+rep('<div class="hat" id="hat"', SUN + '<div class="hat" id="hat"')
 
 JS = r"""
 <script>
-/* Garten: Video, Ranken, Blütenblätter, Sonnenlicht */
+/* Garten: Video, Blütenblätter, Sonnenlicht */
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const hero = document.getElementById('hero');
-  const main = document.querySelector('main');
   const move = document.getElementById('gMove');
   const video = document.getElementById('gVideo');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -127,225 +108,6 @@ JS = r"""
   new IntersectionObserver((e) => { heroSeen = e[0].isIntersecting; videoState(); }).observe(hero);
   document.addEventListener('visibilitychange', videoState);
   calm.addEventListener('change', videoState);
-
-  /* ---- Ranken: setzen im Bild an (wo im Video Ranken hängen) und fallen durchgehend am Rand der ganzen Seite hinunter ---- */
-  const NS = 'http://www.w3.org/2000/svg';
-  const layer = document.createElement('div');
-  layer.className = 'vines';
-  layer.setAttribute('aria-hidden', 'true');
-  main.appendChild(layer);
-  const gbg = hero.querySelector('.g-bg');
-  let vSegs = [], vLeaves = [], vTds = [], sLo = 0, lLo = 0, tLo = 0, vFront = 0, builtW = 0, builtH = 0, intro = 0;
-  const tdIO = new IntersectionObserver((list) => { for (const e of list) e.target.classList.toggle('vis', e.isIntersecting); });
-
-  // Echte Blattgruppen aus dem Video: [x, y, w, h, Ansatz x, Ansatz y, Ende x, Ende y, Einzelblatt] im Atlas
-  const VP = __VP__, VA = __VA__;
-  const vBig = VP.map((p, i) => i).filter((i) => !VP[i][8]), vOne = VP.map((p, i) => i).filter((i) => VP[i][8]);
-  // Stück k mit dem Ansatz auf (x, y) hängen, entlang der Richtung phi (Abweichung von der Senkrechten)
-  const piece = (k, x, y, phi, s, flip, jit, extra = '', inner = 'class="lf"') => {
-    const [, , w, h, ax, ay, bx, by] = VP[k];
-    const th = Math.atan2((bx - ax) * flip, by - ay);
-    const rot = (th - phi) * 57.3 + jit;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(flip * s).toFixed(3)} ${s.toFixed(3)}) translate(${-ax} ${-ay})"${extra}><g ${inner} style="transform-origin:${ax}px ${ay}px"><use href="#vp${k}" width="${w}" height="${h}"/></g></g>`;
-  };
-  // Seite wählen, auf der die Blattmasse liegt: bei wenig Rand nach aussen
-  const outward = (k, side) => { const [, , w, , ax] = VP[k]; return (w / 2 - ax) * -side > 0 ? 1 : -1; };
-  const smooth = (pts, ox = 0, oy = 0) => {
-    let d = `M${(pts[0][0] + ox).toFixed(1)} ${(pts[0][1] + oy).toFixed(1)}`;
-    for (let i = 1; i < pts.length - 1; i++) {
-      const mx = (pts[i][0] + pts[i + 1][0]) / 2 + ox, my = (pts[i][1] + pts[i + 1][1]) / 2 + oy;
-      d += `Q${(pts[i][0] + ox).toFixed(1)} ${(pts[i][1] + oy).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-    }
-    const e = pts[pts.length - 1];
-    return d + `L${(e[0] + ox).toFixed(1)} ${(e[1] + oy).toFixed(1)}`;
-  };
-
-  // Kurze Seitenranke, die vom Hauptstrang herabhängt und leise pendelt
-  function tendril(R, L, small, s0) {
-    const pts = [], amp = 3 + R() * (small ? 4 : 8), ph = R() * 6.28, drift = (R() - 0.5) * (small ? 8 : 16);
-    for (let t = 0; t <= L; t += 6) { const u = t / L; pts.push([amp * Math.sin(u * 2.4 + ph) * u + drift * u * u, t]); }
-    const minX = Math.min(...pts.map((p) => p[0])), maxX = Math.max(...pts.map((p) => p[0]));
-    const pad = small ? 18 : 26, W = Math.ceil(maxX - minX + pad * 2), H = Math.ceil(L + pad), ox = pad - minX;
-    let html = `<path class="st" d="${smooth(pts, ox)}" stroke="#4E5419" stroke-opacity=".8" stroke-width="${small ? 0.9 : 1.2}"/>`;
-    let t = 4 + R() * 6, side = R() < 0.5 ? -1 : 1;
-    while (t < L - 2) {
-      const p = pts[Math.min(pts.length - 1, Math.round(t / 6))];
-      const k = vOne[Math.floor(R() * vOne.length)];
-      const sc = s0 * (0.75 + 0.35 * Math.sqrt(1 - t / L)) * (0.85 + R() * 0.3);
-      html += piece(k, p[0] + ox, t, 0, sc, side, side * (25 + R() * 30), '', 'class="lf on"');
-      side = -side; t += (small ? 8 : 11) + R() * 7;
-    }
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'td');
-    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = html;
-    return { svg, ox: pts[0][0] + ox };
-  }
-
-  function buildVines(first) {
-    const w = main.clientWidth, H = main.offsetHeight;
-    builtW = w; builtH = H;
-    layer.style.height = H + 'px';
-    layer.textContent = '';
-    tdIO.disconnect();
-    vSegs = []; vLeaves = []; vTds = []; sLo = lLo = tLo = 0;
-    const small = w < 760;
-    const R = rng(31);
-    const gutter = Math.min(64, Math.max(20, w * 0.044));
-    const margin = (w - Math.min(w, 1360)) / 2;
-    const band = small ? Math.max(12, gutter * 0.75) : Math.min(210, margin + gutter * 0.9);
-    const heroH = hero.offsetHeight;
-    const tight = small || band < 130;   // wenig Rand: Blätter hängen nach unten statt in den Text
-
-    // Wo liegt das Bild? (object-fit: cover auf 2560 x 1920 bzw. 1080 x 1920)
-    const bw = gbg.offsetWidth, bh = gbg.offsetHeight;
-    const iw = tall ? 1080 : 2560, ih = 1920, isc = Math.max(bw / iw, bh / ih);
-    const ix = (fx) => (bw - iw * isc) / 2 + fx * iw * isc, iy = (fy) => (bh - ih * isc) / 2 + fy * ih * isc;
-    // Blattgruppen im gleichen Massstab wie im Video (Standbild 3840 px breit, Video 2560 px)
-    const base = isc * (2 / 3) / VA * (small ? 0.78 : 1);
-    // Karten im Hero nicht überdecken
-    const fl = [...hero.querySelectorAll('.float')].map((e) => e.getBoundingClientRect());
-    const mt = main.getBoundingClientRect().top;
-    const cardL = Math.min(...fl.map((r) => r.left)), cardR = Math.max(...fl.map((r) => r.right)), cardB = Math.max(...fl.map((r) => r.bottom)) - mt;
-
-    // Ansatzpunkte: auf dem Desktop an den Ranken der Höhlenwände, am Handy unten in den Ecken des Bildes
-    const starts = tall || small
-      ? [[-1, 0.035, 0], [-1, 0.012, 1], [1, 0.965, 0], [1, 0.988, 1]].map(([side, fx, k]) => [side, w * fx, Math.max(cardB - 40, heroH * 0.7) + k * 50])
-      : [[-1, 0.145, 0.40], [-1, 0.06, 0.52], [1, 0.915, 0.42], [1, 0.965, 0.5]].map(([side, fx, fy]) => {
-          let x = ix(fx);
-          x = side < 0 ? Math.min(x, cardL - 24) : Math.max(x, cardR + 24);
-          return [side, Math.max(4, Math.min(w - 4, x)), Math.min(iy(fy), heroH * 0.8)];
-        });
-
-    const CH = 1600;   // in Bänder teilen, damit der Browser nur kleine Flächen neu zeichnet
-    const chunks = [];
-    const chunk = (y) => { const k = Math.max(0, Math.floor(y / CH)); return (chunks[k] ||= { k, html: [] }); };
-    const fadeIn = (y, y0) => clamp((y - y0) / 260);   // aus dem Bild heraus einblenden
-
-    starts.forEach(([side, sx, sy], vi) => {
-      const edge = (d) => (side < 0 ? d : w - d);
-      const target = small ? 4 + (vi % 2) * 4 + R() * 2 : band * (vi % 2 ? 0.18 : 0.42) * (0.8 + R() * 0.3);
-      const la = 340 + R() * 420, lb = 150 + R() * 90, pa = R() * 6.28, pb = R() * 6.28;
-      const aa = small ? 3 : band * 0.28, ab = small ? 1.5 : band * 0.12;
-      const settle = Math.max(heroH - sy, 0) + 380 + R() * 200;
-      const pts = [];
-      for (let y = sy; y <= H + 10; y += 8) {
-        const u = clamp((y - sy) / settle); const e = u * u * (3 - 2 * u);
-        const wob = (aa * Math.sin((y - sy) / la * 6.28 + pa) + ab * Math.sin((y - sy) / lb * 6.28 + pb)) * Math.min(1, (y - sy) / 220);
-        const d = Math.max(3, Math.min(small ? 11 : band * 0.72, target + wob));
-        const xs = (side < 0 ? sx : w - sx) * (1 - e) + d * e;   // vom Ansatz im Bild zum Rand
-        pts.push([edge(xs), y]);
-      }
-      // Stiel in Stücken, damit er mit dem Scrollen wachsen kann
-      for (let i = 0; i < pts.length - 1; i += 10) {
-        const part = pts.slice(i, Math.min(pts.length, i + 11));
-        const y0 = part[0][1];
-        const op = fadeIn(y0, sy);
-        const c = chunk(y0);
-        const id = vSegs.length;
-        c.html.push(`<path class="st" data-s="${id}" pathLength="1" d="${smooth(part, 0, -c.k * CH)}" stroke="#4E5419" stroke-opacity=".85" stroke-width="${small ? 1.1 : 1.6}" style="stroke-dasharray:1 1;stroke-dashoffset:1;opacity:${op.toFixed(2)}"/>`);
-        vSegs.push({ id, y0, span: part[part.length - 1][1] - y0, f: 0 });
-      }
-      // Echte Blattgruppen aus dem Video, Stück an Stück entlang der Ranke
-      let t = sy + 4, last = -1;
-      while (t < H - 10) {
-        const i = Math.min(pts.length - 4, Math.round((t - sy) / 8));
-        const [x, y] = pts[i], [x2, y2] = pts[i + 3];
-        const phi = Math.atan2(x2 - x, y2 - y);
-        const op = fadeIn(y, sy);
-        const ex = op < 1 ? ` opacity="${op.toFixed(2)}"` : '';
-        let k; do { k = vBig[Math.floor(R() * vBig.length)]; } while (k === last);
-        last = k;
-        const dE = side < 0 ? x : w - x;   // Abstand zum Rand: weiter innen hängt die Blattmasse nach aussen
-        const fl = tight || dE > band * 0.3 ? outward(k, side) : (R() < 0.5 ? 1 : -1);
-        const sc = base * (0.82 + R() * 0.36);
-        let c = chunk(y), id = vLeaves.length;
-        c.html.push(piece(k, x + (R() - 0.5) * (tight ? 2 : 6), y - c.k * CH, phi, sc, fl, (R() - 0.5) * (tight ? 8 : 16), ex, `class="lf" data-l="${id}"`));
-        vLeaves.push({ id, y });
-        // ab und zu ein einzelnes Blatt oder eine kleine Gruppe daneben, damit die Ranke voller wirkt
-        if (!tight && R() < 0.22) {
-          const one = R() < 0.6;
-          const k2 = one ? vOne[Math.floor(R() * vOne.length)] : vBig[Math.floor(R() * vBig.length)];
-          const yb = y + 10 + R() * 30, xb = clamp(x + side * (6 + R() * 12), 2, w - 2);
-          c = chunk(yb); id = vLeaves.length;
-          c.html.push(piece(k2, xb, yb - c.k * CH, phi, sc * (one ? 1.1 : 0.7), R() < 0.5 ? 1 : -1, (R() - 0.5) * 30, ex, `class="lf" data-l="${id}"`));
-          vLeaves.push({ id, y: yb });
-        }
-        t += Math.max(16, (VP[k][7] - VP[k][5]) * sc * (0.78 + R() * 0.2));
-      }
-      // Seitenranken hängen ab und zu herab
-      let nt = sy + Math.max(160, heroH - sy) + R() * 200;
-      while (nt < H - 120) {
-        const i = Math.min(pts.length - 1, Math.round((nt - sy) / 8));
-        const [x, y] = pts[i];
-        const td = tendril(R, (small ? 36 : 60) + R() * (small ? 60 : 130), small, base * (small ? 0.8 : 0.95));
-        td.svg.style.left = (x - td.ox).toFixed(1) + 'px';
-        td.svg.style.top = y.toFixed(1) + 'px';
-        td.svg.style.setProperty('--ox', td.ox.toFixed(1) + 'px');
-        td.svg.style.setProperty('--t', (4 + R() * 3.5).toFixed(2) + 's');
-        td.svg.style.setProperty('--dl', (-R() * 6).toFixed(2) + 's');
-        td.svg.style.setProperty('--a', (1.4 + R() * 2.2).toFixed(2) + 'deg');
-        td.svg.style.opacity = '0';
-        td.svg.style.transition = 'opacity 900ms ease';
-        vTds.push({ el: td.svg, y });
-        nt += (small ? 360 : 300) + R() * 320;
-      }
-    });
-
-    const frag = document.createDocumentFragment();
-    for (const c of chunks) {
-      if (!c) continue;
-      const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'vc');
-      const ch = Math.min(CH, H - c.k * CH + 40);
-      svg.setAttribute('width', w); svg.setAttribute('height', ch);
-      svg.setAttribute('viewBox', `0 0 ${w} ${ch}`);
-      svg.style.top = c.k * CH + 'px';
-      svg.innerHTML = c.html.join('');
-      frag.appendChild(svg);
-    }
-    for (const t of vTds) { frag.appendChild(t.el); tdIO.observe(t.el); }
-    layer.appendChild(frag);
-    // Elemente einsammeln, nach Höhe sortiert
-    const sEl = layer.querySelectorAll('.st[data-s]'), lEl = layer.querySelectorAll('.lf[data-l]');
-    for (const el of sEl) vSegs[+el.dataset.s].el = el;
-    for (const el of lEl) vLeaves[+el.dataset.l].el = el;
-    vSegs.sort((a, b) => a.y0 - b.y0); vLeaves.sort((a, b) => a.y - b.y); vTds.sort((a, b) => a.y - b.y);
-    vFront = 0;
-    if (calm.matches) growVines(H + 100); else if (!first) growVines(null);
-  }
-
-  // Die Ranken fallen mit dem Scrollen weiter herunter; was gewachsen ist, bleibt
-  function growVines(force) {
-    const target = force != null ? force : scrollY + innerHeight * 0.92;
-    const f = Math.max(vFront, intro ? Math.min(target, intro) : target);
-    if (f <= vFront && force == null) return;
-    vFront = f;
-    while (sLo < vSegs.length && vSegs[sLo].f === 1) sLo++;
-    for (let j = sLo; j < vSegs.length && vSegs[j].y0 < vFront; j++) {
-      const sg = vSegs[j];
-      if (sg.f === 1) continue;
-      const v = clamp((vFront - sg.y0) / Math.max(1, sg.span));
-      if (v !== sg.f) { sg.f = v; sg.el.style.strokeDashoffset = 1 - v; }
-    }
-    while (lLo < vLeaves.length && vLeaves[lLo].y < vFront - 6) vLeaves[lLo++].el.classList.add('on');
-    while (tLo < vTds.length && vTds[tLo].y < vFront - 10) vTds[tLo++].el.style.opacity = '1';
-  }
-  function placeVines() { if (Math.abs(main.offsetHeight - builtH) > 40) buildVines(); }
-
-  // Beim Laden fallen die Ranken aus dem Bild bis zum unteren Rand des Fensters
-  function introFall() {
-    if (calm.matches) return;
-    const startY = Math.min(...vSegs.map((s) => s.y0));
-    const end = scrollY + innerHeight * 0.92, t0 = performance.now(), dur = 2200;
-    intro = startY;
-    (function step(now) {
-      const u = clamp((now - t0) / dur), e = 1 - Math.pow(1 - u, 3);
-      intro = startY + (end - startY) * e;
-      growVines(null);
-      if (u < 1) requestAnimationFrame(step); else { intro = 0; growVines(null); }
-    })(t0);
-  }
 
   /* ---- Blütenblätter (vom Baum im Video) und Staub im Licht ---- */
   const pc = document.getElementById('gPetals'), px = pc.getContext('2d');
@@ -432,7 +194,6 @@ JS = r"""
     queued = false;
     const hh = hero.offsetHeight;
     const p = clamp(scrollY / hh);
-    growVines(null);
     if (!calm.matches && p < 1) move.style.transform = `translate3d(0,${(p * hh * 0.32).toFixed(1)}px,0) scale(${(1 + p * 0.1).toFixed(4)})`;
   }
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
@@ -440,25 +201,19 @@ JS = r"""
   let rT = 0;
   function onResize() {
     clearTimeout(rT);
-    rT = setTimeout(() => {
-      if (Math.abs(main.clientWidth - builtW) > 2) buildVines(); else placeVines();
-      sizeCanvas();
-    }, 160);
+    rT = setTimeout(sizeCanvas, 160);
   }
   addEventListener('resize', onResize);
-  new ResizeObserver(onResize).observe(main);
   document.addEventListener('visibilitychange', animState);
   calm.addEventListener('change', animState);
 
   sizeCanvas();
-  buildVines(true);
-  introFall();
   animState();
   videoState();
   frame();
 })();
 </script>
 """
-rep('</body>', JS.replace('__VP__', json.dumps(ATLAS['p'], separators=(',', ':'))).replace('__VA__', str(ATLAS['scale'])) + '</body>')
+rep('</body>', JS + '</body>')
 open(OUT, 'w').write(s)
 print('ok', OUT, len(s))
