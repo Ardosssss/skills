@@ -204,7 +204,7 @@
       "name": "Ardit Selimi",
       "url": "https://ardit.ch/",
       "genre": "Portfolio",
-      "description": "ardit.ch ist das Portfolio von Ardit Selimi, dem Inhaber von KMU Web Studio. Die Seite zeigt seine Projekte mit Animationen und Scroll-Effekten. Ergebnis: Jede Website läuft beim Scrollen direkt vor den Besucherinnen und Besuchern durch.",
+      "description": "ardit.ch ist das persönliche Portfolio von Ardit Selimi, dem Inhaber von KMU Web Studio. Der neue Auftritt verbindet ein animiertes Garten-Intro mit einem Porträt und einer Übersicht seiner Websites, Web-Apps und digitalen Lernprojekte.",
       "creator": {
        "@id": "https://kmuwebstudio.ch/#organization"
       },
@@ -285,6 +285,7 @@
   window.addEventListener("pointerdown", seen, { passive: true });
 })(document.documentElement);
 </script>
+<style>#ardit-selimi{scroll-margin-top:6rem}</style>
 </head>
 <body class="sub">
 
@@ -347,7 +348,7 @@
     <div class="shell">
       <div class="showcase__head">
         <h1 class="title" id="projects-titel"><span class="eyebrow" data-intro style="--i:0">Referenzen: Webdesign für KMU</span> <span class="display" data-intro style="--i:1">Dein Auftritt. Auf <br><em>jedem</em> Gerät.</span></h1>
-        <p class="lead" data-intro style="--i:2">Hier siehst Du sieben echte Projekte von KMU Web Studio: vier Websites für KMU und Selbständige und drei Lern-Apps, jede auf MacBook und iPhone zum Durchscrollen.</p>
+        <p class="lead" data-intro style="--i:2">Hier siehst Du sieben echte Projekte von KMU Web Studio: vier Websites für KMU und Selbständige und drei Lern-Apps, mit Vorschauen für Desktop und Handy.</p>
         <p class="showcase__hint showcase__hint--mouse" id="projects-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path class="device__wheel" d="M12 7v3"/></svg>Fahre mit der Maus auf eine Website und scrolle durch sie.<span class="sr-only"> Mit der Tastatur: Website mit der Tabulatortaste wählen und mit den Pfeiltasten scrollen.</span></p>
         <p class="showcase__hint showcase__hint--touch"><svg class="icon"><use href="#i-down"/></svg>Beim Scrollen läuft jede Website von oben nach unten durch.</p>
       </div>
@@ -377,6 +378,13 @@
             </div>
           </div>
         </figure>
+        <section id="fallstudie-swiss-carpoint" aria-labelledby="fallstudie-swiss-carpoint-titel">
+          <h3 id="fallstudie-swiss-carpoint-titel">Fallstudie: Eine Website für den Fahrzeugservice Swiss Carpoint</h3>
+          <p><strong>Ausgangslage:</strong> Swiss Carpoint bietet markenunabhängigen Fahrzeugservice in der Schweiz. Der Webauftritt sollte Wartung, Reparaturen und Inspektionen verständlich zeigen und den Weg zur Terminanfrage kurz halten.</p>
+          <p><strong>Umsetzung:</strong> Wir haben einen dunklen, auf Fahrzeuge abgestimmten Auftritt gestaltet. Die Startseite stellt den Service vor; eine eigene Leistungsseite bietet mehr Details. Der Button «Termin vereinbaren» führt direkt zur Kontaktseite.</p>
+          <p><strong>Ergebnis:</strong> Interessierte können das Angebot auf dem Smartphone oder am Computer ansehen und direkt Kontakt aufnehmen. Die Vorschauen oben zeigen beide Ansichten.</p>
+          <p><a class="text-link" href="https://swisscarpoint.ch/">Live-Website ansehen</a> · <a class="text-link" href="angebot">Zum Webdesign-Angebot</a></p>
+        </section>
         <figure class="device" data-ref="logistikexperte">
           <figcaption class="device__caption"><small>02 · Bildung &amp; Beratung</small> <span class="device__name">Logistikexperte</span> <span class="device__style">Klar, kompetent, praxisnah</span> <a class="text-link has-tip" href="https://logistikexperte.ch" target="_blank" rel="noopener">logistikexperte.ch ansehen<span class="sr-only"> (öffnet in neuem Tab)</span> <svg class="icon"><use href="#i-go"/></svg><span class="tip" aria-hidden="true">Öffnet in neuem Tab</span></a> <p class="device__text">Logistikexperte bietet Bildung und Beratung für die Logistik in der Schweiz, von Stützkursen bis zu Firmenworkshops. Die Website soll das breite Angebot klar und kompetent erklären. Ergebnis: Lernende, Fachpersonen und Unternehmen finden ihr Angebot in wenigen Klicks.</p></figcaption>
           <div class="device__screens">
@@ -421,15 +429,15 @@
             </div>
           </div>
         </figure>
-        <figure class="device" data-ref="ardit">
-          <figcaption class="device__caption"><small>04 · Portfolio</small> <span class="device__name">Ardit Selimi</span> <span class="device__style">Persönlich, lebendig, voller Bewegung</span> <a class="text-link has-tip" href="https://ardit.ch" target="_blank" rel="noopener">ardit.ch ansehen<span class="sr-only"> (öffnet in neuem Tab)</span> <svg class="icon"><use href="#i-go"/></svg><span class="tip" aria-hidden="true">Öffnet in neuem Tab</span></a> <p class="device__text">ardit.ch ist das Portfolio von Ardit Selimi, dem Inhaber von KMU Web Studio. Die Seite zeigt seine Projekte mit Animationen und Scroll-Effekten. Ergebnis: Jede Website läuft beim Scrollen direkt vor den Besucherinnen und Besuchern durch.</p></figcaption>
+        <figure class="device" data-ref="ardit" id="ardit-selimi">
+          <figcaption class="device__caption"><small>04 · Portfolio</small> <span class="device__name">Ardit Selimi</span> <span class="device__style">Persönlich, lebendig, voller Bewegung</span> <a class="text-link has-tip" href="https://ardit.ch/" target="_blank" rel="noopener">ardit.ch ansehen<span class="sr-only"> (öffnet in neuem Tab)</span> <svg class="icon"><use href="#i-go"/></svg><span class="tip" aria-hidden="true">Öffnet in neuem Tab</span></a> <p class="device__text">ardit.ch ist das persönliche Portfolio von Ardit Selimi, dem Inhaber von KMU Web Studio. Der neue Auftritt verbindet ein animiertes Garten-Intro mit einem Porträt und einer Übersicht seiner Websites, Web-Apps und digitalen Lernprojekte.</p></figcaption>
           <div class="device__screens">
             <div class="mac">
               <div class="mac__lid">
                 <div class="mac__display">
                   <div class="mac__menubar" aria-hidden="true"><i></i> <i></i> <i></i> <i></i> <i></i></div>
                   <div class="safari" aria-hidden="true"><i></i> <i></i> <i></i> <span>ardit.ch</span></div>
-                  <div class="view"><img src="assets/refs/ardit-desktop-lang.webp" width="1200" height="5742" loading="lazy" decoding="async" alt="Die Website von Ardit Selimi auf einem MacBook, von oben nach unten."></div>
+                  <div class="view"><img src="assets/refs/ardit-garten-desktop-voll.webp" width="1280" height="6844" loading="lazy" decoding="async" alt="Das Garten-Portfolio von Ardit Selimi am Desktop, von der Startansicht bis zum Kontakt."></div>
                   <i class="device__thumb" aria-hidden="true"><span></span></i>
                   <span class="device__hint" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path class="device__wheel" d="M12 7v3"/></svg>Scrollen</span>
                 </div>
@@ -438,7 +446,7 @@
               <div class="mac__base" aria-hidden="true"></div>
             </div>
             <div class="iphone">
-              <div class="view"><img src="assets/refs/ardit-mobile-lang.webp" width="480" height="9348" loading="lazy" decoding="async" alt="Die Website von Ardit Selimi auf einem iPhone, von oben nach unten."></div>
+              <div class="view"><img src="assets/refs/ardit-garten-mobile-voll.webp" width="468" height="9372" loading="lazy" decoding="async" alt="Das Garten-Portfolio von Ardit Selimi am Handy, von der Startansicht bis zum Kontakt."></div>
               <i class="iphone__keys" aria-hidden="true"></i>
             </div>
           </div>
@@ -558,6 +566,6 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=6a45e8fb26" defer></script>
+<script src="assets/site-showcase-20261207.js" defer></script>
 </body>
 </html>
