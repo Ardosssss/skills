@@ -143,7 +143,7 @@ Getestet wurde eine Variante mit `style.css`, `app-1.js` und `app-2.js` an dense
 | Pfad | Inhalt |
 | --- | --- |
 | `basis-live/` | Live-Stand 13:32 GMT mit Kopfzeilen (`kopf-*.txt`) |
-| `patch/` | Paket A: `index.html`, `index.html.diff` |
+| `patch/` | Paket A: `index.html`, `index.html.diff`, `LIESMICH.txt` (Kleinpatch-Paket zum Hochladen) |
 | `option-kontrast/` | Paket A + Option B: `index.html`, `index.html.diff` (A → B), `vorher-nachher.jpg` |
 | `pruefung/` | `varianten.py` (baut Patch und Option aus der Baseline, prüft deren SHA), `vergleich.js`, `a11y.js`, `kontrast.js`, `satz-positionen.js`, `option-bilder.js/.py`, Rohresultate in `roh/` |
 

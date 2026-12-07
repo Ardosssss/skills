@@ -1,0 +1,36 @@
+Kleinpatch «Paket A» für ardit.ch – Entwurf, nicht live (7.12.2026)
+====================================================================
+
+Inhalt
+- index.html       Startseite mit Paket A. Sie ersetzt die bestehende index.html im Webroot.
+- index.html.diff  die einzige Änderung gegenüber dem Live-Stand
+
+Änderung
+Das aria-label am Kontaktknopf «E-Mail senden» passt jetzt zum sichtbaren Text (WCAG 2.5.3).
+Sichtbar ändert sich nichts. Die Datei ist gleich gross (98 097 B) und belegt gleich viele Blöcke.
+Es gibt keine neuen Dateien.
+
+Vor dem Hochladen
+1. Live-Stand prüfen:
+     curl -s https://ardit.ch/ | shasum -a 256
+   Erwartet: 109e54ad6206ce714ff116446fc8da0f0be9b7144836371739715d119dec4ee4
+   Weicht der Wert ab, diese Datei nicht hochladen. Stattdessen die eine Zeile aus
+   index.html.diff in die aktuelle Datei übertragen.
+2. Die heutige index.html als Rückweg herunterladen.
+3. Den freien Speicher ansehen. Ab rund 100 KB frei die Datei überschreiben.
+   Bei weniger freiem Speicher die eine Zeile im Editor des Dateimanagers ändern
+   oder zuerst Platz schaffen.
+
+Nach dem Hochladen
+- curl -s https://ardit.ch/ | shasum -a 256
+  Erwartet: a041df0245935aee92c5d1ff4ed94a7383ec135f09873ed0db07bf21a58ab85f
+- Content-Length 98097. Last-Modified ist die Uploadzeit, SEORCH zeigt dann «0 Tage».
+- Nu Validator: 0 HTML-Fehler. Es bleiben die 6 CSS-Meldungen zu offset-* und 2 Warnungen
+  (siehe README im Gesamtpaket).
+- axe oder Lighthouse: label-content-name-mismatch ist weg.
+- Sichtprüfung am Handy und Desktop:
+  - Garten, Video, Blüten und Bewegung wie bisher, mit «Bewegung reduzieren» ruhig.
+  - Kontaktknopf, QV-Seite und mobile Ansicht unverändert.
+
+Rückweg
+Die gesicherte index.html wieder hochladen.
