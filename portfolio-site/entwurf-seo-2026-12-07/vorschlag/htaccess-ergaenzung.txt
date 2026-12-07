@@ -1,0 +1,24 @@
+# Entwurf – nicht live. Vorschlag vom 7.12.2026 für ardit.ch (Infomaniak, Apache).
+# Diese Zeilen ERGÄNZEN die bestehende .htaccess im Hauptordner (nicht ersetzen:
+# die heutigen Weiterleitungen auf https://ardit.ch/ müssen bleiben).
+# Gibt es keine .htaccess, die Datei mit genau diesem Inhalt anlegen.
+#
+# Sofort nach dem Hochladen prüfen:
+#   curl -sI https://ardit.ch/ | head -1                                  -> HTTP/2 200
+#   curl -sI https://ardit.ch/qv-hero-1440.webp | grep -i content-type    -> image/webp
+#   curl -sI https://ardit.ch/og.jpg | grep -i cache-control              -> public, max-age=604800
+# Kommt statt 200 ein Fehler 500, die Zeilen sofort wieder entfernen.
+
+# 1) WebP mit Dateityp ausliefern (heute fehlt der Content-Type bei allen .webp-Dateien)
+AddType image/webp .webp
+
+# 2) Bilder, Videos und Symbole 7 Tage im Browser behalten; Seiten, Sitemap und robots.txt immer neu prüfen.
+#    Bewusst nur 7 Tage: Dateinamen werden beim Austausch wiederverwendet (z. B. garden-live-d.mp4).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|jpe?g|png|mp4|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

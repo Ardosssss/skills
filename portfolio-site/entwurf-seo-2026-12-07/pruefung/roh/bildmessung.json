@@ -1,0 +1,341 @@
+{
+ "Handy 390 px, 3-fach": {
+  "anfragen": 15,
+  "bytes_bilder": 2737808,
+  "ersparnis_grob": 644530,
+  "top": [
+   {
+    "datei": "portrait-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 182,
+    "benoetigt": 546,
+    "faktor": 2.64,
+    "bytes": 287350,
+    "ersparnis_grob": 246038,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-hero-1440.webp?v=3",
+    "geliefert": 1440,
+    "dargestellt": 168,
+    "benoetigt": 504,
+    "faktor": 2.86,
+    "bytes": 105392,
+    "ersparnis_grob": 92481,
+    "srcset": false
+   },
+   {
+    "datei": "qv-hero-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 161,
+    "benoetigt": 483,
+    "faktor": 2.98,
+    "bytes": 69164,
+    "ersparnis_grob": 61383,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-blue-1440.webp?v=3",
+    "geliefert": 1440,
+    "dargestellt": 161,
+    "benoetigt": 483,
+    "faktor": 2.98,
+    "bytes": 61152,
+    "ersparnis_grob": 54272,
+    "srcset": false
+   },
+   {
+    "datei": "hkba-hero-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 168,
+    "benoetigt": 504,
+    "faktor": 2.86,
+    "bytes": 56354,
+    "ersparnis_grob": 49451,
+    "srcset": false
+   },
+   {
+    "datei": "hkbd-phone-630.webp",
+    "geliefert": 630,
+    "dargestellt": 55,
+    "benoetigt": 165,
+    "faktor": 3.82,
+    "bytes": 52036,
+    "ersparnis_grob": 48467,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-phone-630.webp?v=3",
+    "geliefert": 630,
+    "dargestellt": 58,
+    "benoetigt": 174,
+    "faktor": 3.62,
+    "bytes": 42846,
+    "ersparnis_grob": 39578,
+    "srcset": false
+   },
+   {
+    "datei": "hat-2x.webp",
+    "geliefert": 751,
+    "dargestellt": 0,
+    "benoetigt": 1,
+    "faktor": 751,
+    "bytes": 26650,
+    "ersparnis_grob": 26650,
+    "srcset": false
+   },
+   {
+    "datei": "head-600.webp",
+    "geliefert": 600,
+    "dargestellt": 46,
+    "benoetigt": 138,
+    "faktor": 4.35,
+    "bytes": 27674,
+    "ersparnis_grob": 26210,
+    "srcset": false
+   },
+   {
+    "datei": "garden-live-m.webp",
+    "geliefert": 480,
+    "dargestellt": 390,
+    "benoetigt": 1170,
+    "faktor": 0.41,
+    "bytes": 57166,
+    "ersparnis_grob": 0,
+    "srcset": false
+   }
+  ],
+  "ohne_cache_control": 15,
+  "webp_ohne_typ": 14,
+  "wiederholung_sofort": {
+   "anfragen_an_server": 0,
+   "davon_304": 0
+  }
+ },
+ "Desktop 1440 px, 2-fach": {
+  "anfragen": 19,
+  "bytes_bilder": 3652448,
+  "ersparnis_grob": 613918,
+  "top": [
+   {
+    "datei": "portrait-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 318,
+    "benoetigt": 636,
+    "faktor": 2.26,
+    "bytes": 287350,
+    "ersparnis_grob": 231297,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-hero-1440.webp?v=3",
+    "geliefert": 1440,
+    "dargestellt": 306,
+    "benoetigt": 612,
+    "faktor": 2.35,
+    "bytes": 105392,
+    "ersparnis_grob": 86356,
+    "srcset": false
+   },
+   {
+    "datei": "qv-hero-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 285,
+    "benoetigt": 570,
+    "faktor": 2.53,
+    "bytes": 69164,
+    "ersparnis_grob": 58327,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-blue-1440.webp?v=3",
+    "geliefert": 1440,
+    "dargestellt": 294,
+    "benoetigt": 588,
+    "faktor": 2.45,
+    "bytes": 61152,
+    "ersparnis_grob": 50956,
+    "srcset": false
+   },
+   {
+    "datei": "hkbd-phone-630.webp",
+    "geliefert": 630,
+    "dargestellt": 88,
+    "benoetigt": 176,
+    "faktor": 3.58,
+    "bytes": 52036,
+    "ersparnis_grob": 47975,
+    "srcset": false
+   },
+   {
+    "datei": "hkba-hero-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 299,
+    "benoetigt": 598,
+    "faktor": 2.41,
+    "bytes": 56354,
+    "ersparnis_grob": 46635,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-phone-630.webp?v=3",
+    "geliefert": 630,
+    "dargestellt": 98,
+    "benoetigt": 196,
+    "faktor": 3.21,
+    "bytes": 42846,
+    "ersparnis_grob": 38699,
+    "srcset": false
+   },
+   {
+    "datei": "head-600.webp",
+    "geliefert": 600,
+    "dargestellt": 46,
+    "benoetigt": 92,
+    "faktor": 6.52,
+    "bytes": 27674,
+    "ersparnis_grob": 27023,
+    "srcset": false
+   },
+   {
+    "datei": "hat-2x.webp",
+    "geliefert": 751,
+    "dargestellt": 0,
+    "benoetigt": 1,
+    "faktor": 751,
+    "bytes": 26650,
+    "ersparnis_grob": 26650,
+    "srcset": false
+   },
+   {
+    "datei": "garden-live-d.webp",
+    "geliefert": 960,
+    "dargestellt": 1440,
+    "benoetigt": 2880,
+    "faktor": 0.33,
+    "bytes": 94230,
+    "ersparnis_grob": 0,
+    "srcset": false
+   }
+  ],
+  "ohne_cache_control": 19,
+  "webp_ohne_typ": 18,
+  "wiederholung_sofort": {
+   "anfragen_an_server": 0,
+   "davon_304": 0
+  }
+ },
+ "Desktop 1440 px, 1-fach": {
+  "anfragen": 19,
+  "bytes_bilder": 3064472,
+  "ersparnis_grob": 699943,
+  "top": [
+   {
+    "datei": "portrait-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 318,
+    "benoetigt": 318,
+    "faktor": 4.53,
+    "bytes": 287350,
+    "ersparnis_grob": 273337,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-hero-1440.webp?v=3",
+    "geliefert": 1440,
+    "dargestellt": 306,
+    "benoetigt": 306,
+    "faktor": 4.71,
+    "bytes": 105392,
+    "ersparnis_grob": 100633,
+    "srcset": false
+   },
+   {
+    "datei": "qv-hero-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 285,
+    "benoetigt": 285,
+    "faktor": 5.05,
+    "bytes": 69164,
+    "ersparnis_grob": 66455,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-blue-1440.webp?v=3",
+    "geliefert": 1440,
+    "dargestellt": 294,
+    "benoetigt": 294,
+    "faktor": 4.9,
+    "bytes": 61152,
+    "ersparnis_grob": 58603,
+    "srcset": false
+   },
+   {
+    "datei": "hkba-hero-1440.webp",
+    "geliefert": 1440,
+    "dargestellt": 299,
+    "benoetigt": 299,
+    "faktor": 4.82,
+    "bytes": 56354,
+    "ersparnis_grob": 53924,
+    "srcset": false
+   },
+   {
+    "datei": "hkbd-phone-630.webp",
+    "geliefert": 630,
+    "dargestellt": 88,
+    "benoetigt": 88,
+    "faktor": 7.16,
+    "bytes": 52036,
+    "ersparnis_grob": 51021,
+    "srcset": false
+   },
+   {
+    "datei": "kmuwebstudio-phone-630.webp?v=3",
+    "geliefert": 630,
+    "dargestellt": 98,
+    "benoetigt": 98,
+    "faktor": 6.43,
+    "bytes": 42846,
+    "ersparnis_grob": 41809,
+    "srcset": false
+   },
+   {
+    "datei": "head-600.webp",
+    "geliefert": 600,
+    "dargestellt": 46,
+    "benoetigt": 46,
+    "faktor": 13.04,
+    "bytes": 27674,
+    "ersparnis_grob": 27511,
+    "srcset": false
+   },
+   {
+    "datei": "hat-2x.webp",
+    "geliefert": 751,
+    "dargestellt": 0,
+    "benoetigt": 1,
+    "faktor": 751,
+    "bytes": 26650,
+    "ersparnis_grob": 26650,
+    "srcset": false
+   },
+   {
+    "datei": "garden-live-d.webp",
+    "geliefert": 960,
+    "dargestellt": 1440,
+    "benoetigt": 1440,
+    "faktor": 0.67,
+    "bytes": 94230,
+    "ersparnis_grob": 0,
+    "srcset": false
+   }
+  ],
+  "ohne_cache_control": 19,
+  "webp_ohne_typ": 18,
+  "wiederholung_sofort": {
+   "anfragen_an_server": 0,
+   "davon_304": 0
+  }
+ }
+}

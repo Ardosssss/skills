@@ -1,0 +1,99 @@
+{
+ "projektseite-desktop": {
+  "hoehe": 3852,
+  "breiteUeberlauf": 0,
+  "h1": [
+   "QV-Assistent Lern-App zur QV-Vorbereitung für Kaufleute EFZ"
+  ],
+  "bilder": [
+   {
+    "src": "https://ardit.ch/qv-hero-1440.webp",
+    "ok": true,
+    "breite": 993
+   }
+  ],
+  "fehler": []
+ },
+ "projektseite-390": {
+  "hoehe": 4513,
+  "breiteUeberlauf": 0,
+  "h1": [
+   "QV-Assistent Lern-App zur QV-Vorbereitung für Kaufleute EFZ"
+  ],
+  "bilder": [
+   {
+    "src": "https://ardit.ch/qv-hero-1440.webp",
+    "ok": true,
+    "breite": 350
+   }
+  ],
+  "fehler": []
+ },
+ "start-vorher-desktop": {
+  "hoehe": 11963,
+  "knoepfe": [
+   "Seite ansehen -> https://qv-assistent.ch/ (171x48 bei x=926, y=715)"
+  ],
+  "video": {
+   "poster": null,
+   "src": "https://ardit-garten-medien.pages.dev/garden-d-av1.mp4",
+   "preload": "none"
+  },
+  "fehler": []
+ },
+ "start-nachher-desktop": {
+  "hoehe": 11963,
+  "knoepfe": [
+   "Seite ansehen -> https://qv-assistent.ch/ (171x48 bei x=926, y=715)",
+   "Projektseite -> /projekte/qv-assistent/ (155x48 bei x=1107, y=715)"
+  ],
+  "video": {
+   "poster": null,
+   "src": "https://ardit-garten-medien.pages.dev/garden-d-av1.mp4",
+   "preload": "none"
+  },
+  "fehler": []
+ },
+ "start-vorher-390": {
+  "hoehe": 13023,
+  "knoepfe": [
+   "Seite ansehen -> https://qv-assistent.ch/ (171x48 bei x=20, y=645)"
+  ],
+  "video": {
+   "poster": null,
+   "src": "https://ardit-garten-medien.pages.dev/garden-m-av1.mp4",
+   "preload": "none"
+  },
+  "fehler": []
+ },
+ "start-nachher-390": {
+  "hoehe": 13023,
+  "knoepfe": [
+   "Seite ansehen -> https://qv-assistent.ch/ (171x48 bei x=20, y=645)",
+   "Projektseite -> /projekte/qv-assistent/ (155x48 bei x=201, y=645)"
+  ],
+  "video": {
+   "poster": null,
+   "src": "https://ardit-garten-medien.pages.dev/garden-m-av1.mp4",
+   "preload": "none"
+  },
+  "fehler": []
+ },
+ "start-bewegt-vorher": {
+  "video": {
+   "src": "https://ardit-garten-medien.pages.dev/garden-d-av1.mp4",
+   "bereit": 4,
+   "pausiert": true
+  },
+  "fehler": []
+ },
+ "start-bewegt-nachher": {
+  "video": {
+   "src": "https://ardit-garten-medien.pages.dev/garden-d-av1.mp4",
+   "bereit": 4,
+   "pausiert": true
+  },
+  "fehler": []
+ }
+}
+exit 0

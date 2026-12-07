@@ -1,0 +1,4 @@
+Desktop 1440: 492 Elemente live, 492 im Entwurf (ohne neuen Knopf); abweichend: 1
+    DIV.go-wrap reveal 926,9071,171x48  ≠  DIV.go-wrap go-wrap--two reveal 926,9071,336x48
+Handy 390: 492 Elemente live, 492 im Entwurf (ohne neuen Knopf); abweichend: 1
+    DIV.go-wrap reveal 20,9711,350x48  ≠  DIV.go-wrap go-wrap--two reveal 20,9711,350x48
