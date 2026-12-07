@@ -1,5 +1,14 @@
 # KMU Web Studio – überarbeitetes Design
 
+> **Entwurf – nicht live.** Zweig `apple-skill-entwurf-seo-0712`, Stand 7. Dezember 2026. Der Live-Stand liegt auf `apple-skill` (Commit c65c179, byte-gleich mit kmuwebstudio.ch). Dieser Zweig ist ein Entwurf zur Freigabe:
+> - Kostenantwort auf `/angebot`
+> - Fallstudie `/referenzen/swiss-carpoint`
+> - Sitemap mit tatsächlichen Änderungsdaten
+> - ein Skript für alle Seiten
+> - ein Startbild weniger
+>
+> Sichtbare Markierungen «Offen vor Freigabe» (Klasse `entwurf-offen`) müssen vor dem Aufschalten entfernt sein. Danach in `sitemap.xml` bei den geänderten Seiten das Aufschaltdatum eintragen.
+
 Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/) als Website mit mehreren Seiten und Anfrageformular. Logo, Schriften, Hero-Video und **alle Farben** stammen unverändert von der bestehenden Seite; die Texte ebenfalls, bis auf die unter «Neue Texte» genannten.
 
 ## Seiten
@@ -11,10 +20,11 @@ Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/
 | `ablauf.html` | Vier Schritte, «Gut vorbereitet» und «Nach dem Start», häufige Fragen (7) |
 | `referenzen.html` | Sieben Referenzen in zwei Spalten: links vier Websites, rechts drei Lern-Apps, alle gleich gross, je mit Branche, Ziel und Ergebnis |
 | `ueber-uns.html` | Ardit Selimi mit Porträt, Hintergrund und Erfahrung, warum KMU Web Studio |
+| `referenzen-swiss-carpoint.html` | Fallstudie Swiss Carpoint unter der Adresse `/referenzen/swiss-carpoint`: Vorschau zum Durchscrollen, Fakten, Ausgangslage, Umsetzung, Ergebnis. Alle Verweise ab der Wurzel (`/assets/…`, `/angebot`), weil die Adresse eine Ebene tiefer liegt |
 | `kontakt.html` | Anfrageformular, E-Mail-Adresse, Anschrift |
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
 | `assets/site.css` | Gesamtes Styling, Farbwerte als Variablen in `:root` |
-| `assets/site.js` | Menü, Video, Referenzen, Konfigurator, FAQ, Anfrageformular, Bewegungen |
+| `assets/site.js` | Menü, Video, Referenzen, Konfigurator, FAQ, Anfrageformular, Bewegungen. Enthält den Mausrad-Fix vom 7.12.2026, der live als `site-showcase-20261207.js` lief, und verweist im Formular auf `/datenschutz#kontakt` |
 | `assets/brand/`, `assets/fonts/`, `assets/media/`, `assets/refs/` | Logo, Schriften, Hero-Bild und -Video, Bildschirmfotos der Referenzen |
 
 **Adressen ohne `.html`:** Im Browser heissen die Seiten `kmuwebstudio.ch/angebot`, `/ablauf`, `/referenzen`, `/ueber-uns`, `/kontakt`, `/impressum` und `/datenschutz`. Die Dateien behalten ihre Endung; die `.htaccess` liefert `/ueber-uns` aus der Datei `ueber-uns.html` aus und leitet alte Adressen mit `.html` (oder mit `/` am Ende) in einem Schritt auf die saubere Adresse um. Alle Links, Canonicals, strukturierten Daten, die Sitemap und `llms.txt` nennen die sauberen Adressen. Ausnahme: `/impressum.html` und `/datenschutz.html` leiten nicht um, sondern zeigen die Seite direkt. Eine frühere `.htaccess` leitete `/impressum` auf `/impressum.html` um, und Browser speichern solche Weiterleitungen dauerhaft; eine Umleitung zurück ergäbe dort eine Endlosschleife. Das Canonical und ein kleines Skript auf diesen beiden Seiten zeigen trotzdem die saubere Adresse. Ohne Apache (zum Beispiel direkt geöffnet oder auf einem anderen Static-Host) funktionieren diese Links nicht; dann braucht der Host eine gleichwertige Regel. Eine neue Seite in der `.htaccess` in Regel 2 und Regel 4 ergänzen.

@@ -39,6 +39,13 @@ AddDefaultCharset UTF-8
   RewriteCond %{THE_REQUEST} \s/+(impressum|datenschutz)/[?\s]
   RewriteRule ^ https://kmuwebstudio.ch/%1 [R=301,L]
 
+  # 2c. Fallstudie Swiss Carpoint: Die Adresse heisst /referenzen/swiss-carpoint,
+  #     die Datei referenzen-swiss-carpoint.html (alle Dateien liegen in einem Ordner).
+  #     Varianten mit .html, mit «/» am Ende oder mit dem Dateinamen führen in einem Schritt dorthin.
+  RewriteCond %{THE_REQUEST} \s/+referenzen/swiss-carpoint(\.html|/)[?\s] [OR]
+  RewriteCond %{THE_REQUEST} \s/+referenzen-swiss-carpoint(\.html)?[?\s]
+  RewriteRule ^ https://kmuwebstudio.ch/referenzen/swiss-carpoint [R=301,L]
+
   # 3. http://, http://www. und https://www. auf https://kmuwebstudio.ch
   #    HTTPS wird direkt erkannt oder hinter einem Proxy über X-Forwarded-Proto.
   RewriteCond %{HTTP_HOST} !^kmuwebstudio\.ch$ [NC,OR]
@@ -49,6 +56,7 @@ AddDefaultCharset UTF-8
   #    /ueber-uns liefert ueber-uns.html aus, die Adresse oben bleibt /ueber-uns.
   #    Eine neue Seite hier und in Regel 2 ergänzen.
   RewriteRule ^(angebot|ablauf|referenzen|ueber-uns|kontakt|impressum|datenschutz)$ $1.html [L]
+  RewriteRule ^referenzen/swiss-carpoint$ referenzen-swiss-carpoint.html [L]
 </IfModule>
 
 # Zwischenspeichern im Browser. Infomaniak hat kein mod_expires, darum über mod_headers

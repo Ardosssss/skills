@@ -2,34 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kmuwebstudio.ch/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://kmuwebstudio.ch/angebot</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://kmuwebstudio.ch/ablauf</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://kmuwebstudio.ch/referenzen</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://kmuwebstudio.ch/referenzen/swiss-carpoint</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://kmuwebstudio.ch/ueber-uns</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://kmuwebstudio.ch/kontakt</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://kmuwebstudio.ch/impressum</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://kmuwebstudio.ch/datenschutz</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
 </urlset>

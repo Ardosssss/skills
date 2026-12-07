@@ -191,14 +191,14 @@
       cards.forEach(function (card) {
         card.desk.max = Math.max(0, card.desk.img.offsetHeight - card.desk.view.clientHeight);
         card.phone.max = Math.max(0, card.phone.img.offsetHeight - card.phone.view.clientHeight);
-        card.max = card.desk.max;
+        card.max = Math.max(card.desk.max, card.phone.max);
         card.target = Math.min(card.target, card.max);
       });
     };
 
     var apply = function (card) {
       var progress = card.max ? card.current / card.max : 0;
-      card.desk.img.style.transform = "translate3d(0," + (-card.current).toFixed(1) + "px,0)";
+      card.desk.img.style.transform = "translate3d(0," + (-progress * card.desk.max).toFixed(1) + "px,0)";
       card.phone.img.style.transform = "translate3d(0," + (-progress * card.phone.max).toFixed(1) + "px,0)";
       /* Der Balken ist 24 % so hoch wie seine Spur: Weg = 76/24 seiner Höhe. */
       if (card.thumb) card.thumb.style.transform = "translateY(" + (progress * 316.67).toFixed(1) + "%)";
@@ -303,7 +303,17 @@
     });
 
     board.addEventListener("wheel", function (event) {
-      if (mode !== "mouse" || !live || event.ctrlKey || !live.el.contains(event.target)) return;
+      if (event.ctrlKey || !event.deltaY) return;
+      var hovered = cardAt(event.target);
+      if (!hovered) return;
+      // A wheel can arrive without a preceding pointermove, including on trackpads.
+      if (mode !== "mouse" && window.matchMedia("(any-hover: hover), (hover: hover)").matches) {
+        applyMode(true);
+      }
+      if (mode !== "mouse") return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (live !== hovered) setLive(hovered, false);
       var dy = event.deltaY;
       if (event.deltaMode === 1) dy *= 32;
       else if (event.deltaMode === 2) dy *= window.innerHeight;
@@ -398,8 +408,8 @@
 
     /* ---- Darstellung wählen ---- */
 
-    var applyMode = function () {
-      var next = hasMouse() ? "mouse" : reduceMotion.matches ? "still" : "touch";
+    var applyMode = function (viaWheel) {
+      var next = (viaWheel === true || hasMouse()) ? "mouse" : reduceMotion.matches ? "still" : "touch";
       if (next === mode) return;
       setLive(null);
       mode = next;
@@ -856,7 +866,7 @@
           '<span data-submit-label>' + (direct ? "Anfrage senden" : "Anfrage per E-Mail senden") + '</span>' + icon("send", "icon--send") +
           '<span class="spinner" aria-hidden="true"></span>' +
         '</button>' +
-        '<p class="form__note">Wir verwenden Deine Angaben, um Deine Anfrage zu beantworten. Mehr dazu in der <a href="datenschutz#kontakt">Datenschutzerklärung</a>.</p>' +
+        '<p class="form__note">Wir verwenden Deine Angaben, um Deine Anfrage zu beantworten. Mehr dazu in der <a href="/datenschutz#kontakt">Datenschutzerklärung</a>.</p>' +
       '</form>' +
       '<div class="form__done" tabindex="-1" hidden>' +
         '<span class="form__done-icon">' + icon("check") + '</span>' +

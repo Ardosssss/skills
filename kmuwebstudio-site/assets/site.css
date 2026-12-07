@@ -525,7 +525,7 @@ h2.display {
 
 .hero__media {
   z-index: -2;
-  background: var(--navy) url("media/kws-beach-hero.webp") center / cover no-repeat;
+  background: var(--navy) url("media/kws-beach-hero-frame.webp") center / cover no-repeat;
 }
 
 .hero__media video {
@@ -6246,5 +6246,130 @@ html:has(.anfrage[open]) {
 
   .about__portrait {
     max-width: 420px;
+  }
+}
+
+
+/* ==========================================================
+   Entwurf 07.12.2026: Kosten im Überblick und Fallstudie
+   Nur bestehende Farben und Bausteine (terms, showcase, next).
+   ========================================================== */
+
+/* Sprungziel ardit.ch nicht unter der Kopfzeile (vorher Inline-Stil auf /referenzen) */
+#ardit-selimi {
+  scroll-margin-top: 6rem;
+}
+
+.terms__text {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.cost__value {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.cost__tag {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.cost__tag + .terms__title {
+  margin-top: 10px;
+}
+
+.cost__subhead {
+  margin-top: clamp(56px, 7vw, 96px);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.cost__examples {
+  margin-top: 24px;
+}
+
+.cost__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: 40px;
+}
+
+/* Links auf hellem Grund in Blau (wie bei den häufigen Fragen) */
+.cost .text-link,
+.case-story .text-link {
+  color: var(--blue);
+  border-bottom-color: #2563eb66;
+}
+
+.has-mouse .cost .text-link:hover,
+.has-mouse .case-story .text-link:hover {
+  border-color: var(--blue);
+}
+
+.cost .terms__col .text-link {
+  margin-top: 18px;
+}
+
+/* Fallstudie: Fakten neben der Vorschau, drei Teile der Geschichte */
+.case-facts {
+  margin: 0;
+}
+
+.case-facts div {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hair-dark);
+}
+
+.case-facts dt {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.case-facts dd {
+  margin: 6px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--on-dark-soft);
+}
+
+.case-facts a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.case-source {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--on-dark-mute);
+}
+
+.case-story .terms__grid > :last-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1040px) {
+  .case-story .terms__grid > :last-child {
+    grid-column: auto;
   }
 }
