@@ -1,0 +1,130 @@
+{
+ "390": [
+  {
+   "sel": ".hero .hero-specialty",
+   "text": "Webdesign, Web-Apps und digitale Lernpro",
+   "schrift": "13px/600",
+   "farbe": "rgb(255, 248, 234)",
+   "noetig": 4.5,
+   "p5": 7.87,
+   "median": 10.66,
+   "ok": true
+  },
+  {
+   "sel": "#machen > .eyebrow",
+   "text": "WAS ICH MACHE",
+   "schrift": "12px/700",
+   "farbe": "rgb(61, 84, 102)",
+   "noetig": 4.5,
+   "p5": 4.75,
+   "median": 4.98,
+   "ok": true
+  },
+  {
+   "sel": ".sc-cap span",
+   "text": "WEBSEITEN",
+   "schrift": "12px/700",
+   "farbe": "rgb(61, 84, 102)",
+   "noetig": 4.5,
+   "p5": 5.48,
+   "median": 5.67,
+   "ok": true
+  },
+  {
+   "sel": ".projects-head h2 span",
+   "text": "Scroll weiter, jede Seite läuft vor dir ",
+   "schrift": "34px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 3,
+   "p5": 3.2,
+   "median": 3.2,
+   "ok": true
+  },
+  {
+   "sel": ".mailbtn .play",
+   "text": "E-MAIL SENDEN",
+   "schrift": "17px/600",
+   "farbe": "rgb(255, 255, 255)",
+   "noetig": 4.5,
+   "p5": 4.88,
+   "median": 6.04,
+   "ok": true
+  },
+  {
+   "sel": "#statement span (Satzmitte = Bildmitte, dargestellt)",
+   "gesamt": 50,
+   "unter_3zu1": 0,
+   "schwaechste": [
+    "bin 6.86",
+    "Ich 7.17",
+    "Ardit 8.20",
+    "Schwerpunkt 9.16"
+   ],
+   "ok": true
+  }
+ ],
+ "desktop": [
+  {
+   "sel": ".hero .hero-specialty",
+   "text": "Webdesign, Web-Apps und digitale Lernpro",
+   "schrift": "22px/600",
+   "farbe": "rgb(255, 248, 234)",
+   "noetig": 4.5,
+   "p5": 11.47,
+   "median": 12.84,
+   "ok": true
+  },
+  {
+   "sel": "#machen > .eyebrow",
+   "text": "WAS ICH MACHE",
+   "schrift": "12px/700",
+   "farbe": "rgb(61, 84, 102)",
+   "noetig": 4.5,
+   "p5": 5.45,
+   "median": 6.21,
+   "ok": true
+  },
+  {
+   "sel": ".sc-cap span",
+   "text": "WEBSEITEN",
+   "schrift": "12px/700",
+   "farbe": "rgb(61, 84, 102)",
+   "noetig": 4.5,
+   "p5": 5.32,
+   "median": 5.56,
+   "ok": true
+  },
+  {
+   "sel": ".projects-head h2 span",
+   "text": "Scroll weiter, jede Seite läuft vor dir ",
+   "schrift": "80.64px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 3,
+   "p5": 3.1,
+   "median": 3.2,
+   "ok": true
+  },
+  {
+   "sel": ".mailbtn .play",
+   "text": "E-MAIL SENDEN",
+   "schrift": "17px/600",
+   "farbe": "rgb(255, 255, 255)",
+   "noetig": 4.5,
+   "p5": 4.81,
+   "median": 6.02,
+   "ok": true
+  },
+  {
+   "sel": "#statement span (Satzmitte = Bildmitte, dargestellt)",
+   "gesamt": 50,
+   "unter_3zu1": 0,
+   "schwaechste": [
+    "Ardit 5.06",
+    "bin 5.42",
+    "Selimi. 7.17",
+    "Ich 7.37"
+   ],
+   "ok": true
+  }
+ ]
+}

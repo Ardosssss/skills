@@ -1,0 +1,57 @@
+##### patch/index.html
+== Desktop 1440
+  ok     Elemente gleich gross und gleich platziert (495 Elemente)
+  ok     Links gleich (25)
+  ok     JSON-LD gleich
+  ok     Reduzierte Bewegung: html-Klassen «motion soft»
+  ok     Normale Bewegung: Video https://ardit-garten-medien.pages.dev/garden-d-av1.mp4
+  ok     Normale Bewegung: html-Klassen «motion», Satz in 50 Wörtern, Blüten-Leinwand 1440x900
+  ok     Keine Fehler in Konsole und Netzwerk
+== Handy 390
+  ok     Elemente gleich gross und gleich platziert (495 Elemente)
+  ok     Links gleich (25)
+  ok     JSON-LD gleich
+  ok     Reduzierte Bewegung: html-Klassen «motion soft»
+  ok     Normale Bewegung: Video https://ardit-garten-medien.pages.dev/garden-m-av1.mp4
+  ok     Normale Bewegung: html-Klassen «motion», Satz in 50 Wörtern, Blüten-Leinwand 780x1688
+  ok     Keine Fehler in Konsole und Netzwerk
+Alles gleich wie live
+exit 0
+##### option-kontrast/index.html
+== Desktop 1440
+  ok     Elemente gleich gross und gleich platziert (495 Elemente)
+  ok     Links gleich (25)
+  ok     JSON-LD gleich
+  ok     Reduzierte Bewegung: html-Klassen «motion soft»
+  ok     Normale Bewegung: Video https://ardit-garten-medien.pages.dev/garden-d-av1.mp4
+  ok     Normale Bewegung: html-Klassen «motion», Satz in 50 Wörtern, Blüten-Leinwand 1440x900
+  ok     Keine Fehler in Konsole und Netzwerk
+== Handy 390
+  ok     Elemente gleich gross und gleich platziert (495 Elemente)
+  ok     Links gleich (25)
+  ok     JSON-LD gleich
+  ok     Reduzierte Bewegung: html-Klassen «motion soft»
+  ok     Normale Bewegung: Video https://ardit-garten-medien.pages.dev/garden-m-av1.mp4
+  ok     Normale Bewegung: html-Klassen «motion», Satz in 50 Wörtern, Blüten-Leinwand 780x1688
+  ok     Keine Fehler in Konsole und Netzwerk
+Alles gleich wie live
+exit 0
+##### Auslagerungs-Variante (Ordner ausserhalb des Repos, gebaut mit: python3 -I pruefung/varianten.py <Ordner>)
+== Desktop 1440
+  ok     Elemente gleich gross und gleich platziert (495 Elemente)
+  ok     Links gleich (25)
+  ok     JSON-LD gleich
+  ok     Reduzierte Bewegung: html-Klassen «motion soft»
+  ok     Normale Bewegung: Video https://ardit-garten-medien.pages.dev/garden-d-av1.mp4
+  ok     Normale Bewegung: html-Klassen «motion», Satz in 50 Wörtern, Blüten-Leinwand 1440x900
+  ok     Keine Fehler in Konsole und Netzwerk
+== Handy 390
+  ok     Elemente gleich gross und gleich platziert (495 Elemente)
+  ok     Links gleich (25)
+  ok     JSON-LD gleich
+  ok     Reduzierte Bewegung: html-Klassen «motion soft»
+  ok     Normale Bewegung: Video https://ardit-garten-medien.pages.dev/garden-m-av1.mp4
+  ok     Normale Bewegung: html-Klassen «motion», Satz in 50 Wörtern, Blüten-Leinwand 780x1688
+  ok     Keine Fehler in Konsole und Netzwerk
+Alles gleich wie live
+exit 0

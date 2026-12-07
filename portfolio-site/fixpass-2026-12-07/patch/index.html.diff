@@ -1,0 +1,7 @@
+--- basis-live/index.html
++++ patch/index.html
+@@ -743,3 +743,3 @@
+       <div class="mailwrap reveal" style="--d:3">
+-        <a class="mailbtn" href="mailto:selimi@ardit.ch" aria-label="E-Mail an selimi@ardit.ch senden">
++        <a class="mailbtn" href="mailto:selimi@ardit.ch" aria-label="E-Mail senden an selimi@ardit.ch">
+           <span class="face"><img src="head-600.webp" width="600" height="588" alt="Ardit Selimi" decoding="async"></span>

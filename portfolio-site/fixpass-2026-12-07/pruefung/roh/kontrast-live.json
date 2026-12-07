@@ -1,0 +1,130 @@
+{
+ "390": [
+  {
+   "sel": ".hero .hero-specialty",
+   "text": "Webdesign, Web-Apps und digitale Lernpro",
+   "schrift": "13px/600",
+   "farbe": "rgb(255, 248, 234)",
+   "noetig": 4.5,
+   "p5": 7.87,
+   "median": 10.66,
+   "ok": true
+  },
+  {
+   "sel": "#machen > .eyebrow",
+   "text": "WAS ICH MACHE",
+   "schrift": "12px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 4.5,
+   "p5": 2.17,
+   "median": 2.25,
+   "ok": false
+  },
+  {
+   "sel": ".sc-cap span",
+   "text": "WEBSEITEN",
+   "schrift": "12px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 4.5,
+   "p5": 2.5,
+   "median": 2.55,
+   "ok": false
+  },
+  {
+   "sel": ".projects-head h2 span",
+   "text": "Scroll weiter, jede Seite läuft vor dir ",
+   "schrift": "34px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 3,
+   "p5": 3.2,
+   "median": 3.2,
+   "ok": true
+  },
+  {
+   "sel": ".mailbtn .play",
+   "text": "E-MAIL SENDEN",
+   "schrift": "17px/600",
+   "farbe": "rgb(255, 255, 255)",
+   "noetig": 4.5,
+   "p5": 4.13,
+   "median": 5.47,
+   "ok": false
+  },
+  {
+   "sel": "#statement span (Satzmitte = Bildmitte, dargestellt)",
+   "gesamt": 50,
+   "unter_3zu1": 13,
+   "schwaechste": [
+    "und 1.36",
+    "setze 1.36",
+    "alles 1.36",
+    "selbst 1.36"
+   ],
+   "ok": false
+  }
+ ],
+ "desktop": [
+  {
+   "sel": ".hero .hero-specialty",
+   "text": "Webdesign, Web-Apps und digitale Lernpro",
+   "schrift": "22px/600",
+   "farbe": "rgb(255, 248, 234)",
+   "noetig": 4.5,
+   "p5": 11.47,
+   "median": 12.84,
+   "ok": true
+  },
+  {
+   "sel": "#machen > .eyebrow",
+   "text": "WAS ICH MACHE",
+   "schrift": "12px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 4.5,
+   "p5": 2.7,
+   "median": 2.79,
+   "ok": false
+  },
+  {
+   "sel": ".sc-cap span",
+   "text": "WEBSEITEN",
+   "schrift": "12px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 4.5,
+   "p5": 2.55,
+   "median": 2.61,
+   "ok": false
+  },
+  {
+   "sel": ".projects-head h2 span",
+   "text": "Scroll weiter, jede Seite läuft vor dir ",
+   "schrift": "80.64px/700",
+   "farbe": "rgb(123, 138, 150)",
+   "noetig": 3,
+   "p5": 3.1,
+   "median": 3.2,
+   "ok": true
+  },
+  {
+   "sel": ".mailbtn .play",
+   "text": "E-MAIL SENDEN",
+   "schrift": "17px/600",
+   "farbe": "rgb(255, 255, 255)",
+   "noetig": 4.5,
+   "p5": 4.08,
+   "median": 5.22,
+   "ok": false
+  },
+  {
+   "sel": "#statement span (Satzmitte = Bildmitte, dargestellt)",
+   "gesamt": 50,
+   "unter_3zu1": 15,
+   "schwaechste": [
+    "vom 1.34",
+    "das 1.34",
+    "und 1.35",
+    "Entwurf 1.35"
+   ],
+   "ok": false
+  }
+ ]
+}

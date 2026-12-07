@@ -1,0 +1,13 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/2 200 
+date: Mon, 07 Dec 2026 13:32:23 GMT
+server: Apache
+strict-transport-security: max-age=31536000
+last-modified: Mon, 07 Dec 2026 13:07:23 GMT
+etag: "2fdc-6620ae81c062a"
+accept-ranges: bytes
+content-length: 12252
+vary: Accept-Encoding
+content-type: text/html; charset=UTF-8
+

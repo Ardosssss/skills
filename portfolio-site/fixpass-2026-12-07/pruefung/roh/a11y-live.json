@@ -1,0 +1,206 @@
+{
+ "start-desktop-reduce": {
+  "verstoesse": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     "#statement > span:nth-child(1)",
+     "#statement > span:nth-child(2)",
+     "#statement > span:nth-child(3)",
+     "#statement > span:nth-child(4)",
+     "#statement > span:nth-child(5)",
+     "#statement > span:nth-child(6)",
+     "#statement > span:nth-child(7)",
+     "#statement > span:nth-child(8)"
+    ],
+    "anzahl": 54
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "hilfe": "Elements must have their visible text as part of their accessible name",
+    "knoten": [
+     ".mailbtn"
+    ],
+    "anzahl": 1
+   }
+  ],
+  "unklar": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     ".hero-specialty",
+     "#machen > .eyebrow",
+     "a[href$=\"kmuwebstudio.ch/\"]",
+     "a[href$=\"hkba.live/\"]",
+     "#p-hkba > .project__in > .track > .visual > .stage > .browser > .chrome > .url",
+     "a[href$=\"hkbd.live/\"]",
+     "#p-hkbd > .project__in > .track > .visual > .stage > .browser > .chrome > .url",
+     "a[href$=\"qv-assistent.ch/\"]"
+    ],
+    "anzahl": 10
+   }
+  ]
+ },
+ "start-desktop-no-preference": {
+  "verstoesse": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     "#statement > span:nth-child(1)",
+     "#statement > span:nth-child(2)",
+     "#statement > span:nth-child(3)",
+     "#statement > span:nth-child(4)",
+     "#statement > span:nth-child(5)",
+     "#statement > span:nth-child(6)",
+     "#statement > span:nth-child(7)",
+     "#statement > span:nth-child(8)"
+    ],
+    "anzahl": 54
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "hilfe": "Elements must have their visible text as part of their accessible name",
+    "knoten": [
+     ".mailbtn"
+    ],
+    "anzahl": 1
+   }
+  ],
+  "unklar": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     ".hero-specialty",
+     "#machen > .eyebrow",
+     "a[href$=\"kmuwebstudio.ch/\"]",
+     "a[href$=\"hkba.live/\"]",
+     "a[href$=\"hkbd.live/\"]",
+     "a[href$=\"qv-assistent.ch/\"]",
+     ".btn--line",
+     "#kontakt > .wrap > .eyebrow"
+    ],
+    "anzahl": 26
+   }
+  ]
+ },
+ "start-390-reduce": {
+  "verstoesse": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     "#statement > span:nth-child(11)",
+     "span:nth-child(12)",
+     "span:nth-child(13)",
+     "span:nth-child(14)",
+     "span:nth-child(15)",
+     "span:nth-child(16)",
+     "span:nth-child(17)",
+     "span:nth-child(18)"
+    ],
+    "anzahl": 44
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "hilfe": "Elements must have their visible text as part of their accessible name",
+    "knoten": [
+     ".mailbtn"
+    ],
+    "anzahl": 1
+   }
+  ],
+  "unklar": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     ".hero-specialty",
+     "#machen > .eyebrow",
+     "#statement > span:nth-child(1)",
+     "#statement > span:nth-child(2)",
+     "#statement > span:nth-child(3)",
+     "#statement > span:nth-child(4)",
+     "#statement > span:nth-child(5)",
+     "#statement > span:nth-child(6)"
+    ],
+    "anzahl": 18
+   }
+  ]
+ },
+ "start-390-no-preference": {
+  "verstoesse": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     "#statement > span:nth-child(11)",
+     "span:nth-child(12)",
+     "span:nth-child(13)",
+     "span:nth-child(14)",
+     "span:nth-child(15)",
+     "span:nth-child(16)",
+     "span:nth-child(17)",
+     "span:nth-child(18)"
+    ],
+    "anzahl": 44
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "hilfe": "Elements must have their visible text as part of their accessible name",
+    "knoten": [
+     ".mailbtn"
+    ],
+    "anzahl": 1
+   }
+  ],
+  "unklar": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "hilfe": "Elements must meet minimum color contrast ratio thresholds",
+    "knoten": [
+     ".hero-specialty",
+     "#machen > .eyebrow",
+     "#statement > span:nth-child(1)",
+     "#statement > span:nth-child(2)",
+     "#statement > span:nth-child(3)",
+     "#statement > span:nth-child(4)",
+     "#statement > span:nth-child(5)",
+     "#statement > span:nth-child(6)"
+    ],
+    "anzahl": 36
+   }
+  ]
+ },
+ "qv-desktop-reduce": {
+  "verstoesse": [],
+  "unklar": []
+ },
+ "qv-desktop-no-preference": {
+  "verstoesse": [],
+  "unklar": []
+ },
+ "qv-390-reduce": {
+  "verstoesse": [],
+  "unklar": []
+ },
+ "qv-390-no-preference": {
+  "verstoesse": [],
+  "unklar": []
+ }
+}
