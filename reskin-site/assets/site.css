@@ -137,10 +137,12 @@ html:not(.js) .nav-panel{padding-bottom:20px}
   .nav-panel .nav-list a::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .24s var(--ease-out)}
   .nav-panel .nav-list a[aria-current="true"]{color:var(--ink);text-decoration:none}
   .nav-panel .nav-list a[aria-current="true"]::after{transform:scaleX(1)}
-  .nav-cta{min-height:44px;padding:10px 20px;font-size:.9375rem}
+  /* Eine Hauptaktion pro Bildschirm: gefüllt ist nur der Button im Einstieg, oben rechts eine Linie */
+  .nav-cta{min-height:44px;padding:10px 20px;border-color:var(--line-2);background:transparent;color:var(--ink);font-size:.9375rem}
 }
 @media (min-width:1080px) and (hover:hover) and (pointer:fine){
   .nav-panel .nav-list a:hover{color:var(--ink)}
+  .nav-cta:hover{border-color:var(--ink);background:transparent}
 }
 
 /* ---------- Komponente: Bildplatzhalter mit CSS-Licht ----------
@@ -405,8 +407,13 @@ html:not(.js) .wa-float{display:none}
    - der Strich zwischen den Behandlungen und neben den Zitaten zeichnet sich
    - im Ablauf erscheinen die Schritte nacheinander, die Linie zeichnet sich von einem zum nächsten
    - auf die Studiobilder fällt Licht wie im Einstieg (später bei Fotos: weiche Bildblende) */
-.reveal-on [data-reveal="mask"]{clip-path:inset(-.4em -.5em -.4em -.5em);transition:translate .9s var(--ease-reveal),clip-path .9s var(--ease-reveal)}
-.reveal-on [data-reveal="mask"]:not(.is-in){translate:0 100%;clip-path:inset(0 0 100% 0)}
+/* Titel Wort für Wort aus einer Maske (Komponente «Masked Reveal», siehe LIZENZEN.md).
+   Jedes Wort steckt in einer Maske mit etwas Luft für Unterlängen; die Wörter steigen 40 ms versetzt.
+   Bis site.js die Wörter aufgeteilt hat, bleibt der Titel kurz unsichtbar (nur mit «reveal-on»). */
+.reveal-on [data-reveal="words"]:not(.is-split){visibility:hidden}
+[data-reveal="words"] .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .08em .16em;margin:0 -.08em -.16em}
+.reveal-on [data-reveal="words"] .w > span{display:inline-block;transition:translate .8s var(--ease-reveal) calc(var(--i,0) * 40ms)}
+.reveal-on [data-reveal="words"]:not(.is-in) .w > span{translate:0 120%}
 
 .reveal-on .tabs[data-reveal] .tabs-bar{transition:scale .8s var(--ease-reveal) .2s}
 .reveal-on .tabs[data-reveal]:not(.is-in) .tabs-bar{scale:1 0}

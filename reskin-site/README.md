@@ -43,20 +43,21 @@ python3 tools/einzeldatei.py
 Alle Komponenten liegen in `assets/site.css` und `assets/site.js` (ohne Bibliothek, ohne Tracking). Ohne JavaScript bleibt alles nutzbar: Die Behandlungen stehen untereinander, das FAQ klappt nativ auf.
 
 - **Navigation**: Auf Handy und Tablet «Menü» mit `aria-expanded`. Schliesst mit Escape, Klick daneben oder wenn der Fokus das Menü verlässt. Der aktuelle Abschnitt ist mit `aria-current` markiert.
-- **Buttons**: `.btn-primary` (Espresso), `.btn-secondary` (Linie), `.link` (unterstrichen). Trefferflächen mindestens 44 px.
+- **Buttons**: `.btn-primary` (Espresso), `.btn-secondary` (Linie), `.link` (unterstrichen). Trefferflächen mindestens 44 px. Auf dem Desktop ist «Beratung per WhatsApp» oben rechts nur eine Linie, damit im ersten Bildschirm eine einzige gefüllte Hauptaktion steht.
 - **Behandlungswahl**: Tabs nach dem ARIA-Muster. Pfeiltasten, Pos1 und Ende. Aktiv: dunkler, fett und unterstrichen, also auch ohne Farbe erkennbar. Direktlinks `#haarentfernung` und `#tattooentfernung` öffnen die passende Behandlung.
 - **FAQ**: natives `<details>`. Die Höhe wird weich animiert und lässt sich mitten in der Bewegung umkehren.
-- **WhatsApp-Knopf auf Handy und Tablet**: erscheint nach dem Einstieg und verschwindet bei Kontakt und Fusszeile. Er berücksichtigt die Sicherheitskante des Handys.
+- **WhatsApp-Knopf auf Handy und Tablet**: erscheint nur, wenn kein anderer WhatsApp-Button im Bild ist (Einstieg, Behandlungsfeld, FAQ-Kopf, Kontakt), und nie über der Fusszeile. Er berücksichtigt die Sicherheitskante des Handys.
 - **Bildplatzhalter**: Fläche mit CSS-Licht (`.ph` mit `.scene`) und gut sichtbarer Beschriftung «Bildplatzhalter: …». Gibt sich nie als Foto aus.
 - **Vorher/Nachher-Vergleich**: fertig in CSS und JS, aber bewusst nicht eingebaut, solange kein freigegebenes Fotopaar vorliegt (siehe unten).
-- **Einblendungen**: Elemente mit `data-reveal` erscheinen einmal, sobald sie ins Bild kommen (`data-reveal="mask"` für Titel). Gesteuert über die Klasse `reveal-on`, die der Kopf von `index.html` nur ohne Wunsch nach reduzierter Bewegung setzt.
+- **Einblendungen**: Elemente mit `data-reveal` erscheinen einmal, sobald sie ins Bild kommen. Gesteuert über die Klasse `reveal-on`, die der Kopf von `index.html` nur ohne Wunsch nach reduzierter Bewegung setzt.
+- **Titel Wort für Wort** (`data-reveal="words"`): Komponente «Masked Reveal» aus dem Katalog von Meng To (MIT, siehe `LIZENZEN.md`), ohne GSAP umgesetzt. `site.js` setzt jedes Wort in eine Maske, Screenreader lesen den ganzen Titel über `aria-label`. Nur für reinen Text ohne Links.
 
 ## Bewegung
 
 | Moment | Was passiert | Warum |
 | --- | --- | --- |
 | Laden (einmal) | Die drei Titelzeilen steigen nacheinander aus ihrer Grundlinie (je 0.9 s, 80 ms versetzt), der Strich im Logo zeichnet sich, Fensterlicht fällt aufs Einstiegsbild (1.8 s) | Erkennungsmoment. Button, Text und Adresse bleiben ruhig und sind sofort bedienbar |
-| Abschnittstitel (einmal) | steigen wie die Titelzeilen aus ihrer Grundlinie | zeigt, wo ein neuer Abschnitt beginnt |
+| Abschnittstitel (einmal) | steigen Wort für Wort aus einer Maske (je 0.8 s, 40 ms versetzt) | zeigt, wo ein neuer Abschnitt beginnt |
 | Behandlungen | der Strich zwischen «Haarentfernung» und «Tattooentfernung» zeichnet sich | zwei gleichwertige Wege |
 | Wechsel der Behandlung | Markierung gleitet zur Wahl, Neues kommt von dieser Seite (0.3 s), Altes geht zur anderen (0.1 s) | räumlicher Zusammenhang. Per Tastatur sofort, ohne Bewegung |
 | Ablauf (einmal) | Schritt 1, Linie, Schritt 2, Linie, Schritt 3 erscheinen nacheinander (gut 1 s) | erklärt die Reihenfolge Beratung → Behandlung → Nachpflege |
@@ -138,6 +139,7 @@ Den Profiltext auf Instagram konnte ich nicht direkt lesen, weil Instagram die A
 - `index.html`, `impressum.html`, `datenschutz.html`
 - `assets/site.css`, `assets/site.js`, `assets/fonts/`, `assets/favicon.svg`, `assets/apple-touch-icon.png`, `assets/og-image.png`
 - `tools/einzeldatei.py` erzeugt `vorschau-reskin.html` (nur Python-Standardbibliothek)
+- `LIZENZEN.md`: Schrift (SIL Open Font License) und die übernommene Titel-Einblendung (MIT)
 - Keine Cookies, keine Analyse, keine externen Skripte oder Schriften. Externe Dienste (WhatsApp, Instagram, Google Maps) öffnen sich erst beim Klick.
 - Strukturierte Daten (`BeautySalon`) enthalten nur geprüfte Angaben: Name, Adresse, Gründerin, Instagram.
 - Animationen nur mit `transform`, `opacity` und `clip-path`. Hover nur auf Geräten mit Maus. Hoher Kontrast unter Windows wird unterstützt.

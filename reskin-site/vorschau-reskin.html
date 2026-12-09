@@ -161,10 +161,12 @@ html:not(.js) .nav-panel{padding-bottom:20px}
   .nav-panel .nav-list a::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .24s var(--ease-out)}
   .nav-panel .nav-list a[aria-current="true"]{color:var(--ink);text-decoration:none}
   .nav-panel .nav-list a[aria-current="true"]::after{transform:scaleX(1)}
-  .nav-cta{min-height:44px;padding:10px 20px;font-size:.9375rem}
+  /* Eine Hauptaktion pro Bildschirm: gefüllt ist nur der Button im Einstieg, oben rechts eine Linie */
+  .nav-cta{min-height:44px;padding:10px 20px;border-color:var(--line-2);background:transparent;color:var(--ink);font-size:.9375rem}
 }
 @media (min-width:1080px) and (hover:hover) and (pointer:fine){
   .nav-panel .nav-list a:hover{color:var(--ink)}
+  .nav-cta:hover{border-color:var(--ink);background:transparent}
 }
 
 /* ---------- Komponente: Bildplatzhalter mit CSS-Licht ----------
@@ -429,8 +431,13 @@ html:not(.js) .wa-float{display:none}
    - der Strich zwischen den Behandlungen und neben den Zitaten zeichnet sich
    - im Ablauf erscheinen die Schritte nacheinander, die Linie zeichnet sich von einem zum nächsten
    - auf die Studiobilder fällt Licht wie im Einstieg (später bei Fotos: weiche Bildblende) */
-.reveal-on [data-reveal="mask"]{clip-path:inset(-.4em -.5em -.4em -.5em);transition:translate .9s var(--ease-reveal),clip-path .9s var(--ease-reveal)}
-.reveal-on [data-reveal="mask"]:not(.is-in){translate:0 100%;clip-path:inset(0 0 100% 0)}
+/* Titel Wort für Wort aus einer Maske (Komponente «Masked Reveal», siehe LIZENZEN.md).
+   Jedes Wort steckt in einer Maske mit etwas Luft für Unterlängen; die Wörter steigen 40 ms versetzt.
+   Bis site.js die Wörter aufgeteilt hat, bleibt der Titel kurz unsichtbar (nur mit «reveal-on»). */
+.reveal-on [data-reveal="words"]:not(.is-split){visibility:hidden}
+[data-reveal="words"] .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .08em .16em;margin:0 -.08em -.16em}
+.reveal-on [data-reveal="words"] .w > span{display:inline-block;transition:translate .8s var(--ease-reveal) calc(var(--i,0) * 40ms)}
+.reveal-on [data-reveal="words"]:not(.is-in) .w > span{translate:0 120%}
 
 .reveal-on .tabs[data-reveal] .tabs-bar{transition:scale .8s var(--ease-reveal) .2s}
 .reveal-on .tabs[data-reveal]:not(.is-in) .tabs-bar{scale:1 0}
@@ -563,7 +570,7 @@ html:not(.js) .wa-float{display:none}
 <section class="section" id="behandlungen" aria-labelledby="behandlungen-titel">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="h2" id="behandlungen-titel" data-reveal="mask">Welche Behandlung interessiert dich?</h2>
+      <h2 class="h2" id="behandlungen-titel" data-reveal="words">Welche Behandlung interessiert dich?</h2>
       <p class="lead">Du kannst mit einer persönlichen Beratung starten oder direkt einen Termin anfragen.</p>
     </div>
 
@@ -620,7 +627,7 @@ html:not(.js) .wa-float{display:none}
 <section class="section" id="ergebnisse" aria-labelledby="ergebnisse-titel">
   <div class="wrap results-grid">
     <div class="results-text">
-      <h2 class="h2" id="ergebnisse-titel" data-reveal="mask">Ergebnisse</h2>
+      <h2 class="h2" id="ergebnisse-titel" data-reveal="words">Ergebnisse</h2>
       <p class="results-copy">Hier zeigen wir echte Vorher-/Nachher-Bilder, sobald Kundinnen und Kunden sie freigegeben haben.</p>
       <figure class="quote" data-reveal>
         <blockquote><p>«Jede Haut ist anders und die Ergebnisse sind individuell.»</p></blockquote>
@@ -640,7 +647,7 @@ html:not(.js) .wa-float{display:none}
 <section class="section band" id="ablauf" aria-labelledby="ablauf-titel">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="h2" id="ablauf-titel" data-reveal="mask">So läuft es ab</h2>
+      <h2 class="h2" id="ablauf-titel" data-reveal="words">So läuft es ab</h2>
       <p class="lead">Für beide Behandlungen gleich, in drei Schritten.</p>
     </div>
     <ol class="steps" role="list" data-reveal>
@@ -655,7 +662,7 @@ html:not(.js) .wa-float{display:none}
 <section class="section" id="faq" aria-labelledby="faq-titel">
   <div class="wrap faq-grid">
     <div class="faq-head">
-      <h2 class="h2" id="faq-titel" data-reveal="mask">Häufige Fragen</h2>
+      <h2 class="h2" id="faq-titel" data-reveal="words">Häufige Fragen</h2>
       <p>Was hier fehlt, beantworten wir dir gerne persönlich.</p>
       <a class="btn btn-secondary" href="https://wa.me/message/VYAOAUXTYIVYP1" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.15-2.9-.45L5 19.5l1.1-3.4C4.8 14.8 4 13.1 4 11.3 4 7.5 7.6 4.5 12 4.5z"/></svg>Frage per WhatsApp stellen</a>
     </div>
@@ -697,7 +704,7 @@ html:not(.js) .wa-float{display:none}
 <!-- ============ STUDIO ============ -->
 <section class="section" id="studio" aria-labelledby="studio-titel">
   <div class="wrap studio-grid">
-    <h2 class="h2 studio-title" id="studio-titel" data-reveal="mask">Hinter RE|SKIN steht Valeria</h2>
+    <h2 class="h2 studio-title" id="studio-titel" data-reveal="words">Hinter RE|SKIN steht Valeria</h2>
     <div class="studio-text">
       <p class="lead">«Aus einer kleinen Vision wurde ein grosser Traum.» Mit diesen Worten hat Valeria die Eröffnung ihres Studios angekündigt.</p>
       <figure class="quote" data-reveal>
@@ -721,7 +728,7 @@ html:not(.js) .wa-float{display:none}
 <section class="section band" id="kontakt" aria-labelledby="kontakt-titel">
   <div class="wrap contact-grid">
     <div>
-      <h2 class="h2" id="kontakt-titel" data-reveal="mask">Standort und Kontakt</h2>
+      <h2 class="h2" id="kontakt-titel" data-reveal="words">Standort und Kontakt</h2>
       <address class="addr">RE|SKIN<br>Zentralstrasse 10<br>6030 Ebikon</address>
       <p class="contact-route"><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zentralstrasse%2010%2C%206030%20Ebikon" target="_blank" rel="noopener">Route planen<span class="sr"> (öffnet Google Maps)</span></a></p>
       <p class="todo"><b>Offen:</b> Anfahrt mit ÖV und Auto, Parkplätze, Eingang und Öffnungszeiten vom Studio bestätigen lassen.</p>
@@ -791,6 +798,7 @@ html:not(.js) .wa-float{display:none}
     const items = $$('[data-reveal]');
     const off = () => root.classList.remove('reveal-on');
     if (!items.length || !('IntersectionObserver' in window)) { off(); return; }
+    $$('[data-reveal="words"]').forEach(splitWords);
 
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
@@ -814,6 +822,29 @@ html:not(.js) .wa-float{display:none}
     }
     addEventListener('beforeprint', off);
     reduceMotion.addEventListener('change', e => { if (e.matches) off(); });
+  }
+
+  /* Titel in Wörter aufteilen: jedes Wort in einer Maske, Screenreader lesen den ganzen Titel.
+     Angepasst nach «Masked Reveal» und «Staggered Word Reveal» aus github.com/MengTo/Skills,
+     ohne GSAP. MIT License, Copyright (c) 2026 Meng To (Volltext in LIZENZEN.md).
+     Nur für reinen Text ohne Links oder andere Auszeichnungen. */
+  function splitWords(el) {
+    if (el.classList.contains('is-split') || el.children.length) return;
+    const text = el.textContent.replace(/\s+/g, ' ').trim();
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    text.split(' ').forEach((word, i) => {
+      if (i) el.appendChild(document.createTextNode(' '));
+      const mask = document.createElement('span');
+      mask.className = 'w';
+      mask.setAttribute('aria-hidden', 'true');
+      const inner = document.createElement('span');
+      inner.textContent = word;
+      inner.style.setProperty('--i', String(i));
+      mask.appendChild(inner);
+      el.appendChild(mask);
+    });
+    el.classList.add('is-split');
   }
 
   /* ---------- Kopfzeile: feine Linie, sobald gescrollt wird ---------- */
@@ -1033,17 +1064,19 @@ html:not(.js) .wa-float{display:none}
   }
 
   /* ---------- WhatsApp-Knopf (Handy und Tablet) ----------
-     Unsichtbar, solange der Einstiegs-Button, der Kontaktbereich oder die Fusszeile im Bild sind. */
+     Erscheint nur, wenn kein anderer WhatsApp-Button im Bild ist: nie doppelt, nie über einem
+     Button im Inhalt. Weg bei Einstieg, Behandlungsfeld, FAQ-Kopf, Kontakt und Fusszeile. */
   function initFloatingCta() {
     const fab = $('.wa-float');
     if (!fab) return;
     if (!('IntersectionObserver' in window)) { fab.classList.add('is-on'); return; }
-    const watched = ['.hero-actions', '#kontakt', '.ftr'].map(s => $(s)).filter(Boolean);
+    const watched = [$('.hero-actions'), ...$$('main a[href*="wa.me"]'), $('#kontakt'), $('.ftr')].filter(Boolean);
     const inView = new Map(watched.map(el => [el, true]));
+    // Unten 30 % Vorlauf: Kommt bald ein Button, bleibt der Knopf gleich weg statt kurz aufzublitzen
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => inView.set(en.target, en.isIntersecting));
       fab.classList.toggle('is-on', !Array.from(inView.values()).some(Boolean));
-    });
+    }, { rootMargin: '0px 0px 30% 0px' });
     watched.forEach(el => io.observe(el));
   }
 

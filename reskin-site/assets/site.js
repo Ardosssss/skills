@@ -39,6 +39,7 @@
     const items = $$('[data-reveal]');
     const off = () => root.classList.remove('reveal-on');
     if (!items.length || !('IntersectionObserver' in window)) { off(); return; }
+    $$('[data-reveal="words"]').forEach(splitWords);
 
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
@@ -62,6 +63,29 @@
     }
     addEventListener('beforeprint', off);
     reduceMotion.addEventListener('change', e => { if (e.matches) off(); });
+  }
+
+  /* Titel in Wörter aufteilen: jedes Wort in einer Maske, Screenreader lesen den ganzen Titel.
+     Angepasst nach «Masked Reveal» und «Staggered Word Reveal» aus github.com/MengTo/Skills,
+     ohne GSAP. MIT License, Copyright (c) 2026 Meng To (Volltext in LIZENZEN.md).
+     Nur für reinen Text ohne Links oder andere Auszeichnungen. */
+  function splitWords(el) {
+    if (el.classList.contains('is-split') || el.children.length) return;
+    const text = el.textContent.replace(/\s+/g, ' ').trim();
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    text.split(' ').forEach((word, i) => {
+      if (i) el.appendChild(document.createTextNode(' '));
+      const mask = document.createElement('span');
+      mask.className = 'w';
+      mask.setAttribute('aria-hidden', 'true');
+      const inner = document.createElement('span');
+      inner.textContent = word;
+      inner.style.setProperty('--i', String(i));
+      mask.appendChild(inner);
+      el.appendChild(mask);
+    });
+    el.classList.add('is-split');
   }
 
   /* ---------- Kopfzeile: feine Linie, sobald gescrollt wird ---------- */
@@ -281,17 +305,19 @@
   }
 
   /* ---------- WhatsApp-Knopf (Handy und Tablet) ----------
-     Unsichtbar, solange der Einstiegs-Button, der Kontaktbereich oder die Fusszeile im Bild sind. */
+     Erscheint nur, wenn kein anderer WhatsApp-Button im Bild ist: nie doppelt, nie über einem
+     Button im Inhalt. Weg bei Einstieg, Behandlungsfeld, FAQ-Kopf, Kontakt und Fusszeile. */
   function initFloatingCta() {
     const fab = $('.wa-float');
     if (!fab) return;
     if (!('IntersectionObserver' in window)) { fab.classList.add('is-on'); return; }
-    const watched = ['.hero-actions', '#kontakt', '.ftr'].map(s => $(s)).filter(Boolean);
+    const watched = [$('.hero-actions'), ...$$('main a[href*="wa.me"]'), $('#kontakt'), $('.ftr')].filter(Boolean);
     const inView = new Map(watched.map(el => [el, true]));
+    // Unten 30 % Vorlauf: Kommt bald ein Button, bleibt der Knopf gleich weg statt kurz aufzublitzen
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => inView.set(en.target, en.isIntersecting));
       fab.classList.toggle('is-on', !Array.from(inView.values()).some(Boolean));
-    });
+    }, { rootMargin: '0px 0px 30% 0px' });
     watched.forEach(el => io.observe(el));
   }
 
