@@ -22,7 +22,16 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+/* JS ist aktiv. Einblendungen beim Scrollen nur ohne Wunsch nach reduzierter Bewegung.
+   Notbremse: Läuft site.js nicht innert 3 s (z. B. Netzfehler), gilt die Fassung ohne JavaScript:
+   Behandlungen untereinander, Navigation offen, alles sichtbar. */
+(function (h) {
+  h.classList.add('js');
+  if ('IntersectionObserver' in window && window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches) h.classList.add('reveal-on');
+  setTimeout(function () { if (!h.classList.contains('js-ready')) { h.classList.remove('js'); h.classList.remove('reveal-on'); } }, 3000);
+})(document.documentElement);
+</script>
 <!-- Strukturierte Daten: nur bestätigte Angaben (Briefing und Instagram-Beiträge von RE|SKIN, geprüft am 8.12.2026).
      Telefon, Öffnungszeiten, Preise und Website-Adresse erst nach Freigabe ergänzen. -->
 <script type="application/ld+json">
@@ -97,11 +106,11 @@
 <section class="section" id="behandlungen" aria-labelledby="behandlungen-titel">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="h2" id="behandlungen-titel">Welche Behandlung interessiert dich?</h2>
+      <h2 class="h2" id="behandlungen-titel" data-reveal="mask">Welche Behandlung interessiert dich?</h2>
       <p class="lead">Du kannst mit einer persönlichen Beratung starten oder direkt einen Termin anfragen.</p>
     </div>
 
-    <div class="tabs" data-tabs>
+    <div class="tabs" data-tabs data-reveal>
       <div class="tabs-list">
         <button class="tab" type="button" id="tab-haar" data-panel="haarentfernung"><span>Haarentfernung</span></button>
         <span class="tabs-bar" aria-hidden="true"></span>
@@ -154,9 +163,9 @@
 <section class="section" id="ergebnisse" aria-labelledby="ergebnisse-titel">
   <div class="wrap results-grid">
     <div class="results-text">
-      <h2 class="h2" id="ergebnisse-titel">Ergebnisse</h2>
+      <h2 class="h2" id="ergebnisse-titel" data-reveal="mask">Ergebnisse</h2>
       <p class="results-copy">Hier zeigen wir echte Vorher-/Nachher-Bilder, sobald Kundinnen und Kunden sie freigegeben haben.</p>
-      <figure class="quote">
+      <figure class="quote" data-reveal>
         <blockquote><p>«Jede Haut ist anders und die Ergebnisse sind individuell.»</p></blockquote>
         <figcaption>RE|SKIN auf Instagram</figcaption>
       </figure>
@@ -174,10 +183,10 @@
 <section class="section band" id="ablauf" aria-labelledby="ablauf-titel">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="h2" id="ablauf-titel">So läuft es ab</h2>
+      <h2 class="h2" id="ablauf-titel" data-reveal="mask">So läuft es ab</h2>
       <p class="lead">Für beide Behandlungen gleich, in drei Schritten.</p>
     </div>
-    <ol class="steps" role="list">
+    <ol class="steps" role="list" data-reveal>
       <li class="step"><span class="step-n" aria-hidden="true">1</span><h3 class="h3">Beratung</h3><p>Du schreibst per WhatsApp oder als DM auf Instagram. Wir klären deine Fragen und finden einen Termin.</p></li>
       <li class="step"><span class="step-n" aria-hidden="true">2</span><h3 class="h3">Behandlung</h3><p>Im Studio an der Zentralstrasse 10 in Ebikon. Du sollst dich vom ersten Moment an willkommen fühlen.</p></li>
       <li class="step"><span class="step-n" aria-hidden="true">3</span><h3 class="h3">Nachpflege</h3><p>Du bekommst Hinweise für die Tage danach. Fragen beantworten wir per WhatsApp.</p></li>
@@ -189,7 +198,7 @@
 <section class="section" id="faq" aria-labelledby="faq-titel">
   <div class="wrap faq-grid">
     <div class="faq-head">
-      <h2 class="h2" id="faq-titel">Häufige Fragen</h2>
+      <h2 class="h2" id="faq-titel" data-reveal="mask">Häufige Fragen</h2>
       <p>Was hier fehlt, beantworten wir dir gerne persönlich.</p>
       <a class="btn btn-secondary" href="https://wa.me/message/VYAOAUXTYIVYP1" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.15-2.9-.45L5 19.5l1.1-3.4C4.8 14.8 4 13.1 4 11.3 4 7.5 7.6 4.5 12 4.5z"/></svg>Frage per WhatsApp stellen</a>
     </div>
@@ -231,20 +240,20 @@
 <!-- ============ STUDIO ============ -->
 <section class="section" id="studio" aria-labelledby="studio-titel">
   <div class="wrap studio-grid">
-    <h2 class="h2 studio-title" id="studio-titel">Hinter RE|SKIN steht Valeria</h2>
+    <h2 class="h2 studio-title" id="studio-titel" data-reveal="mask">Hinter RE|SKIN steht Valeria</h2>
     <div class="studio-text">
       <p class="lead">«Aus einer kleinen Vision wurde ein grosser Traum.» Mit diesen Worten hat Valeria die Eröffnung ihres Studios angekündigt.</p>
-      <figure class="quote">
+      <figure class="quote" data-reveal>
         <blockquote><p>«Bei RE|SKIN geht es um mehr als nur die Behandlung. Es sind auch die kleinen Dinge, die den Unterschied machen.»</p></blockquote>
         <figcaption>RE|SKIN auf Instagram</figcaption>
       </figure>
       <p class="todo"><b>Offen:</b> Kurzporträt von Valeria in ihren eigenen Worten (zwei, drei Sätze). Ausbildung oder Zertifikate nur mit Nachweis.</p>
     </div>
-    <figure class="studio-portrait ph">
+    <figure class="studio-portrait ph" data-reveal>
       <div class="scene scene--portrait" aria-hidden="true"><span class="scene-cloth"></span><span class="scene-light"></span></div>
       <figcaption class="ph-tag">Bildplatzhalter: Porträt von Valeria</figcaption>
     </figure>
-    <figure class="studio-room ph">
+    <figure class="studio-room ph" data-reveal>
       <div class="scene scene--room" aria-hidden="true"><span class="scene-light"></span><span class="scene-wood"></span></div>
       <figcaption class="ph-tag">Bildplatzhalter: Studio und Ambiente</figcaption>
     </figure>
@@ -255,7 +264,7 @@
 <section class="section band" id="kontakt" aria-labelledby="kontakt-titel">
   <div class="wrap contact-grid">
     <div>
-      <h2 class="h2" id="kontakt-titel">Standort und Kontakt</h2>
+      <h2 class="h2" id="kontakt-titel" data-reveal="mask">Standort und Kontakt</h2>
       <address class="addr">RE|SKIN<br>Zentralstrasse 10<br>6030 Ebikon</address>
       <p class="contact-route"><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zentralstrasse%2010%2C%206030%20Ebikon" target="_blank" rel="noopener">Route planen<span class="sr"> (öffnet Google Maps)</span></a></p>
       <p class="todo"><b>Offen:</b> Anfahrt mit ÖV und Auto, Parkplätze, Eingang und Öffnungszeiten vom Studio bestätigen lassen.</p>

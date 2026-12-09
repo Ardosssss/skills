@@ -57,6 +57,8 @@
   /* Timing nach Apple/Emil: kurz, ease-out, ohne Überschwingen */
   --ease-out:cubic-bezier(.23,1,.32,1);
   --ease-drawer:cubic-bezier(.32,.72,0,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);   /* Linien, die sich auf dem Bildschirm zeichnen */
+  --ease-reveal:cubic-bezier(.16,1,.3,1);     /* Titel und Licht: schnell da, langes ruhiges Auslaufen */
 
   /* Feine Putzstruktur für die Bildflächen (SVG-Rauschen, ~0.5 kB) */
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .21 0 0 0 0 .16 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -143,6 +145,13 @@ html:not(.js) .nav-panel{padding-bottom:20px}
   .js .nav-panel{position:absolute;top:100%;left:0;right:0;padding:4px max(var(--gutter),env(safe-area-inset-right)) 28px max(var(--gutter),env(safe-area-inset-left));background:var(--creme);box-shadow:0 1px 0 var(--line),0 28px 40px -28px rgba(36,28,25,.35);visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .16s ease,transform .2s var(--ease-out),visibility 0s linear .2s}
   .js .nav.is-open .nav-panel{visibility:visible;opacity:1;transform:none;transition:opacity .2s ease,transform .24s var(--ease-out),visibility 0s}
   .nav-cta{width:100%}
+  .js .nav-panel .nav-list li,.js .nav-panel .nav-cta{opacity:0;translate:0 -6px;transition:opacity .12s ease,translate .12s ease,transform .14s var(--ease-out),background-color .2s ease}
+  .js .nav.is-open .nav-panel .nav-list li,.js .nav.is-open .nav-panel .nav-cta{opacity:1;translate:0 0;transition:opacity .28s ease var(--d,0s),translate .36s var(--ease-out) var(--d,0s),transform .14s var(--ease-out),background-color .2s ease}
+  .nav-list li:nth-child(2){--d:.03s}
+  .nav-list li:nth-child(3){--d:.055s}
+  .nav-list li:nth-child(4){--d:.075s}
+  .nav-list li:nth-child(5){--d:.09s}
+  .nav-cta{--d:.11s}
 }
 @media (min-width:1080px){
   .menu-btn{display:none}
@@ -189,11 +198,22 @@ html:not(.js) .nav-panel{padding-bottom:20px}
 .hero-place a::before{content:"";width:1px;height:1.2em;background:var(--taupe)}
 @media (hover:hover) and (pointer:fine){.hero-place a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}
 .hero-media{margin-top:40px;aspect-ratio:4/3}
-/* Erkennungsmoment: einmal beim Laden weicht ein sanfter Schatten und das Fensterlicht legt sich aufs Bild */
+/* Erkennungsmoment, einmal beim Laden: Die drei Titelzeilen steigen nacheinander aus ihrer
+   Grundlinie, der Strich im Logo zeichnet sich, ein sanfter Schatten weicht und das Fensterlicht
+   legt sich aufs Bild. Button, Text und Adresse bleiben ruhig und sind sofort bedienbar. */
 .hero-media .scene::after{animation:shade-out 1.6s ease .1s both}
 .hero-media .scene-light{animation:light-in 1.8s var(--ease-out) .15s both}
 @keyframes shade-out{from{opacity:1}to{opacity:0}}
 @keyframes light-in{from{opacity:0;translate:-7% 0}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:no-preference){
+  .hero-title > span{animation:line-rise .9s var(--ease-reveal) backwards}
+  .hero-title > span:nth-child(2){animation-delay:.08s}
+  .hero-title > span:nth-child(3){animation-delay:.16s}
+  .js .hdr .logo i{animation:bar-draw .8s var(--ease-out) .12s backwards}
+}
+/* Die Zeile steigt um ihre eigene Höhe; der Ausschnitt wandert gegenläufig mit, so bleibt die Kante stehen */
+@keyframes line-rise{from{translate:0 100%;clip-path:inset(0 0 100% 0)}to{translate:0 0;clip-path:inset(-.4em -.5em -.4em -.5em)}}
+@keyframes bar-draw{from{scale:1 0}}
 /* Für das spätere echte Foto: weiche Bildblende statt CSS-Licht */
 .hero-media img{width:100%;height:100%;object-fit:cover;animation:image-in .9s ease .05s both}
 @keyframes image-in{from{opacity:0}to{opacity:1}}
@@ -231,8 +251,13 @@ html:not(.js) .tabs-ind{display:none}
 .panel{display:grid;gap:36px;padding:clamp(24px,4.5vw,56px);border-radius:var(--r)}
 .panel:focus-visible{outline-offset:-4px}
 html:not(.js) .panel + .panel{border-top:1px solid var(--line-2)}
-.js .panel{transition:opacity .24s var(--ease-out),translate .24s var(--ease-out),visibility 0s}
-.js .panel.is-hidden{visibility:hidden;opacity:0;translate:0 8px;pointer-events:none;transition:opacity .14s ease,translate .14s ease,visibility 0s linear .14s}
+/* Altes geht in 0,1 s, Neues kommt 0,06 s später: kaum Überlagerung zweier Texte */
+.js .panel{transition:opacity .24s var(--ease-out) .06s,translate .3s var(--ease-out) .06s,visibility 0s}
+.js .panel.is-hidden{visibility:hidden;opacity:0;pointer-events:none;transition:opacity .1s ease,translate .1s ease,visibility 0s linear .1s}
+/* Richtung: Was links von der aktiven Behandlung liegt, wartet links, der Rest rechts.
+   Wechsel nach rechts: Neues kommt von rechts, Altes geht nach links, wie die Markierung. */
+.js .panel.is-before{translate:-16px 0}
+.js .panel.is-after{translate:16px 0}
 .panel-desc{margin-top:12px;max-width:42ch;color:var(--ink-2)}
 .facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:24px 0 0;padding:14px 0;border-block:1px solid var(--line-2)}
 .facts dt{font:600 .875rem/1.2 var(--sans);color:var(--ink-2)}
@@ -258,7 +283,8 @@ html:not(.js) .panel + .panel{border-top:1px solid var(--line-2)}
 @media (min-width:900px){.results-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 
 /* ---------- Komponente: Zitat aus den eigenen Beiträgen des Studios ---------- */
-.quote{margin:28px 0 0;padding:2px 0 2px 20px;border-left:1px solid var(--taupe)}
+.quote{position:relative;margin:28px 0 0;padding:2px 0 2px 20px}
+.quote::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--taupe);transform-origin:50% 0}
 .quote blockquote{margin:0}
 .quote blockquote p{font:500 clamp(1.375rem,1.15rem + .9vw,1.75rem)/1.3 var(--serif);color:var(--ink);text-wrap:pretty}
 .quote figcaption{margin-top:10px;font-size:.875rem;color:var(--ink-2)}
@@ -290,14 +316,16 @@ html:not(.js) .panel + .panel{border-top:1px solid var(--line-2)}
 .step h3{align-self:center}
 .step p{grid-column:2;margin-top:6px;max-width:40ch;color:var(--ink-2)}
 /* Der Strich verbindet die Schritte: Beratung → Behandlung → Nachpflege */
-.step:not(:last-child)::before{content:"";position:absolute;left:calc(1.5rem - .5px);top:3rem;bottom:0;width:1px;background:var(--taupe)}
+.step:nth-child(2){--d:.45s}
+.step:nth-child(3){--d:.9s}
+.step:not(:last-child)::before{content:"";position:absolute;left:calc(1.5rem - .5px);top:3rem;bottom:0;width:1px;background:var(--taupe);transform-origin:50% 0}
 .step:not(:last-child)::after{content:"";position:absolute;left:calc(1.5rem - 4.5px);bottom:3px;width:8px;height:8px;border-right:1px solid var(--taupe);border-bottom:1px solid var(--taupe);transform:rotate(45deg)}
 @media (min-width:860px){
   .steps{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(28px,4vw,56px)}
   .step{grid-template-columns:minmax(0,1fr);padding-bottom:0}
   .step-n{grid-row:auto;margin-bottom:20px}
   .step p{grid-column:1}
-  .step:not(:last-child)::before{left:calc(3rem + 14px);right:14px;top:1.5rem;bottom:auto;width:auto;height:1px}
+  .step:not(:last-child)::before{left:calc(3rem + 14px);right:14px;top:1.5rem;bottom:auto;width:auto;height:1px;transform-origin:0 50%}
   .step:not(:last-child)::after{left:auto;right:15px;bottom:auto;top:calc(1.5rem - 4px);border-bottom:0;border-top:1px solid var(--taupe)}
 }
 
@@ -394,6 +422,37 @@ html:not(.js) .wa-float{display:none}
 /* Rechtsseiten: Kopfzeile ohne Menü, WhatsApp erst ab Tablet (auf dem Handy wäre sie zu eng) */
 @media (max-width:559px){.hdr-cta{display:none}}
 
+/* ---------- Einblendungen beim Scrollen ----------
+   Jedes Element einmal, sobald es ins Bild kommt. Nur mit der Klasse «reveal-on», die der Kopf
+   von index.html ohne Wunsch nach reduzierter Bewegung setzt. Ohne sie ist alles sofort sichtbar.
+   - Titel steigen aus ihrer Grundlinie, wie die Titelzeilen im Einstieg
+   - der Strich zwischen den Behandlungen und neben den Zitaten zeichnet sich
+   - im Ablauf erscheinen die Schritte nacheinander, die Linie zeichnet sich von einem zum nächsten
+   - auf die Studiobilder fällt Licht wie im Einstieg (später bei Fotos: weiche Bildblende) */
+.reveal-on [data-reveal="mask"]{clip-path:inset(-.4em -.5em -.4em -.5em);transition:translate .9s var(--ease-reveal),clip-path .9s var(--ease-reveal)}
+.reveal-on [data-reveal="mask"]:not(.is-in){translate:0 100%;clip-path:inset(0 0 100% 0)}
+
+.reveal-on .tabs[data-reveal] .tabs-bar{transition:scale .8s var(--ease-reveal) .2s}
+.reveal-on .tabs[data-reveal]:not(.is-in) .tabs-bar{scale:1 0}
+
+.reveal-on .quote[data-reveal]::before{transition:scale 1s var(--ease-reveal) .15s}
+.reveal-on .quote[data-reveal]:not(.is-in)::before{scale:1 0}
+
+.reveal-on .steps[data-reveal] .step-n{transition:opacity .4s ease var(--d,0s),scale .6s var(--ease-out) var(--d,0s)}
+.reveal-on .steps[data-reveal] .step::before{transition:scale .5s var(--ease-in-out) calc(var(--d,0s) + .2s)}
+.reveal-on .steps[data-reveal] .step::after{transition:opacity .3s ease calc(var(--d,0s) + .6s)}
+.reveal-on .steps[data-reveal]:not(.is-in) .step-n{opacity:0;scale:.86}
+.reveal-on .steps[data-reveal]:not(.is-in) .step::before{scale:1 0}
+.reveal-on .steps[data-reveal]:not(.is-in) .step::after{opacity:0}
+@media (min-width:860px){.reveal-on .steps[data-reveal]:not(.is-in) .step::before{scale:0 1}}
+
+.reveal-on .ph[data-reveal] .scene-light{transition:opacity 1.4s ease .1s,translate 1.6s var(--ease-out) .1s}
+.reveal-on .ph[data-reveal] .scene::after{transition:opacity 1.4s ease}
+.reveal-on .ph[data-reveal] img{transition:opacity .9s ease,scale 1.4s var(--ease-out)}
+.reveal-on .ph[data-reveal]:not(.is-in) .scene-light{opacity:0;translate:-7% 0}
+.reveal-on .ph[data-reveal]:not(.is-in) .scene::after{opacity:1}
+.reveal-on .ph[data-reveal]:not(.is-in) img{opacity:0;scale:1.04}
+
 /* ---------- Ziffern in Versalhöhe ----------
    Cormorant zeichnet sonst Mediävalziffern, bei denen «10» wie «IO» wirkt.
    Steht nach allen Regeln mit «font:», weil die Kurzschreibweise die Ziffernform zurücksetzt. */
@@ -404,7 +463,8 @@ html:not(.js) .wa-float{display:none}
   .hero-media .scene::after,.hero-media .scene-light{animation:none}
   .hero-media img{animation-duration:.3s}
   .btn:active,.wa-float:active{transform:none}
-  .js .panel,.js .panel.is-hidden{translate:none}
+  .js .panel,.js .panel.is-hidden,.js .panel.is-before,.js .panel.is-after{translate:none}
+  .js .nav-panel .nav-list li,.js .nav-panel .nav-cta{translate:none!important;transition-delay:0s!important}
   .tabs-ind,.faq-ico::after,.menu-ico i,.nav-panel .nav-list a::after{transition:none}
   .js .nav-panel{transform:none!important}
   .js .wa-float:not(.is-on){transform:none}
@@ -419,7 +479,16 @@ html:not(.js) .wa-float{display:none}
   .ph-tag,.todo,.ph-frame{border-color:CanvasText}
 }
 </style>
-<script>document.documentElement.classList.add('js')</script>
+<script>
+/* JS ist aktiv. Einblendungen beim Scrollen nur ohne Wunsch nach reduzierter Bewegung.
+   Notbremse: Läuft site.js nicht innert 3 s (z. B. Netzfehler), gilt die Fassung ohne JavaScript:
+   Behandlungen untereinander, Navigation offen, alles sichtbar. */
+(function (h) {
+  h.classList.add('js');
+  if ('IntersectionObserver' in window && window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches) h.classList.add('reveal-on');
+  setTimeout(function () { if (!h.classList.contains('js-ready')) { h.classList.remove('js'); h.classList.remove('reveal-on'); } }, 3000);
+})(document.documentElement);
+</script>
 <!-- Strukturierte Daten: nur bestätigte Angaben (Briefing und Instagram-Beiträge von RE|SKIN, geprüft am 8.12.2026).
      Telefon, Öffnungszeiten, Preise und Website-Adresse erst nach Freigabe ergänzen. -->
 <script type="application/ld+json">
@@ -494,11 +563,11 @@ html:not(.js) .wa-float{display:none}
 <section class="section" id="behandlungen" aria-labelledby="behandlungen-titel">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="h2" id="behandlungen-titel">Welche Behandlung interessiert dich?</h2>
+      <h2 class="h2" id="behandlungen-titel" data-reveal="mask">Welche Behandlung interessiert dich?</h2>
       <p class="lead">Du kannst mit einer persönlichen Beratung starten oder direkt einen Termin anfragen.</p>
     </div>
 
-    <div class="tabs" data-tabs>
+    <div class="tabs" data-tabs data-reveal>
       <div class="tabs-list">
         <button class="tab" type="button" id="tab-haar" data-panel="haarentfernung"><span>Haarentfernung</span></button>
         <span class="tabs-bar" aria-hidden="true"></span>
@@ -551,9 +620,9 @@ html:not(.js) .wa-float{display:none}
 <section class="section" id="ergebnisse" aria-labelledby="ergebnisse-titel">
   <div class="wrap results-grid">
     <div class="results-text">
-      <h2 class="h2" id="ergebnisse-titel">Ergebnisse</h2>
+      <h2 class="h2" id="ergebnisse-titel" data-reveal="mask">Ergebnisse</h2>
       <p class="results-copy">Hier zeigen wir echte Vorher-/Nachher-Bilder, sobald Kundinnen und Kunden sie freigegeben haben.</p>
-      <figure class="quote">
+      <figure class="quote" data-reveal>
         <blockquote><p>«Jede Haut ist anders und die Ergebnisse sind individuell.»</p></blockquote>
         <figcaption>RE|SKIN auf Instagram</figcaption>
       </figure>
@@ -571,10 +640,10 @@ html:not(.js) .wa-float{display:none}
 <section class="section band" id="ablauf" aria-labelledby="ablauf-titel">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="h2" id="ablauf-titel">So läuft es ab</h2>
+      <h2 class="h2" id="ablauf-titel" data-reveal="mask">So läuft es ab</h2>
       <p class="lead">Für beide Behandlungen gleich, in drei Schritten.</p>
     </div>
-    <ol class="steps" role="list">
+    <ol class="steps" role="list" data-reveal>
       <li class="step"><span class="step-n" aria-hidden="true">1</span><h3 class="h3">Beratung</h3><p>Du schreibst per WhatsApp oder als DM auf Instagram. Wir klären deine Fragen und finden einen Termin.</p></li>
       <li class="step"><span class="step-n" aria-hidden="true">2</span><h3 class="h3">Behandlung</h3><p>Im Studio an der Zentralstrasse 10 in Ebikon. Du sollst dich vom ersten Moment an willkommen fühlen.</p></li>
       <li class="step"><span class="step-n" aria-hidden="true">3</span><h3 class="h3">Nachpflege</h3><p>Du bekommst Hinweise für die Tage danach. Fragen beantworten wir per WhatsApp.</p></li>
@@ -586,7 +655,7 @@ html:not(.js) .wa-float{display:none}
 <section class="section" id="faq" aria-labelledby="faq-titel">
   <div class="wrap faq-grid">
     <div class="faq-head">
-      <h2 class="h2" id="faq-titel">Häufige Fragen</h2>
+      <h2 class="h2" id="faq-titel" data-reveal="mask">Häufige Fragen</h2>
       <p>Was hier fehlt, beantworten wir dir gerne persönlich.</p>
       <a class="btn btn-secondary" href="https://wa.me/message/VYAOAUXTYIVYP1" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.15-2.9-.45L5 19.5l1.1-3.4C4.8 14.8 4 13.1 4 11.3 4 7.5 7.6 4.5 12 4.5z"/></svg>Frage per WhatsApp stellen</a>
     </div>
@@ -628,20 +697,20 @@ html:not(.js) .wa-float{display:none}
 <!-- ============ STUDIO ============ -->
 <section class="section" id="studio" aria-labelledby="studio-titel">
   <div class="wrap studio-grid">
-    <h2 class="h2 studio-title" id="studio-titel">Hinter RE|SKIN steht Valeria</h2>
+    <h2 class="h2 studio-title" id="studio-titel" data-reveal="mask">Hinter RE|SKIN steht Valeria</h2>
     <div class="studio-text">
       <p class="lead">«Aus einer kleinen Vision wurde ein grosser Traum.» Mit diesen Worten hat Valeria die Eröffnung ihres Studios angekündigt.</p>
-      <figure class="quote">
+      <figure class="quote" data-reveal>
         <blockquote><p>«Bei RE|SKIN geht es um mehr als nur die Behandlung. Es sind auch die kleinen Dinge, die den Unterschied machen.»</p></blockquote>
         <figcaption>RE|SKIN auf Instagram</figcaption>
       </figure>
       <p class="todo"><b>Offen:</b> Kurzporträt von Valeria in ihren eigenen Worten (zwei, drei Sätze). Ausbildung oder Zertifikate nur mit Nachweis.</p>
     </div>
-    <figure class="studio-portrait ph">
+    <figure class="studio-portrait ph" data-reveal>
       <div class="scene scene--portrait" aria-hidden="true"><span class="scene-cloth"></span><span class="scene-light"></span></div>
       <figcaption class="ph-tag">Bildplatzhalter: Porträt von Valeria</figcaption>
     </figure>
-    <figure class="studio-room ph">
+    <figure class="studio-room ph" data-reveal>
       <div class="scene scene--room" aria-hidden="true"><span class="scene-light"></span><span class="scene-wood"></span></div>
       <figcaption class="ph-tag">Bildplatzhalter: Studio und Ambiente</figcaption>
     </figure>
@@ -652,7 +721,7 @@ html:not(.js) .wa-float{display:none}
 <section class="section band" id="kontakt" aria-labelledby="kontakt-titel">
   <div class="wrap contact-grid">
     <div>
-      <h2 class="h2" id="kontakt-titel">Standort und Kontakt</h2>
+      <h2 class="h2" id="kontakt-titel" data-reveal="mask">Standort und Kontakt</h2>
       <address class="addr">RE|SKIN<br>Zentralstrasse 10<br>6030 Ebikon</address>
       <p class="contact-route"><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Zentralstrasse%2010%2C%206030%20Ebikon" target="_blank" rel="noopener">Route planen<span class="sr"> (öffnet Google Maps)</span></a></p>
       <p class="todo"><b>Offen:</b> Anfahrt mit ÖV und Auto, Parkplätze, Eingang und Öffnungszeiten vom Studio bestätigen lassen.</p>
@@ -691,7 +760,8 @@ html:not(.js) .wa-float{display:none}
   'use strict';
 
   const root = document.documentElement;
-  root.classList.add('js');
+  // «js-ready» sagt der Notbremse im Kopf von index.html, dass dieses Skript läuft
+  root.classList.add('js', 'js-ready');
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
@@ -703,6 +773,7 @@ html:not(.js) .wa-float{display:none}
 
   $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
 
+  initReveals();
   initHeader();
   initNav();
   $$('[data-tabs]').forEach(initTabs);
@@ -710,6 +781,40 @@ html:not(.js) .wa-float{display:none}
   $$('[data-compare]').forEach(initCompare);
   initFloatingCta();
   initScrollSpy();
+
+  /* ---------- Einblendungen beim Scrollen ----------
+     Titel steigen aus ihrer Grundlinie, der Ablauf zeichnet sich, Licht fällt auf die Bilder.
+     Jedes Element nur einmal. Der Kopf von index.html setzt «reveal-on» nur ohne Wunsch nach
+     reduzierter Bewegung. Ohne diese Klasse (oder beim Drucken) ist alles sofort sichtbar. */
+  function initReveals() {
+    if (!root.classList.contains('reveal-on')) return;
+    const items = $$('[data-reveal]');
+    const off = () => root.classList.remove('reveal-on');
+    if (!items.length || !('IntersectionObserver' in window)) { off(); return; }
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    items.forEach(el => io.observe(el));
+
+    // Am Seitenende wartet nichts mehr, auch nicht ganz unten Liegendes
+    const end = $('.ftr');
+    if (end) {
+      const endIo = new IntersectionObserver(entries => {
+        if (!entries.some(en => en.isIntersecting)) return;
+        items.forEach(el => el.classList.add('is-in'));
+        io.disconnect();
+        endIo.disconnect();
+      });
+      endIo.observe(end);
+    }
+    addEventListener('beforeprint', off);
+    reduceMotion.addEventListener('change', e => { if (e.matches) off(); });
+  }
 
   /* ---------- Kopfzeile: feine Linie, sobald gescrollt wird ---------- */
   function initHeader() {
@@ -792,6 +897,9 @@ html:not(.js) .wa-float{display:none}
         tab.setAttribute('aria-selected', String(on));
         tab.tabIndex = on ? 0 : -1;
         panels[j].classList.toggle('is-hidden', !on);
+        // Richtung für den Wechsel: links von der aktiven Behandlung wartet links, sonst rechts
+        panels[j].classList.toggle('is-before', j < i);
+        panels[j].classList.toggle('is-after', j > i);
         if (on) panels[j].tabIndex = 0; else panels[j].removeAttribute('tabindex');
       });
       placeIndicator();

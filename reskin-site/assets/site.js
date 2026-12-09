@@ -8,7 +8,8 @@
   'use strict';
 
   const root = document.documentElement;
-  root.classList.add('js');
+  // «js-ready» sagt der Notbremse im Kopf von index.html, dass dieses Skript läuft
+  root.classList.add('js', 'js-ready');
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
@@ -20,6 +21,7 @@
 
   $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
 
+  initReveals();
   initHeader();
   initNav();
   $$('[data-tabs]').forEach(initTabs);
@@ -27,6 +29,40 @@
   $$('[data-compare]').forEach(initCompare);
   initFloatingCta();
   initScrollSpy();
+
+  /* ---------- Einblendungen beim Scrollen ----------
+     Titel steigen aus ihrer Grundlinie, der Ablauf zeichnet sich, Licht fällt auf die Bilder.
+     Jedes Element nur einmal. Der Kopf von index.html setzt «reveal-on» nur ohne Wunsch nach
+     reduzierter Bewegung. Ohne diese Klasse (oder beim Drucken) ist alles sofort sichtbar. */
+  function initReveals() {
+    if (!root.classList.contains('reveal-on')) return;
+    const items = $$('[data-reveal]');
+    const off = () => root.classList.remove('reveal-on');
+    if (!items.length || !('IntersectionObserver' in window)) { off(); return; }
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    items.forEach(el => io.observe(el));
+
+    // Am Seitenende wartet nichts mehr, auch nicht ganz unten Liegendes
+    const end = $('.ftr');
+    if (end) {
+      const endIo = new IntersectionObserver(entries => {
+        if (!entries.some(en => en.isIntersecting)) return;
+        items.forEach(el => el.classList.add('is-in'));
+        io.disconnect();
+        endIo.disconnect();
+      });
+      endIo.observe(end);
+    }
+    addEventListener('beforeprint', off);
+    reduceMotion.addEventListener('change', e => { if (e.matches) off(); });
+  }
 
   /* ---------- Kopfzeile: feine Linie, sobald gescrollt wird ---------- */
   function initHeader() {
@@ -109,6 +145,9 @@
         tab.setAttribute('aria-selected', String(on));
         tab.tabIndex = on ? 0 : -1;
         panels[j].classList.toggle('is-hidden', !on);
+        // Richtung für den Wechsel: links von der aktiven Behandlung wartet links, sonst rechts
+        panels[j].classList.toggle('is-before', j < i);
+        panels[j].classList.toggle('is-after', j > i);
         if (on) panels[j].tabIndex = 0; else panels[j].removeAttribute('tabindex');
       });
       placeIndicator();

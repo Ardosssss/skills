@@ -36,7 +36,7 @@ python3 tools/einzeldatei.py
 - **Kontraste**: Espresso auf Creme 15:1, auf Sand 10.8:1. `#554B45` auf Sand über 5:1. Taupe auf Creme 4.7:1, auf Sand nur 3.4:1, deshalb dort nur für Linien und grosse Schrift.
 - **Schrift**: Cormorant Garamond für Titel (lokal in `assets/fonts/`, SIL Open Font License, keine Verbindung zu Google), Systemschrift für Text und Bedienung. Ziffern in Versalhöhe, damit «10» nicht wie «IO» aussieht.
 - **Erkennungselement**: der senkrechte Strich aus RE|SKIN. Er trennt die beiden Behandlungen, markiert Adresse und Bildhinweise und steckt als Fensterpfosten im Lichteinfall der Bildflächen.
-- **Bewegung**: einmal beim Laden legt sich weiches Fensterlicht aufs Einstiegsbild (1.8 s, ease-out). Behandlungswahl 240 ms, FAQ 260 ms auf und 200 ms zu, Buttons reagieren beim Antippen. Keine Diashow, kein Autoplay, kein Scroll-Hijacking. Mit `prefers-reduced-motion` nur Überblendungen.
+- **Bewegung «Licht und Strich»**: Jede Bewegung zeigt einen Wechsel oder einen Ablauf, nichts wiederholt sich, nichts verzögert die Bedienung. Details im Abschnitt «Bewegung» unten.
 
 ## Komponenten
 
@@ -49,6 +49,24 @@ Alle Komponenten liegen in `assets/site.css` und `assets/site.js` (ohne Biblioth
 - **WhatsApp-Knopf auf Handy und Tablet**: erscheint nach dem Einstieg und verschwindet bei Kontakt und Fusszeile. Er berücksichtigt die Sicherheitskante des Handys.
 - **Bildplatzhalter**: Fläche mit CSS-Licht (`.ph` mit `.scene`) und gut sichtbarer Beschriftung «Bildplatzhalter: …». Gibt sich nie als Foto aus.
 - **Vorher/Nachher-Vergleich**: fertig in CSS und JS, aber bewusst nicht eingebaut, solange kein freigegebenes Fotopaar vorliegt (siehe unten).
+- **Einblendungen**: Elemente mit `data-reveal` erscheinen einmal, sobald sie ins Bild kommen (`data-reveal="mask"` für Titel). Gesteuert über die Klasse `reveal-on`, die der Kopf von `index.html` nur ohne Wunsch nach reduzierter Bewegung setzt.
+
+## Bewegung
+
+| Moment | Was passiert | Warum |
+| --- | --- | --- |
+| Laden (einmal) | Die drei Titelzeilen steigen nacheinander aus ihrer Grundlinie (je 0.9 s, 80 ms versetzt), der Strich im Logo zeichnet sich, Fensterlicht fällt aufs Einstiegsbild (1.8 s) | Erkennungsmoment. Button, Text und Adresse bleiben ruhig und sind sofort bedienbar |
+| Abschnittstitel (einmal) | steigen wie die Titelzeilen aus ihrer Grundlinie | zeigt, wo ein neuer Abschnitt beginnt |
+| Behandlungen | der Strich zwischen «Haarentfernung» und «Tattooentfernung» zeichnet sich | zwei gleichwertige Wege |
+| Wechsel der Behandlung | Markierung gleitet zur Wahl, Neues kommt von dieser Seite (0.3 s), Altes geht zur anderen (0.1 s) | räumlicher Zusammenhang. Per Tastatur sofort, ohne Bewegung |
+| Ablauf (einmal) | Schritt 1, Linie, Schritt 2, Linie, Schritt 3 erscheinen nacheinander (gut 1 s) | erklärt die Reihenfolge Beratung → Behandlung → Nachpflege |
+| Zitate (einmal) | der Strich daneben zeichnet sich | Strich aus RE\|SKIN als Erkennungszeichen |
+| Studiobilder (einmal) | Licht fällt wie im Einstieg. Bei echten Fotos: weiche Bildblende | Stimmung, Bezug zum Einstieg |
+| FAQ | Höhe öffnet 260 ms, schliesst 200 ms, lässt sich mitten in der Bewegung umkehren | kein Springen der Seite |
+| Menü (Handy) | Einträge erscheinen kurz nacheinander (gut 0.1 s), schliessen ohne Staffel | Ordnung beim Öffnen, schnelles Schliessen |
+| Buttons | geben beim Antippen leicht nach (0.97) | Rückmeldung sofort beim Drücken |
+
+Regeln: nur `transform`, `opacity` und `clip-path`, keine Bibliothek, keine Diashow, kein Autoplay, kein Scroll-Hijacking. Kein Layout-Sprung (CLS 0). Mit `prefers-reduced-motion` gibt es keine Wege und keine Einblendungen, nur kurze Überblendungen. Ohne JavaScript ist alles sofort sichtbar. Lädt `site.js` nicht, fällt die Seite nach 3 s auf die Fassung ohne JavaScript zurück.
 
 ### Echte Fotos einsetzen
 
