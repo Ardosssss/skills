@@ -26,6 +26,8 @@
    RE|SKIN – Website-Vorschau
    Palette laut Briefing (Vorschlag, keine offizielle CI):
    Creme #F6F2EB · Sand #D9CEC0 · Espresso #241C19 · Taupe #80665B
+   Dazu wenig Grün aus der Beispielseite: Waldgrün #3E4D42 für Hauptaktionen, gewählte
+   Zustände und Symbole, blasses Salbei #C9D1C4 für Hinweise.
    Das einzige Ornament ist der senkrechte Strich aus RE|SKIN.
    ========================================================= */
 
@@ -37,9 +39,12 @@
   --creme:#F6F2EB;
   --sand:#D9CEC0;          /* ausgewählte Flächen: aktive Behandlung, Bildflächen */
   --sand-hell:#E8E0D6;     /* Bänder für Ablauf und Kontakt (Sand zu Creme 1:1) */
-  --espresso:#241C19;      /* Text und Primärbuttons */
-  --espresso-2:#3D322D;    /* Hover auf dunklen Buttons */
+  --espresso:#241C19;      /* Text, Fokusrahmen */
   --taupe:#80665B;         /* sparsam: Strich, Linien, Nummern. Als Fliesstext nur auf Creme */
+  --forest:#3E4D42;        /* Grün: Hauptbuttons, gewählte Behandlung, Symbole (Creme darauf 8:1) */
+  --forest-deep:#334037;   /* Hover auf grünen Buttons */
+  --sage:#C9D1C4;          /* blasses Salbei */
+  --sage-soft:#E2E3D9;     /* Salbei mit Creme gemischt: Hinweise in der Vorschau */
   --ink:var(--espresso);
   --ink-2:#554B45;         /* Sekundärtext, auch auf Sand gut lesbar */
   --line:rgba(36,28,25,.14);
@@ -99,11 +104,11 @@ button{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border:1px solid transparent;border-radius:999px;font:600 1rem/1.2 var(--sans);letter-spacing:.005em;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .14s var(--ease-out)}
 .btn:active{transform:scale(.97)}
 .btn .ico{flex:none;width:20px;height:20px}
-.btn-primary{background:var(--espresso);color:var(--creme)}
+.btn-primary{background:var(--forest);color:var(--creme)}
 .btn-secondary{border-color:var(--line-2);background:transparent;color:var(--ink)}
 .btn-sm{min-height:44px;padding:10px 20px;font-size:.9375rem}
 @media (hover:hover) and (pointer:fine){
-  .btn-primary:hover{background:var(--espresso-2)}
+  .btn-primary:hover{background:var(--forest-deep)}
   .btn-secondary:hover{border-color:var(--ink)}
 }
 .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -166,7 +171,7 @@ html:not(.js) .nav-panel{padding-bottom:20px}
 }
 @media (min-width:1080px) and (hover:hover) and (pointer:fine){
   .nav-panel .nav-list a:hover{color:var(--ink)}
-  .nav-cta:hover{border-color:var(--ink);background:transparent}
+  .nav-cta:hover{border-color:var(--forest);background:transparent}
 }
 
 /* ---------- Komponente: Bildplatzhalter mit CSS-Licht ----------
@@ -199,6 +204,14 @@ html:not(.js) .nav-panel{padding-bottom:20px}
 .hero-place a{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
 .hero-place a::before{content:"";width:1px;height:1.2em;background:var(--taupe)}
 @media (hover:hover) and (pointer:fine){.hero-place a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}
+/* Vertrauensleiste: Angaben vom Studio, Symbole in Waldgrün */
+.trust{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;max-width:34rem;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:.9375rem;color:var(--ink-2)}
+.trust li{display:inline-flex;align-items:center;gap:10px;min-height:36px}
+.trust .ico{flex:none;width:20px;height:20px;color:var(--forest)}
+.trust-rating{flex-basis:100%}
+.trust-rating a{display:inline-flex;align-items:center;gap:12px;min-height:44px;text-decoration:none}
+.stars{flex:none;width:76px;height:15px;fill:var(--forest)}
+@media (hover:hover) and (pointer:fine){.trust-rating a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}
 .hero-media{margin-top:40px;aspect-ratio:4/3}
 /* Erkennungsmoment, einmal beim Laden: Die drei Titelzeilen steigen nacheinander aus ihrer
    Grundlinie, der Strich im Logo zeichnet sich, ein sanfter Schatten weicht und das Fensterlicht
@@ -243,7 +256,7 @@ html:not(.js) .tabs-list{display:none}
 @media (hover:hover) and (pointer:fine){.tab:not([aria-selected="true"]):hover{color:var(--ink-2)}}
 .tabs-bar{align-self:center;width:1px;height:1.6em;background:var(--taupe);font-size:clamp(1.25rem,6cqi,2.25rem)}
 /* Markierung unter der aktiven Behandlung: Form statt Farbe */
-.tabs-ind{position:absolute;left:0;bottom:-1px;width:100px;height:0;border-top:3px solid var(--espresso);transform-origin:0 0;pointer-events:none;transition:transform .3s var(--ease-out)}
+.tabs-ind{position:absolute;left:0;bottom:-1px;width:100px;height:0;border-top:3px solid var(--forest);transform-origin:0 0;pointer-events:none;transition:transform .3s var(--ease-out)}
 html:not(.js) .tabs-ind{display:none}
 .tabs.is-instant .tabs-ind,.tabs.is-instant .panel{transition:none!important}
 
@@ -305,7 +318,7 @@ html:not(.js) .panel + .panel{border-top:1px solid var(--line-2)}
 .compare-tag--after{right:12px}
 .compare-ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:16px}
 .compare-ctrl > span{font:600 .875rem/1.2 var(--sans)}
-.compare-range{width:100%;height:44px;margin:0;accent-color:var(--espresso);cursor:pointer}
+.compare-range{width:100%;height:44px;margin:0;accent-color:var(--forest);cursor:pointer}
 .compare-btns{display:flex;gap:8px;margin-top:8px}
 .compare-btns .btn[aria-pressed="true"]{border-color:var(--ink);background:var(--sand)}
 .compare figcaption{margin-top:12px;font-size:.875rem;color:var(--ink-2)}
@@ -386,7 +399,7 @@ html:not(.js) .panel + .panel{border-top:1px solid var(--line-2)}
 @media (min-width:900px){.contact-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(40px,6vw,96px);align-items:start}}
 
 /* ---------- Komponente: Hinweis auf offene Inhalte (nur in der Vorschau) ---------- */
-.todo{margin-top:24px;max-width:56ch;padding:12px 14px;border:1px dashed var(--taupe);border-radius:4px;background:rgba(246,242,235,.7);font-size:.875rem;line-height:1.45;color:var(--ink-2)}
+.todo{margin-top:24px;max-width:56ch;padding:12px 14px;border:1px dashed rgba(62,77,66,.55);border-radius:4px;background:var(--sage-soft);font-size:.875rem;line-height:1.45;color:var(--ink-2)}
 .todo b{color:var(--ink)}
 
 /* ---------- Fusszeile ---------- */
@@ -401,7 +414,7 @@ html:not(.js) .panel + .panel{border-top:1px solid var(--line-2)}
 
 /* ---------- Komponente: WhatsApp-Knopf auf Handy und Tablet ----------
    Erscheint erst nach dem Einstieg, verschwindet bei Kontakt und Fusszeile. */
-.wa-float{position:fixed;z-index:40;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px 10px 14px;border:1px solid transparent;border-radius:999px;background:var(--espresso);color:var(--creme);font:600 .9375rem/1.2 var(--sans);text-decoration:none;box-shadow:0 12px 30px -12px rgba(36,28,25,.6);transition:transform .28s var(--ease-drawer),opacity .2s ease,visibility 0s}
+.wa-float{position:fixed;z-index:40;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px 10px 14px;border:1px solid transparent;border-radius:999px;background:var(--forest);color:var(--creme);font:600 .9375rem/1.2 var(--sans);text-decoration:none;box-shadow:0 12px 30px -12px rgba(36,28,25,.6);transition:transform .28s var(--ease-drawer),opacity .2s ease,visibility 0s}
 .wa-float .ico{width:20px;height:20px}
 .js .wa-float:not(.is-on){visibility:hidden;opacity:0;transform:translateY(calc(100% + 24px));transition:transform .2s ease,opacity .16s ease,visibility 0s linear .2s}
 .wa-float:active{transform:scale(.97)}
@@ -484,6 +497,7 @@ html:not(.js) .wa-float{display:none}
   .tab[aria-selected="true"]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
   .logo i,.tabs-bar,.ph-tag::before,.hero-place a::before,.ph-frame strong::before{forced-color-adjust:none;background:CanvasText}
   .ph-tag,.todo,.ph-frame{border-color:CanvasText}
+  .stars{forced-color-adjust:none;fill:CanvasText}
 }
 </style>
 <script>
@@ -554,6 +568,14 @@ html:not(.js) .wa-float{display:none}
       <a class="link" href="#behandlungen">Behandlungen ansehen</a>
     </div>
     <p class="hero-place"><a href="#kontakt">Zentralstrasse 10, 6030 Ebikon</a></p>
+    <!-- Vertrauensleiste: Angaben vom Studio (Auftrag vom 9.12.2026).
+         Vor dem Livegang: Sachkundenachweis V-NISSG und Diplom bereithalten, Sterne an den echten
+         Google-Schnitt anpassen und den Link durch die Adresse des Google-Profils ersetzen. -->
+    <ul class="trust" role="list" aria-label="Qualifikation und Bewertungen">
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l7 2.5v5.3c0 4.3-2.9 7.6-7 9.1-4.1-1.5-7-4.8-7-9.1V6.1z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>V-NISSG-zertifiziert</li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.2" r="5.2"/><path d="M9 13.6l-1.3 6.9 4.3-2.3 4.3 2.3-1.3-6.9"/></svg>Kosmetikerin mit Diplom</li>
+      <li class="trust-rating"><a href="https://www.google.com/maps/search/?api=1&amp;query=RE%7CSKIN%20Zentralstrasse%2010%2C%206030%20Ebikon" target="_blank" rel="noopener"><svg class="stars" viewBox="0 0 100 20" aria-hidden="true"><path d="M10 1L12.29 6.84 18.56 7.22 13.71 11.21 15.29 17.28 10 13.9 4.71 17.28 6.29 11.21 1.44 7.22 7.71 6.84Z"/><path d="M10 1L12.29 6.84 18.56 7.22 13.71 11.21 15.29 17.28 10 13.9 4.71 17.28 6.29 11.21 1.44 7.22 7.71 6.84Z" transform="translate(20 0)"/><path d="M10 1L12.29 6.84 18.56 7.22 13.71 11.21 15.29 17.28 10 13.9 4.71 17.28 6.29 11.21 1.44 7.22 7.71 6.84Z" transform="translate(40 0)"/><path d="M10 1L12.29 6.84 18.56 7.22 13.71 11.21 15.29 17.28 10 13.9 4.71 17.28 6.29 11.21 1.44 7.22 7.71 6.84Z" transform="translate(60 0)"/><path d="M10 1L12.29 6.84 18.56 7.22 13.71 11.21 15.29 17.28 10 13.9 4.71 17.28 6.29 11.21 1.44 7.22 7.71 6.84Z" transform="translate(80 0)"/></svg><span class="sr">5 von 5 Sternen in den </span>Google-Bewertungen<span class="sr"> (öffnet Google Maps)</span></a></li>
+    </ul>
   </div>
   <figure class="hero-media ph">
     <!-- Nach Freigabe echtes Studiofoto einsetzen (Platzhalter-Szene und Beschriftung entfernen):
@@ -711,7 +733,7 @@ html:not(.js) .wa-float{display:none}
         <blockquote><p>«Bei RE|SKIN geht es um mehr als nur die Behandlung. Es sind auch die kleinen Dinge, die den Unterschied machen.»</p></blockquote>
         <figcaption>RE|SKIN auf Instagram</figcaption>
       </figure>
-      <p class="todo"><b>Offen:</b> Kurzporträt von Valeria in ihren eigenen Worten (zwei, drei Sätze). Ausbildung oder Zertifikate nur mit Nachweis.</p>
+      <p class="todo"><b>Offen:</b> Kurzporträt von Valeria in ihren eigenen Worten (zwei, drei Sätze). Nachweise zu Diplom und V-NISSG bereithalten.</p>
     </div>
     <figure class="studio-portrait ph" data-reveal>
       <div class="scene scene--portrait" aria-hidden="true"><span class="scene-cloth"></span><span class="scene-light"></span></div>

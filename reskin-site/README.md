@@ -21,7 +21,7 @@ python3 tools/einzeldatei.py
 
 | Bereich | Inhalt |
 | --- | --- |
-| Einstieg | H1 «Tattoo- und Laserhaarentfernung in Ebikon», ein Satz, Button «Beratung per WhatsApp», Link «Behandlungen ansehen», Adresse. Desktop: Text links, Bild rechts. Handy: zuerst Text, dann eigener Bildausschnitt |
+| Einstieg | H1 «Tattoo- und Laserhaarentfernung in Ebikon», ein Satz, Button «Beratung per WhatsApp», Link «Behandlungen ansehen», Adresse, Vertrauensleiste (V-NISSG-zertifiziert, Kosmetikerin mit Diplom, Google-Bewertungen). Desktop: Text links, Bild rechts. Handy: zuerst Text, dann eigener Bildausschnitt |
 | Behandlungen | Wahl «Haarentfernung» / «Tattooentfernung»: Kurzbeschreibung, Preis (zurzeit «auf Anfrage»), Ablauf in drei Schritten, passender WhatsApp-Link |
 | Ergebnisse | Hinweis des Studios «Jede Haut ist anders und die Ergebnisse sind individuell.» Platz für ein freigegebenes Vorher-/Nachher-Paar |
 | Ablauf | Beratung → Behandlung → Nachpflege |
@@ -32,8 +32,9 @@ python3 tools/einzeldatei.py
 
 ## Gestaltung
 
-- **Farben** (Vorschlag aus dem Briefing, keine offizielle CI): Creme `#F6F2EB` als Grund, Sand `#D9CEC0` für ausgewählte Flächen (aktive Behandlung, Bildflächen), Espresso `#241C19` für Text und Primärbuttons, Taupe `#80665B` sparsam für Striche und Linien. Ergänzt: helles Sand `#E8E0D6` für Bänder, `#554B45` für Sekundärtext.
-- **Kontraste**: Espresso auf Creme 15:1, auf Sand 10.8:1. `#554B45` auf Sand über 5:1. Taupe auf Creme 4.7:1, auf Sand nur 3.4:1, deshalb dort nur für Linien und grosse Schrift.
+- **Farben** (Vorschlag aus dem Briefing, keine offizielle CI): Creme `#F6F2EB` als Grund, Sand `#D9CEC0` für ausgewählte Flächen (aktive Behandlung, Bildflächen), Espresso `#241C19` für Text, Taupe `#80665B` sparsam für Striche und Linien. Ergänzt: helles Sand `#E8E0D6` für Bänder, `#554B45` für Sekundärtext.
+- **Grün** (nur die Farbwerte aus der Beispielseite, sonst nichts übernommen): Waldgrün `#3E4D42` dort, wo die Beispielseite es zeigt: Hauptbuttons, gewählte Behandlung (Markierung), Symbole der Vertrauensleiste. Hover `#334037`. Blasses Salbei `#C9D1C4`, mit Creme gemischt `#E2E3D9`, für die Hinweise «Offen» in der Vorschau.
+- **Kontraste**: Espresso auf Creme 15:1, auf Sand 10.8:1. Creme auf Waldgrün 8:1. `#554B45` auf Sand über 5:1. Taupe auf Creme 4.7:1, auf Sand nur 3.4:1, deshalb dort nur für Linien und grosse Schrift.
 - **Schrift**: Cormorant Garamond für Titel (lokal in `assets/fonts/`, SIL Open Font License, keine Verbindung zu Google), Systemschrift für Text und Bedienung. Ziffern in Versalhöhe, damit «10» nicht wie «IO» aussieht.
 - **Erkennungselement**: der senkrechte Strich aus RE|SKIN. Er trennt die beiden Behandlungen, markiert Adresse und Bildhinweise und steckt als Fensterpfosten im Lichteinfall der Bildflächen.
 - **Bewegung «Licht und Strich»**: Jede Bewegung zeigt einen Wechsel oder einen Ablauf, nichts wiederholt sich, nichts verzögert die Bedienung. Details im Abschnitt «Bewegung» unten.
@@ -117,6 +118,7 @@ Bedienung: Schieber per Pfeiltasten, Ziehen im Bild mit Maus oder Finger (senkre
 - [ ] **FAQ**: Hinweise zu Vorbereitung und Nachpflege je Behandlung, vom Studio formuliert oder freigegeben.
 - [ ] **Impressum und Datenschutz**: Angaben in Klammern ergänzen, rechtlich prüfen lassen.
 - [ ] **Domain**: `og:image` als absolute Adresse, in den strukturierten Daten `url` ergänzen, ebenso Telefon oder Öffnungszeiten, sobald bestätigt.
+- [ ] **Vertrauensleiste**: Sachkundenachweis nach V-NISSG und Diplom als Nachweis bereithalten. Die fünf Sterne nur stehen lassen, wenn der Schnitt auf Google wirklich 5 ist. Den Link «Google-Bewertungen» (zurzeit eine Google-Maps-Suche nach Name und Adresse) durch die Adresse des Google-Profils ersetzen. In den strukturierten Daten steht bewusst keine Bewertung.
 - [ ] **Indexierung**: `noindex` erst nach Freigabe aller Inhalte entfernen. Bis dahin nichts bei Google einreichen.
 - [ ] **Vorschaubild** `assets/og-image.png` (1200 × 630) durch ein freigegebenes Studiofoto ersetzen. `assets/apple-touch-icon.png` und `assets/favicon.svg` sind Platzhalter-Monogramme.
 
