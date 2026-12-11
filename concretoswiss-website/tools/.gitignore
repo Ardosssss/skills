@@ -1,0 +1,5 @@
+# Arbeitsdateien, Quellbild und Modell gehören nicht ins Repository
+work/
+models/
+quelle/
+__pycache__/

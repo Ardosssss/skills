@@ -1,0 +1,89 @@
+# T&G ConcretoSwiss – Website
+
+Statische, für Mobilgeräte optimierte Website für T&G ConcretoSwiss mit den Leistungen Rückbau, Diamanttechnik und Betonkosmetik. Sie besteht nur aus HTML, CSS und JavaScript. Es gibt keine Abhängigkeiten, keinen Build-Schritt und keine externen Dienste. Jeder Webspace für statische Dateien genügt.
+
+## Lokal ansehen
+
+Im Ordner `concretoswiss-website` ausführen:
+
+```bash
+python3 -m http.server 8000
+```
+
+Danach im Browser `http://localhost:8000` öffnen.
+
+## Aufbau
+
+```
+index.html               Seite (Sprache de-CH)
+assets/css/styles.css    Farben, Layout, Zustände der Animationen
+assets/js/main.js        Logoanimation, Leistungswahl, Materialansicht, Anfrage
+assets/img/              Emblem, Bildmasken, Betontexturen
+assets/icons/            Favicon und App-Icons
+logo/                    freigestelltes Emblem als transparentes PNG (1216 × 1216 px)
+tools/                   Skripte, mit denen Emblem, Masken und Texturen entstanden sind
+```
+
+## Seite und Bedienung
+
+1. **Einstieg:** Überschrift «Beton ist unser Element.», darunter die drei Leistungen und der rote Button «Projekt anfragen», rechts das Emblem. Auf dem Handy steht der Button vor dem Logo. Ein Tipp auf eine Leistung springt zur Materialansicht und wählt diese Leistung aus.
+2. **«Was braucht Ihr Projekt?»:** Drei wählbare Leistungen (Tab-Liste: Pfeiltasten, Pos1 und Ende) und eine grosse Materialansicht mit der Kennzeichnung «Materialbeispiel».
+   - Rückbau: Ein abgegrenztes Betonsegment löst sich aus der Fläche und gibt die Öffnung frei.
+   - Diamanttechnik: Eine diagonale Schnittlinie läuft durch den Beton, die Kanten gehen wenige Pixel auseinander.
+   - Betonkosmetik: Vorher-Nachher-Regler über dieselbe Betonprobe (Ziehen, Tippen, Pfeiltasten, Bild auf/ab, Pos1, Ende). Senkrechtes Wischen scrollt weiterhin die Seite.
+   - Der Button «… anfragen» übernimmt die Leistung in die Anfrage und springt dorthin.
+3. **Anfrage:** Leistung (Mehrfachauswahl), Projektort und kurze Beschreibung. «Anfrage im E-Mail-Programm öffnen» erstellt einen vorausgefüllten Entwurf an concretoswiss@gmail.com. Die Website überträgt keine Daten: Der Entwurf entsteht im E-Mail-Programm der Besucherin oder des Besuchers. Falls sich kein Programm öffnet, lässt sich der Entwurf erneut öffnen oder als Text kopieren. Die Adresse steht zusätzlich sichtbar daneben und lässt sich kopieren.
+4. **Ohne JavaScript** sind alle drei Leistungsbeschreibungen sichtbar, das Logo erscheint fertig und das Formular nutzt den einfachen Mailto-Versand des Browsers.
+
+## Logoanimation
+
+Die Animation läuft beim ersten Aufruf pro Browsersitzung (Merker `cs-intro-played` im `sessionStorage`). Zum erneuten Ansehen `?intro` an die Adresse anhängen, zum Beispiel `http://localhost:8000/?intro`. Ist «Bewegung reduzieren» aktiv oder fehlt im Browser die Web-Animations-Schnittstelle, erscheint sofort das fertige Logo. Die Seite ist während der Animation bedienbar.
+
+| Zeit | Ablauf |
+| --- | --- |
+| 0–0,78 s | Der Metallring dreht sich im Uhrzeigersinn und bremst weich ab. In der Mitte ist zunächst nur die dunkle Betonstruktur zu sehen. |
+| 0,54–0,88 s | Das G erscheint und gleitet von links an seinen Platz. |
+| 0,84–1,14 s | Der diagonale Strich zieht sich von links unten nach rechts oben durch das Emblem. |
+| 1,08–1,28 s | Das T kommt von rechts und rastet ein. |
+| 1,28–1,42 s | Das Emblem zittert zweimal leicht (höchstens 2 px, 140 ms). |
+| 1,36–1,76 s | CONCRETO, SWISS und das Schweizerkreuz erscheinen. |
+| 1,70–1,80 s | Übergabe an das statische Originalbild, das danach scharf und ruhig stehen bleibt. |
+
+Die Ebenen sind keine Nachzeichnungen. Jede Ebene zeigt das Originalemblem durch eine eigene Bildmaske (`assets/img/mask-*.png`). G, Strich und T sehen deshalb exakt wie im Original aus. Die Betonmitte ohne Schrift (`emblem-core.webp`) ist nur während der Animation sichtbar.
+
+## Farben und Schrift
+
+Die Farben sind aus dem Emblem abgeleitet:
+
+| Rolle | Wert |
+| --- | --- |
+| Hintergrund (dunkles Anthrazit) | `#161515`, tiefer `#0e0d0d` |
+| Flächen (Betongrau) | `#1f1e1d`, `#2a2827`, Beton `#59524f` |
+| Details (Stahlsilber) | `#b3aca9`, hell `#ddd8d6` |
+| Text | `#f7f5f4`, gedämpft `#bdb6b2` |
+| Wichtigster Button (Rot des Schweizerkreuzes) | `#d0161d`, Hover `#b31217` |
+
+Schrift ist durchgehend Arial; als Ersatz dienen Liberation Sans, Arimo und Helvetica. Die schräge Schnittkante zwischen G und T kehrt als Detail wieder: abgeschrägte Ecken an Buttons und Materialansicht, Schnittmarken vor den Leistungen und eine Schnittlinie durch den Einstiegsbereich. Der Winkel entspricht dem Strich im Emblem (27,4°).
+
+## Inhalte
+
+Verwendet sind nur Angaben aus der Instagram-Bio: Name, «Beton ist unser Element.», die drei Leistungen, «Präzision im Handwerk», die E-Mail-Adresse und der Instagram-Name. Alle Bilder ausser dem Logo und den daraus abgeleiteten Icons sind eigens erstellt (siehe `tools/`). Adresse, Telefonnummer, Referenzen, Preise oder Fristen sind nicht angegeben, weil sie nicht bestätigt sind.
+
+## Durchgeführte Prüfungen
+
+Geprüft in Chromium (Playwright) auf 390 × 664 px mit Touch-Emulation, ergänzt um 1440 × 900 px:
+
+- Logoanimation: Reihenfolge und Zeiten wie oben, Gesamtdauer 1,8 s, Zittern höchstens 1,86 px während rund 140 ms. Danach steht das statische Bild ohne Transformation und Filter. Mit «Bewegung reduzieren» erscheint sofort das fertige Logo.
+- Ablauf auf dem Handy, 30 von 30 Prüfpunkten bestanden: Button vor dem Logo und im ersten Bildschirm; Bedienung während der Animation; Leistungswahl per Tippen und per Tastatur; Regler per Ziehen, Tippen und Tasten, senkrechtes Wischen scrollt die Seite; Übernahme der Leistung in die Anfrage; Fehlermeldungen bei leeren Feldern; vollständiger Mailentwurf mit Betreff, Leistung, Projektort und Beschreibung; Kopieren der Adresse; sichtbarer Fokus und logische Tab-Reihenfolge.
+- Kein waagrechtes Scrollen, keine Konsolenfehler, Darstellung ohne JavaScript.
+
+Nicht geprüft: echte Geräte (iPhone mit Safari, Android mit Chrome), Firefox und Safari als Browser sowie das tatsächliche Öffnen eines E-Mail-Programms (geprüft ist der erzeugte Mailto-Link).
+
+## Offene Punkte vor der Veröffentlichung
+
+- **Impressum und Datenschutzerklärung** fehlen noch, weil dafür bestätigte Angaben nötig sind (vollständiger Firmenname, Rechtsform, Adresse, allenfalls UID). Beides sollte vor der Veröffentlichung ergänzt werden.
+- **«Präzision im Handwerk»:** In der Bio steht «Präzision in Handwerk». Auf der Website ist die sprachlich korrigierte Form verwendet; bitte bestätigen.
+- **Leistungstexte:** Die Texte zu den drei Leistungen beschreiben allgemein, wofür die Leistung passt. Bitte prüfen, ob sie zum tatsächlichen Angebot passen.
+- **Rot** markiert den Button «Projekt anfragen» im Einstieg und den Button, der den Mailentwurf öffnet. Beide gehören zur Hauptaktion Projektanfrage. Soll Rot nur einmal vorkommen, lässt sich der zweite Button auf Stahlsilber umstellen.
+- **Hosting über HTTPS:** Das Kopieren in die Zwischenablage nutzt dort die moderne Schnittstelle; ohne HTTPS greift ein Ersatzweg.
+- **Nach dem Aufschalten:** Vorschaubild für geteilte Links (`og:image`) und kanonische Adresse brauchen die endgültige Domain und sind deshalb noch nicht gesetzt.

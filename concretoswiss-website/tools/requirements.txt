@@ -1,0 +1,6 @@
+# getestet mit Python 3.13, numpy 2.5, scipy 1.18, Pillow 13, OpenCV 4.10
+numpy
+scipy
+Pillow
+# dnn_superres (EDSR) steckt im contrib-Paket; mit OpenCV 5.x schlug das Hochskalieren fehl
+opencv-contrib-python-headless<4.11

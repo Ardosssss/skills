@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Schritt 5: Bilder für die Website exportieren.
+
+Eingang : <work>/emblem_up_shift.png (Schritt 1), <work>/out/ (Schritte 2 und 3),
+          <work>/tex/ (Schritt 4)
+Ausgang : im Website-Ordner (Standard: Ordner oberhalb von tools/)
+  logo/concretoswiss-emblem-freigestellt.png   1216 x 1216, transparent
+  assets/img/emblem-1216.webp, -608, -192       freigestelltes Emblem
+  assets/img/emblem-core.webp                   Betonmitte ohne Schrift (r <= 463)
+  assets/img/mask-<ebene>.png                   Bildmasken (Graustufe + Alpha)
+  assets/img/beton-*.webp, kosmetik-*.webp      Texturen und kleinere Varianten
+  assets/img/grain.png                          kachelbares Korn (160 x 160)
+  assets/icons/favicon-32.png, icon-192.png, apple-touch-icon.png
+und im Arbeitsordner:
+  web/geometry.json   Lage der Ebenen in Pixeln (1216er-Raster)
+  web/layers.css      Positionen der Ebenen als CSS. Bei geänderten Masken die Regeln
+                      .emblem__el--* und .emblem__core in assets/css/styles.css ersetzen.
+"""
+import argparse
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+S, C, R = 1216, 608.0, 605.38      # Kantenlänge, Kreismitte, gemessener Radius (2x)
+LAYERS = ['g', 't', 'slash', 'word', 'swiss', 'cross']
+LANCZOS = Image.Resampling.LANCZOS
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--work', default='work', help='Arbeitsordner (Standard: work)')
+    ap.add_argument('--ziel', default=str(Path(__file__).resolve().parent.parent),
+                    help='Website-Ordner (Standard: Ordner oberhalb von tools/)')
+    args = ap.parse_args()
+    work, ziel = Path(args.work), Path(args.ziel)
+    img_dir, icon_dir, logo_dir, web_dir = ziel / 'assets/img', ziel / 'assets/icons', ziel / 'logo', work / 'web'
+    for d in (img_dir, icon_dir, logo_dir, web_dir):
+        d.mkdir(parents=True, exist_ok=True)
+
+    yy, xx = np.mgrid[0:S, 0:S]
+    rad = np.sqrt((xx + 0.5 - C) ** 2 + (yy + 0.5 - C) ** 2)
+
+    # ---- freigestelltes Emblem: Schnitt 0.8 px innerhalb der schwarzen Kante, ca. 1 px Kantenglättung
+    orig = np.asarray(Image.open(work / 'emblem_up_shift.png').convert('RGB'))
+    alpha = np.clip((R - 0.8) - rad + 0.5, 0, 1)
+    rgba = np.dstack([orig, (alpha * 255).round().astype(np.uint8)])
+    rgba[alpha == 0, :3] = 0                 # transparente Pixel schwarz: kleinere Dateien, keine Farbsäume
+    im = Image.fromarray(rgba)
+    im.save(img_dir / 'emblem-1216.webp', quality=88, method=6)
+    im.resize((608, 608), LANCZOS).save(img_dir / 'emblem-608.webp', quality=88, method=6)
+    im.resize((192, 192), LANCZOS).save(img_dir / 'emblem-192.webp', quality=90, method=6)
+    im.save(logo_dir / 'concretoswiss-emblem-freigestellt.png', optimize=True)
+
+    # ---- Betonmitte, auf r <= 464 zugeschnitten
+    cen = np.asarray(Image.open(work / 'out/center_synth.png').convert('RGB'))
+    a2 = np.clip(463 - rad + 0.5, 0, 1)
+    r0, r1 = int(C - 464), int(C + 464)
+    c_rgba = np.dstack([cen, (a2 * 255).round().astype(np.uint8)])[r0:r1, r0:r1]
+    c_rgba[c_rgba[..., 3] == 0, :3] = 0
+    Image.fromarray(c_rgba).save(img_dir / 'emblem-core.webp', quality=82, method=6)
+
+    # ---- Bildmasken, jeweils auf die Ausdehnung der Ebene zugeschnitten
+    geo = {'size': S, 'core': {'x': r0, 'y': r0, 'w': r1 - r0, 'h': r1 - r0}, 'layers': {}}
+    for k in LAYERS:
+        m = np.load(work / f'out/m_{k}.npy')
+        ys, xs = np.nonzero(m > 0.004)
+        x0, x1 = max(xs.min() - 2, 0), min(xs.max() + 3, S)
+        y0, y1 = max(ys.min() - 2, 0), min(ys.max() + 3, S)
+        crop = m[y0:y1, x0:x1]
+        la = np.dstack([np.full(crop.shape, 255, np.uint8), (crop * 255).round().astype(np.uint8)])
+        Image.fromarray(la).save(img_dir / f'mask-{k}.png', optimize=True)
+        geo['layers'][k] = {'x': int(x0), 'y': int(y0), 'w': int(x1 - x0), 'h': int(y1 - y0)}
+    (web_dir / 'geometry.json').write_text(json.dumps(geo, indent=1))
+
+    # ---- Icons
+    im.resize((32, 32), LANCZOS).save(icon_dir / 'favicon-32.png', optimize=True)
+    im.resize((192, 192), LANCZOS).save(icon_dir / 'icon-192.png', optimize=True)
+    # Apple-Touch-Icon: Emblem auf Anthrazit (iOS zeigt keine Transparenz)
+    bg = Image.new('RGBA', (180, 180), (22, 21, 21, 255))
+    bg.alpha_composite(im.resize((164, 164), LANCZOS), (8, 8))
+    bg.convert('RGB').save(icon_dir / 'apple-touch-icon.png', optimize=True)
+
+    # ---- Texturen und kleinere Varianten für 1x-Bildschirme
+    tex = work / 'tex'
+    for n in ('beton-flaeche', 'beton-schnitt', 'kosmetik-vorher', 'kosmetik-nachher'):
+        shutil.copyfile(tex / f'{n}.webp', img_dir / f'{n}.webp')
+    Image.open(tex / 'beton-flaeche.webp').resize((1000, 750), LANCZOS).save(
+        img_dir / 'beton-flaeche-1000.webp', quality=80, method=6)
+    for n in ('kosmetik-vorher', 'kosmetik-nachher'):
+        Image.open(tex / f'{n}.webp').resize((800, 600), LANCZOS).save(
+            img_dir / f'{n}-800.webp', quality=82, method=6)
+
+    # ---- kachelbares Korn (weisses Rauschen ist von sich aus kachelbar)
+    rng = np.random.default_rng(3)
+    L = (rng.random((160, 160)) * 255).astype(np.uint8)
+    A = np.full((160, 160), 18, np.uint8)
+    Image.fromarray(np.dstack([L, A])).save(img_dir / 'grain.png', optimize=True)
+
+    # ---- Ebenenlage als CSS (Prozentwerte relativ zum Emblem)
+    lines = []
+    for k, v in geo['layers'].items():
+        x, y, w, h = v['x'], v['y'], v['w'], v['h']
+        lines.append(
+            f".emblem__el--{k} {{ left: {x/S*100:.4f}%; top: {y/S*100:.4f}%; width: {w/S*100:.4f}%; height: {h/S*100:.4f}%; "
+            f"background-size: {S/w*100:.4f}% {S/h*100:.4f}%; background-position: {x/(S-w)*100:.4f}% {y/(S-h)*100:.4f}%; "
+            f"-webkit-mask-image: url(\"../img/mask-{k}.png\"); mask-image: url(\"../img/mask-{k}.png\"); }}")
+    c = geo['core']
+    lines.append(f".emblem__core {{ left: {c['x']/S*100:.4f}%; top: {c['y']/S*100:.4f}%; "
+                 f"width: {c['w']/S*100:.4f}%; height: {c['h']/S*100:.4f}%; }}")
+    (web_dir / 'layers.css').write_text('\n'.join(lines) + '\n')
+    print('Export abgeschlossen:', ziel)
+    print('Ebenen-CSS:', web_dir / 'layers.css')
+
+
+if __name__ == '__main__':
+    main()
