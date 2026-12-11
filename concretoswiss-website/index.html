@@ -20,11 +20,16 @@
     (function () {
       var d = document.documentElement;
       d.className += ' js';
+      /* Ist der Sitzungsspeicher gesperrt, läuft die Animation trotzdem. */
+      var played = false;
+      try {
+        played = !!sessionStorage.getItem('cs-intro-played');
+      } catch (e) {}
       try {
         var force = /[?&]intro(=|&|$)/.test(location.search);
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
             'animate' in d &&
-            (force || !sessionStorage.getItem('cs-intro-played'))) {
+            (force || !played)) {
           d.setAttribute('data-intro', 'pending');
         }
       } catch (e) {}
