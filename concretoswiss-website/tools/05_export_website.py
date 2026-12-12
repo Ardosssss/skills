@@ -6,6 +6,7 @@ Eingang : <work>/emblem_up_shift.png (Schritt 1), <work>/out/ (Schritte 2 und 3)
 Ausgang : im Website-Ordner (Standard: Ordner oberhalb von tools/)
   logo/concretoswiss-emblem-freigestellt.png   1216 x 1216, transparent
   assets/img/emblem-1216.webp, -608, -192       freigestelltes Emblem
+  assets/img/emblem-ring-blur.webp              Metallring mit Bewegungsunschärfe (30°)
   assets/img/emblem-core.webp                   Betonmitte ohne Schrift (r <= 463)
   assets/img/mask-<ebene>.png                   Bildmasken (Graustufe + Alpha)
   assets/img/beton-*.webp, kosmetik-*.webp      Texturen und kleinere Varianten
@@ -53,6 +54,24 @@ def main():
     im.resize((608, 608), LANCZOS).save(img_dir / 'emblem-608.webp', quality=88, method=6)
     im.resize((192, 192), LANCZOS).save(img_dir / 'emblem-192.webp', quality=90, method=6)
     im.save(logo_dir / 'concretoswiss-emblem-freigestellt.png', optimize=True)
+
+    # ---- Ring mit Bewegungsunschärfe für die schnelle Drehung am Anfang (Laptop und Tablet).
+    # Gleiche Ringmaske wie in CSS (74 bis 75 % des Radius). Der Ring hat 12 Zähne, also 30° pro Zahn.
+    # Über 30° gemittelt verschwimmen die Zähne zu einem gleichmässigen Band wie bei einer laufenden Bohrkrone.
+    ring_a = alpha * np.clip((rad - 0.74 * C) / (0.01 * C), 0, 1)
+    pre = np.dstack([orig.astype(np.float32) * ring_a[..., None], ring_a]).astype(np.float32)
+    layers = [Image.fromarray(pre[..., i]) for i in range(4)]
+    acc = np.zeros_like(pre)
+    angles = np.linspace(-15, 15, 121)
+    for ang in angles:
+        for i, layer in enumerate(layers):
+            acc[..., i] += np.asarray(layer.rotate(ang, resample=Image.Resampling.BICUBIC, center=(C, C)))
+    acc /= len(angles)
+    a_blur = np.clip(acc[..., 3], 0, 1)
+    rgb_blur = np.where(a_blur[..., None] > 1e-4, acc[..., :3] / np.maximum(a_blur[..., None], 1e-4), 0)
+    blur = np.dstack([np.clip(rgb_blur, 0, 255), a_blur * 255]).round().astype(np.uint8)
+    blur[blur[..., 3] == 0, :3] = 0
+    Image.fromarray(blur).save(img_dir / 'emblem-ring-blur.webp', quality=80, method=6)
 
     # ---- Betonmitte, auf r <= 464 zugeschnitten
     cen = np.asarray(Image.open(work / 'out/center_synth.png').convert('RGB'))

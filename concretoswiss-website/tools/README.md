@@ -43,7 +43,7 @@ python3 05_export_website.py
 | 02 | Leitet die Bildmasken für G, diagonalen Strich, T, CONCRETO, SWISS (mit den roten Linien) und Schweizerkreuz aus dem Original ab. Die Regionen sind von Hand vermessene Polygone; innerhalb jeder Region entscheidet die Helligkeit des Originals. `work/out/overlay.png` zeigt die Ebenen farbig zur Kontrolle. |
 | 03 | Erzeugt die Betonmitte ohne Schrift. Sie ist am Anfang der Logoanimation zu sehen, bevor G, Strich und T erscheinen. |
 | 04 | Erzeugt die Betontexturen der Materialansicht (Sichtbetonfläche, Schnittfläche, Vorher-Nachher-Probe). Alles ist prozedural und ohne fremde Bilder; feste Startwerte ergeben bei jedem Lauf dieselben Bilder. |
-| 05 | Exportiert alles in die Website: freigestelltes Emblem (WebP und transparentes PNG), Betonmitte, Masken, Texturen, Korn und Icons. Schreibt ausserdem `work/web/layers.css` mit der Lage der Ebenen. |
+| 05 | Exportiert alles in die Website: freigestelltes Emblem (WebP und transparentes PNG), Ring mit Bewegungsunschärfe für die schnelle Drehung auf Laptop und Tablet, Betonmitte, Masken, Texturen, Korn und Icons. Schreibt ausserdem `work/web/layers.css` mit der Lage der Ebenen. |
 
 Ändern sich die Masken, die Regeln `.emblem__el--*` und `.emblem__core` in `../assets/css/styles.css` durch den Inhalt von `work/web/layers.css` ersetzen.
 

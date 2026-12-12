@@ -62,11 +62,20 @@
 
   /* -------------------------------------------------------
      1. Einstiegsanimation
-     Reihenfolge: Ring dreht und bremst ab, G gleitet ein,
-     Schnitt läuft von links unten nach rechts oben, T rastet ein
-     (zweifaches Zittern, max. 2 px, 140 ms), danach Schriftzug,
-     SWISS und Schweizerkreuz. Gesamtdauer rund 1,8 s.
+     Handy: Ring dreht und bremst ab, G gleitet ein, Schnitt läuft
+     von links unten nach rechts oben, T rastet ein (zweifaches
+     Zittern, max. 2 px, 140 ms), danach Schriftzug, SWISS und
+     Schweizerkreuz. Gesamtdauer rund 1,8 s.
+     Laptop und Tablet: Das Logo erscheint allein in der Mitte. Die
+     Bohrkrone dreht zuerst 2,5 s schnell und ohne Schrift, danach
+     folgt derselbe Aufbau wie auf dem Handy. Dann prägt sich das
+     Logo in die Seite ein, gleitet nach rechts an seinen Platz und
+     Überschrift, Leistungen und Button erscheinen. Jede Eingabe
+     (Klick, Tippen, Taste, Scrollen) zeigt sofort den Endzustand.
      ------------------------------------------------------- */
+  const WIDE_QUERY = '(min-width: 960px), (min-width: 720px) and (min-height: 500px)';
+  const STAGE_QUERY = '(min-width: 720px) and (min-height: 500px)';
+
   function initIntro() {
     const emblem = $('[data-emblem]');
     if (!emblem || !root.hasAttribute('data-intro')) return;
@@ -76,73 +85,98 @@
     const cutline = $('.hero__cutline', emblem);
     const part = (name) => $(`.emblem__${name}`, stage);
     const running = [];
+    const cleanups = [];
+    let staged = root.hasAttribute('data-intro-stage');
     let finished = false;
 
     const finish = () => {
       if (finished) return;
       finished = true;
       root.setAttribute('data-intro', 'done');
+      root.removeAttribute('data-intro-stage');
       running.forEach((animation) => animation.cancel());
       running.length = 0;
+      cleanups.forEach((cleanup) => cleanup());
+    };
+
+    const run = (el, keyframes, options) => {
+      const animation = animate(el, keyframes, options);
+      running.push(animation);
+      return animation;
     };
 
     // Falls die Bilder zu lange laden, erscheint direkt das fertige Logo.
-    const loadTimeout = window.setTimeout(finish, 2500);
+    const loadTimeout = window.setTimeout(finish, staged ? 1800 : 2500);
 
-    Promise.all([
-      imageReady(img),
-      preload('assets/img/emblem-core.webp'),
-      ...['g', 't', 'slash', 'word', 'swiss', 'cross'].map((key) => preload(`assets/img/mask-${key}.png`)),
-    ]).then(() => {
+    const sources = [
+      'assets/img/emblem-core.webp',
+      ...['g', 't', 'slash', 'word', 'swiss', 'cross'].map((key) => `assets/img/mask-${key}.png`),
+    ];
+    if (staged) sources.push('assets/img/emblem-ring-blur.webp');
+
+    Promise.all([imageReady(img), ...sources.map(preload)]).then(() => {
       window.clearTimeout(loadTimeout);
       if (finished) return;
       stage.style.setProperty('--emblem', `url("${img.currentSrc || img.src}")`);
-      whenVisible(emblem, 0.25, start);
+      // Die Bühne in der Mitte nur ganz oben auf der Seite und im zweispaltigen Layout
+      if (staged && (window.scrollY > 40 || !window.matchMedia(STAGE_QUERY).matches)) {
+        staged = false;
+        root.removeAttribute('data-intro-stage');
+      }
+      if (!staged) {
+        whenVisible(emblem, 0.25, start);
+        return;
+      }
+      if (document.visibilityState !== 'hidden') {
+        startStage();
+        return;
+      }
+      // Im Hintergrund geöffnet: warten, bis die Seite zu sehen ist
+      root.setAttribute('data-intro', 'wait');
+      const onShow = () => {
+        if (document.visibilityState === 'hidden') return;
+        document.removeEventListener('visibilitychange', onShow);
+        startStage();
+      };
+      document.addEventListener('visibilitychange', onShow);
     }, finish);
 
-    function start() {
-      if (finished) return;
+    function markPlayed() {
       try {
         window.sessionStorage.setItem('cs-intro-played', '1');
       } catch (error) {
         /* Speicher nicht verfügbar: Animation läuft trotzdem einmal */
       }
-      root.setAttribute('data-intro', 'run');
+    }
 
-      const run = (el, keyframes, options) => {
-        const animation = animate(el, keyframes, options);
-        running.push(animation);
-        return animation;
-      };
-
-      // 1. Metallring dreht im Uhrzeigersinn und bremst weich ab, Mitte zeigt dunklen Beton
-      run(stage, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'linear' });
-      run(part('ring'), [{ transform: 'rotate(-170deg)' }, { transform: 'rotate(0deg)' }], { duration: 780, easing: EASE_DRAWER });
-      run(part('shade'), [{ opacity: 1 }, { opacity: 0 }], { delay: 520, duration: 860, easing: 'linear' });
+    // Aufbau der Schrift, auf Handy, Laptop und Tablet gleich. shift verschiebt alles zeitlich.
+    function playLetters(shift) {
+      // Mitte zeigt zuerst dunklen Beton und hellt dann auf
+      run(part('shade'), [{ opacity: 1 }, { opacity: 0 }], { delay: 520 + shift, duration: 860, easing: 'linear' });
 
       // 2. G erscheint und gleitet von links wenige Pixel an seinen Platz
       run(part('el--g'), [
         { opacity: 0, transform: 'translateX(-5.4%)' },
         { opacity: 1, offset: 0.55 },
         { opacity: 1, transform: 'translateX(0)' },
-      ], { delay: 540, duration: 340, easing: EASE_OUT });
+      ], { delay: 540 + shift, duration: 340, easing: EASE_OUT });
 
       // 3. Diagonaler Schnitt von links unten nach rechts oben
       run(part('el--slash'), [
         { clipPath: 'polygon(64.80% 345.26%, -69.02% -143.45%, -194.38% -20.45%, -60.56% 468.26%)' },
         { clipPath: 'polygon(169.18% 242.84%, 35.37% -245.87%, -194.38% -20.45%, -60.56% 468.26%)' },
-      ], { delay: 840, duration: 300, easing: EASE_IN_OUT });
+      ], { delay: 840 + shift, duration: 300, easing: EASE_IN_OUT });
       run(part('glint'), [
         { opacity: 0, transform: 'translate(0%, 0%)' },
         { opacity: 1, offset: 0.12 },
         { opacity: 1, offset: 0.84 },
         { opacity: 0, transform: 'translate(759.12%, -393.48%)' },
-      ], { delay: 840, duration: 300, easing: EASE_IN_OUT });
+      ], { delay: 840 + shift, duration: 300, easing: EASE_IN_OUT });
       if (cutline) {
         run(cutline, [
           { opacity: 0, transform: 'translate(-50%, -50%) rotate(-27.4deg) scaleX(0.2)' },
           { opacity: 1, transform: 'translate(-50%, -50%) rotate(-27.4deg) scaleX(1)' },
-        ], { delay: 1100, duration: 650, easing: EASE_OUT });
+        ], { delay: 1100 + shift, duration: 650, easing: EASE_OUT });
       }
 
       // 4. T kommt von rechts und rastet ein, das Emblem zittert zweimal leicht
@@ -150,7 +184,7 @@
         { opacity: 0, transform: 'translateX(16%)' },
         { opacity: 1, offset: 0.4 },
         { opacity: 1, transform: 'translateX(0)' },
-      ], { delay: 1080, duration: 200, easing: 'cubic-bezier(0.5, 0, 0.9, 0.55)' });
+      ], { delay: 1080 + shift, duration: 200, easing: 'cubic-bezier(0.5, 0, 0.9, 0.55)' });
       run(stage, [
         { transform: 'translate3d(0, 0, 0)' },
         { transform: 'translate3d(-2px, 0, 0)' },
@@ -158,23 +192,163 @@
         { transform: 'translate3d(-1px, 0, 0)' },
         { transform: 'translate3d(1px, 0, 0)' },
         { transform: 'translate3d(0, 0, 0)' },
-      ], { delay: 1280, duration: 140, easing: 'linear', fill: 'none' });
+      ], { delay: 1280 + shift, duration: 140, easing: 'linear', fill: 'none' });
 
       // 5. CONCRETO SWISS und Schweizerkreuz erscheinen
       run(part('el--word'), [
         { opacity: 0, transform: 'translateY(12%)' },
         { opacity: 1, transform: 'translateY(0)' },
-      ], { delay: 1360, duration: 300, easing: EASE_OUT });
-      run(part('el--swiss'), [{ opacity: 0 }, { opacity: 1 }], { delay: 1430, duration: 270, easing: 'ease-out' });
+      ], { delay: 1360 + shift, duration: 300, easing: EASE_OUT });
+      run(part('el--swiss'), [{ opacity: 0 }, { opacity: 1 }], { delay: 1430 + shift, duration: 270, easing: 'ease-out' });
       run(part('el--cross'), [
         { opacity: 0, transform: 'scale(0.92)' },
         { opacity: 1, transform: 'scale(1)' },
-      ], { delay: 1500, duration: 260, easing: EASE_OUT });
+      ], { delay: 1500 + shift, duration: 260, easing: EASE_OUT });
 
       // Übergabe an das unveränderte Originalbild: scharf und ruhig
-      const handover = run(img, [{ opacity: 0 }, { opacity: 1 }], { delay: 1700, duration: 100, easing: 'linear' });
+      return run(img, [{ opacity: 0 }, { opacity: 1 }], { delay: 1700 + shift, duration: 100, easing: 'linear' });
+    }
+
+    // Handy: bisheriger Ablauf
+    function start() {
+      if (finished) return;
+      markPlayed();
+      root.setAttribute('data-intro', 'run');
+
+      // 1. Metallring dreht im Uhrzeigersinn und bremst weich ab
+      run(stage, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'linear' });
+      run(part('ring'), [{ transform: 'rotate(-170deg)' }, { transform: 'rotate(0deg)' }], { duration: 780, easing: EASE_DRAWER });
+
+      const handover = playLetters(0);
       handover.finished.then(finish, () => {});
       window.setTimeout(finish, 2600);
+    }
+
+    // Laptop und Tablet: Bühne in der Mitte, Einprägen, Gleiten an den Platz
+    function startStage() {
+      if (finished) return;
+      markPlayed();
+
+      const visual = emblem.parentElement;
+      const body = $('.emblem__body', emblem);
+      const header = $('.site-header');
+      const [eyebrow, title, list, button] = Array.from($('.hero__copy').children);
+
+      // Mitte des sichtbaren Teils des Einstiegs unter der Kopfzeile, gemessen am fertigen Layout
+      const box = emblem.getBoundingClientRect();
+      const hero = emblem.closest('.hero').getBoundingClientRect();
+      const viewW = root.clientWidth;
+      const top = Math.max(header ? header.getBoundingClientRect().bottom : 0, hero.top, 0);
+      const bottom = Math.min(window.innerHeight, hero.bottom);
+      const dx = viewW / 2 - (box.left + box.width / 2);
+      const dy = (top + bottom) / 2 - (box.top + box.height / 2);
+      const grow = Math.min(1.3, Math.max(1, (Math.min(viewW, bottom - top) * 0.58) / box.width));
+
+      // Zeitplan in ms
+      const SPIN = 2500;        // schnelle Drehung ohne Schrift, zum Schluss weich abgebremst
+      const FAST = 1200;        // davon mit voller Drehzahl
+      const SPEED = 1.8;        // Grad pro ms: 5 Umdrehungen pro Sekunde
+      const BRAKE = 'cubic-bezier(0.33, 1, 0.68, 1)';
+      const brakeAngle = SPEED * (SPIN - FAST) * 0.33;   // Anfangssteigung 1/0.33: Drehzahl ohne Sprung
+      const SHIFT = SPIN - 780; // Schrift genau wie auf dem Handy, nur später
+      const STAMP = 1700 + SHIFT + 140;
+      const IMPACT = STAMP + 290;
+      const MOVE = STAMP + 720;
+      const MOVE_TIME = 950;
+      const REVEAL = MOVE + 520;  // erst, wenn das Logo die Überschrift freigibt
+      const END = REVEAL + 640 + 520;
+
+      root.setAttribute('data-intro', 'run');
+
+      // Das Logo steht zuerst in der Mitte und gleitet am Schluss weich an seinen Platz
+      run(visual, [
+        { translate: `${dx}px ${dy}px`, scale: String(grow) },
+        { translate: '0px 0px', scale: '1' },
+      ], { delay: MOVE, duration: MOVE_TIME, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+
+      // Erscheinen in der Mitte, zunächst schwebend
+      run(stage, [{ opacity: 0, scale: '0.94' }, { opacity: 1, scale: '1' }], { duration: 520, easing: EASE_OUT });
+      const liftEnd = IMPACT + 160;
+      run($('.emblem__lift', body), [
+        { opacity: 0 },
+        { opacity: 1, offset: 520 / liftEnd },
+        { opacity: 1, offset: (IMPACT - 80) / liftEnd },
+        { opacity: 0 },
+      ], { duration: liftEnd, easing: 'linear' });
+
+      // 1. Bohrkrone dreht schnell, ohne Schrift. Bei voller Drehzahl verschwimmen die Zähne,
+      //    beim Abbremsen werden sie wieder scharf.
+      const spin = [
+        { transform: `rotate(${-(SPEED * FAST + brakeAngle)}deg)`, easing: 'linear' },
+        { transform: `rotate(${-brakeAngle}deg)`, offset: FAST / SPIN, easing: BRAKE },
+        { transform: 'rotate(0deg)' },
+      ];
+      run(part('ring-blur'), spin, { duration: SPIN, easing: 'linear' });
+      run(part('ring'), spin, { duration: SPIN, easing: 'linear' });
+      run(part('ring'), [{ opacity: 0 }, { opacity: 1 }], { delay: FAST + 0.42 * (SPIN - FAST), duration: 260, easing: 'linear' });
+      run(part('ring-blur'), [{ opacity: 1 }, { opacity: 0 }], { delay: FAST + 0.55 * (SPIN - FAST), duration: 320, easing: 'linear' });
+
+      // 2. bis 5. wie auf dem Handy
+      playLetters(SHIFT);
+
+      // Einprägen: kurz anheben, fest in die Seite drücken, leicht zurückfedern.
+      // Dabei entsteht die runde Vertiefung, das Logo bleibt erhaben darin.
+      run(body, [
+        { scale: '1', easing: EASE_OUT },
+        { scale: '1.04', offset: 0.3, easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },
+        { scale: '0.97', offset: 0.52, easing: EASE_OUT },
+        { scale: '1.006', offset: 0.76, easing: 'ease-in-out' },
+        { scale: '1' },
+      ], { delay: STAMP, duration: 560 });
+      run($('.emblem__bed', emblem), [
+        { opacity: 0, scale: '0.95' },
+        { opacity: 1, offset: 0.4 },
+        { opacity: 1, scale: '1' },
+      ], { delay: IMPACT - 20, duration: 320, easing: EASE_OUT });
+      run($('.emblem__shadow', emblem), [{ opacity: 0 }, { opacity: 1 }], { delay: IMPACT - 20, duration: 260, easing: EASE_OUT });
+
+      // Überschrift und Leistungen gehen auf, während das Logo nach rechts gleitet
+      [eyebrow, title].forEach((el, index) => {
+        run(el, [
+          { opacity: 0, transform: 'translateX(-18px)' },
+          { opacity: 1, transform: 'translateX(0)' },
+        ], { delay: REVEAL + index * 90, duration: 560, easing: EASE_OUT });
+      });
+      // Die Leistungen öffnen sich mit einem Schnitt im Winkel des Emblems (27,4°)
+      const w = list.offsetWidth;
+      const h = list.offsetHeight;
+      const k = h * 1.93;
+      const slant = (p) => `polygon(${-k - 200}px -20px, ${p + k + 38.6}px -20px, ${p - 38.6}px ${h + 20}px, ${-k - 200}px ${h + 20}px)`;
+      run(list, [
+        { opacity: 1, clipPath: slant(-k - 60) },
+        { opacity: 1, clipPath: slant(w + 60) },
+      ], { delay: REVEAL + 200, duration: 820, easing: 'cubic-bezier(0.45, 0.05, 0.25, 1)', fill: 'forwards' });
+      const last = run(button, [
+        { opacity: 0, transform: 'translateY(12px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { delay: REVEAL + 640, duration: 520, easing: EASE_OUT });
+      last.finished.then(finish, () => {});
+      window.setTimeout(finish, END + 1500);
+
+      // Jede Eingabe zeigt sofort den Endzustand, die Seite bleibt bedienbar
+      const startW = window.innerWidth;
+      const startY = window.scrollY;
+      const skip = () => finish();
+      const onResize = () => {
+        if (Math.abs(window.innerWidth - startW) > 1) finish();
+      };
+      const onScroll = () => {
+        if (Math.abs(window.scrollY - startY) > 4) finish();
+      };
+      const inputs = ['pointerdown', 'wheel', 'touchstart', 'keydown'];
+      inputs.forEach((type) => window.addEventListener(type, skip, { capture: true, passive: true }));
+      window.addEventListener('resize', onResize);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      cleanups.push(() => {
+        inputs.forEach((type) => window.removeEventListener(type, skip, { capture: true }));
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('scroll', onScroll);
+      });
     }
   }
 
@@ -190,7 +364,7 @@
 
     const inner = $('.hero__inner');
     const columns = [$('.hero__copy'), $('.hero__visual')];
-    const twoColumns = window.matchMedia('(min-width: 960px)');
+    const twoColumns = window.matchMedia(WIDE_QUERY);
     const running = new Map();
     let pinned = false;
 

@@ -31,6 +31,12 @@
             'animate' in d &&
             (force || !played)) {
           d.setAttribute('data-intro', 'pending');
+          /* Laptop und Tablet: Logo erscheint zuerst in der Mitte. Auf dem Handy bleibt der bisherige Ablauf. */
+          if (window.matchMedia('(min-width: 720px) and (min-height: 500px)').matches &&
+              !(location.hash && location.hash !== '#start') &&
+              window.CSS && CSS.supports('translate', '1px') && CSS.supports('scale', '1')) {
+            d.setAttribute('data-intro-stage', '');
+          }
         }
       } catch (e) {}
     })();
@@ -155,24 +161,30 @@
         <div class="hero__visual">
           <div class="emblem" data-emblem>
             <span class="hero__cutline" aria-hidden="true"></span>
-            <img class="emblem__img"
-                 src="assets/img/emblem-1216.webp"
-                 srcset="assets/img/emblem-608.webp 608w, assets/img/emblem-1216.webp 1216w"
-                 sizes="(min-width: 960px) 540px, 340px"
-                 width="1216" height="1216"
-                 fetchpriority="high" decoding="async"
-                 alt="Emblem von T&amp;G ConcretoSwiss: metallene Buchstaben G und T, getrennt durch einen diagonalen Schnitt, in einem gezahnten Metallring, darunter der Schriftzug CONCRETO SWISS und das Schweizerkreuz">
-            <div class="emblem__stage" aria-hidden="true">
-              <div class="emblem__layer emblem__core"></div>
-              <div class="emblem__layer emblem__shade"></div>
-              <div class="emblem__el emblem__el--g"></div>
-              <div class="emblem__el emblem__el--t"></div>
-              <div class="emblem__el emblem__el--slash"></div>
-              <div class="emblem__el emblem__el--word"></div>
-              <div class="emblem__el emblem__el--swiss"></div>
-              <div class="emblem__el emblem__el--cross"></div>
-              <div class="emblem__layer emblem__ring"></div>
-              <div class="emblem__glint"></div>
+            <span class="emblem__bed" aria-hidden="true"></span>
+            <span class="emblem__shadow" aria-hidden="true"></span>
+            <div class="emblem__body">
+              <span class="emblem__lift" aria-hidden="true"></span>
+              <img class="emblem__img"
+                   src="assets/img/emblem-1216.webp"
+                   srcset="assets/img/emblem-608.webp 608w, assets/img/emblem-1216.webp 1216w"
+                   sizes="(min-width: 960px) 540px, 340px"
+                   width="1216" height="1216"
+                   fetchpriority="high" decoding="async"
+                   alt="Emblem von T&amp;G ConcretoSwiss: metallene Buchstaben G und T, getrennt durch einen diagonalen Schnitt, in einem gezahnten Metallring, darunter der Schriftzug CONCRETO SWISS und das Schweizerkreuz">
+              <div class="emblem__stage" aria-hidden="true">
+                <div class="emblem__layer emblem__core"></div>
+                <div class="emblem__layer emblem__shade"></div>
+                <div class="emblem__el emblem__el--g"></div>
+                <div class="emblem__el emblem__el--t"></div>
+                <div class="emblem__el emblem__el--slash"></div>
+                <div class="emblem__el emblem__el--word"></div>
+                <div class="emblem__el emblem__el--swiss"></div>
+                <div class="emblem__el emblem__el--cross"></div>
+                <div class="emblem__layer emblem__ring-blur"></div>
+                <div class="emblem__layer emblem__ring"></div>
+                <div class="emblem__glint"></div>
+              </div>
             </div>
           </div>
         </div>

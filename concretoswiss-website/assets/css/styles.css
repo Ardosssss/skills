@@ -613,7 +613,8 @@ p {
   pointer-events: none;
 }
 
-@media (min-width: 960px) {
+/* Zwei Spalten auf Laptop und Tablet (auch hochkant). Handys bleiben einspaltig, auch quer. */
+@media (min-width: 960px), (min-width: 720px) and (min-height: 500px) {
   .hero__inner {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     min-height: min(calc(100svh - var(--header-h) - 120px), 760px);
@@ -621,6 +622,16 @@ p {
 
   .hero__title {
     font-size: clamp(3.75rem, 6.1vw, 5.25rem);
+  }
+}
+
+@media (min-width: 720px) and (max-width: 959px) and (min-height: 500px) {
+  .hero__inner {
+    grid-template-columns: minmax(358px, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .hero__title {
+    font-size: clamp(2.75rem, 6.2vw, 3.75rem);
   }
 }
 
@@ -633,9 +644,68 @@ p {
   margin-inline: auto;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px), (min-width: 720px) and (min-height: 500px) {
   .emblem {
     width: min(100%, 540px);
+  }
+}
+
+.emblem__body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.emblem__bed,
+.emblem__shadow,
+.emblem__lift,
+.emblem__ring-blur {
+  display: none;
+}
+
+/* Laptop und Tablet: Das Emblem sitzt wie eingeprägt in einer runden Vertiefung
+   und steht trotzdem erhaben darin. Licht von oben links wie im Emblem. */
+@media (min-width: 720px) and (min-height: 500px) {
+  .emblem__bed,
+  .emblem__shadow {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* Vertiefung: Boden im Ton der Seite, Wand oben links im Schatten, unten rechts im Licht */
+  .emblem__bed {
+    inset: -3.8%;
+    background-color: #131212;
+    background-image: url("../img/grain.png");
+    box-shadow:
+      inset 10px 14px 16px -4px rgba(0, 0, 0, 0.86),
+      inset -6px -8px 10px -4px rgba(221, 216, 214, 0.17),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.4),
+      1px 1.5px 0 rgba(221, 216, 214, 0.07);
+  }
+
+  /* Schlagschatten des erhabenen Logos auf den Boden der Vertiefung */
+  .emblem__shadow {
+    inset: 0;
+    box-shadow:
+      7px 11px 12px rgba(0, 0, 0, 0.82),
+      2px 3px 4px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Lichtkante oben links am Rand des Logos */
+  .emblem__body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 50%;
+    box-shadow:
+      inset 2px 3px 2px -1px rgba(255, 252, 248, 0.2),
+      inset -1px -2px 2px -1px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
   }
 }
 
@@ -750,6 +820,63 @@ html[data-intro="run"] .emblem__stage {
 
 html[data-intro="pending"] .hero__cutline {
   opacity: 0;
+}
+
+/* Ablauf auf Laptop und Tablet: Logo zuerst allein in der Mitte, Text und Leistungen erscheinen danach */
+html[data-intro-stage] .emblem__ring-blur {
+  display: block;
+  inset: 0;
+  background-image: url("../img/emblem-ring-blur.webp");
+  background-size: 100% 100%;
+}
+
+html[data-intro-stage] .emblem__lift {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 34px 70px rgba(0, 0, 0, 0.72),
+    0 14px 26px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+
+/* data-intro-stage besteht nur bis zum Ende der Animation */
+html[data-intro-stage] .hero__copy > *,
+html[data-intro-stage] .emblem__img,
+html[data-intro-stage] .emblem__bed,
+html[data-intro-stage] .emblem__shadow,
+html[data-intro-stage] .hero__cutline,
+html[data-intro-stage]:not([data-intro="run"]) .hero__visual::before {
+  opacity: 0;
+}
+
+html[data-intro-stage][data-intro="run"] .hero__copy > * {
+  pointer-events: none;
+}
+
+html[data-intro-stage] .hero__visual::before {
+  transition: opacity 400ms ease-out;
+}
+
+/* Sicherheitsnetz, falls das Skript nicht startet: nach 2,5 s ist alles sichtbar */
+html[data-intro-stage][data-intro="pending"] .hero__copy > *,
+html[data-intro-stage][data-intro="pending"] .emblem__img,
+html[data-intro-stage][data-intro="pending"] .emblem__bed,
+html[data-intro-stage][data-intro="pending"] .emblem__shadow,
+html[data-intro-stage][data-intro="pending"] .hero__visual::before {
+  animation: intro-failsafe 400ms ease-out 2500ms forwards;
+}
+
+@keyframes intro-failsafe {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* ---------- Abschnitte ---------- */

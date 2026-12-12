@@ -27,6 +27,8 @@ tools/                   Skripte, mit denen Emblem, Masken und Texturen entstand
 ## Seite und Bedienung
 
 1. **Einstieg:** Überschrift «Beton ist unser Element.», darunter die drei Leistungen und der rote Button «Projekt anfragen», rechts das Emblem. Auf dem Handy steht der Button vor dem Logo. Jede Leistung lässt sich aufklappen und zeigt ihre Unterkategorien (siehe unten). Es ist jeweils eine Leistung offen. Darunter führt «… anfragen» direkt zur Anfrage mit vorgewählter Leistung, «Materialbeispiel ansehen» zur Materialansicht. Auf breiten Bildschirmen bleiben Überschrift und Logo beim Aufklappen ruhig stehen.
+   - Laptop und Tablet (ab 720 px Breite und 500 px Höhe, also auch Tablets hochkant): zwei Spalten, das Logo sitzt wie eingeprägt in einer runden Vertiefung und steht trotzdem erhaben darin (Schattenkante oben links, Lichtkante unten rechts, Schlagschatten des Logos).
+   - Handy: einspaltig wie bisher, auch quer, ohne Vertiefung.
 2. **«Was braucht Ihr Projekt?»:** Drei wählbare Leistungen (Tab-Liste: Pfeiltasten, Pos1 und Ende) und eine grosse Materialansicht mit der Kennzeichnung «Materialbeispiel».
    - Rückbau: Ein abgegrenztes Betonsegment löst sich aus der Fläche und gibt die Öffnung frei.
    - Diamanttechnik: Eine diagonale Schnittlinie läuft durch den Beton, die Kanten gehen wenige Pixel auseinander.
@@ -50,7 +52,11 @@ Die Zuordnung zu den drei Leistungen steht in `index.html` an zwei Stellen: in d
 
 ## Logoanimation
 
-Die Animation läuft beim ersten Aufruf pro Browsersitzung (Merker `cs-intro-played` im `sessionStorage`). Zum erneuten Ansehen `?intro` an die Adresse anhängen, zum Beispiel `http://localhost:8000/?intro`. Ist «Bewegung reduzieren» aktiv oder fehlt im Browser die Web-Animations-Schnittstelle, erscheint sofort das fertige Logo. Die Seite ist während der Animation bedienbar.
+Die Animation läuft beim ersten Aufruf pro Browsersitzung (Merker `cs-intro-played` im `sessionStorage`). Zum erneuten Ansehen `?intro` an die Adresse anhängen, zum Beispiel `http://localhost:8000/?intro`. Ist «Bewegung reduzieren» aktiv oder fehlt im Browser die Web-Animations-Schnittstelle, erscheint sofort das fertige Logo.
+
+### Handy (unverändert, rund 1,8 s)
+
+Die Seite ist während der Animation bedienbar.
 
 | Zeit | Ablauf |
 | --- | --- |
@@ -62,7 +68,24 @@ Die Animation läuft beim ersten Aufruf pro Browsersitzung (Merker `cs-intro-pla
 | 1,36–1,76 s | CONCRETO, SWISS und das Schweizerkreuz erscheinen. |
 | 1,70–1,80 s | Übergabe an das statische Originalbild, das danach scharf und ruhig stehen bleibt. |
 
-Die Ebenen sind keine Nachzeichnungen. Jede Ebene zeigt das Originalemblem durch eine eigene Bildmaske (`assets/img/mask-*.png`). G, Strich und T sehen deshalb exakt wie im Original aus. Die Betonmitte ohne Schrift (`emblem-core.webp`) ist nur während der Animation sichtbar.
+### Laptop und Tablet (rund 6 s)
+
+Gilt ab 720 px Breite und 500 px Höhe. Überschrift, Leistungen und Button erscheinen erst, nachdem das Logo an seinen Platz geglitten ist.
+
+| Zeit | Ablauf |
+| --- | --- |
+| 0–2,5 s | Das Logo erscheint allein in der Mitte. Die Bohrkrone dreht ohne Schrift schnell (5 Umdrehungen pro Sekunde, die Zähne sind durch Bewegungsunschärfe verwischt) und bremst ab 1,2 s weich bis zum Stillstand ab. Dabei werden die Zähne wieder scharf. In der Mitte ist dunkler Beton. |
+| 2,26–3,52 s | G, Strich, T, zweifaches Zittern, CONCRETO, SWISS und Schweizerkreuz, genau wie auf dem Handy, nur 1,72 s später. |
+| 3,56–4,12 s | Einprägen: Das Logo hebt sich kurz an und drückt sich in die Seite. Beim Aufprall entsteht die runde Vertiefung, das Logo bleibt erhaben darin. |
+| 4,28–5,23 s | Das Logo gleitet weich nach rechts an seinen Platz. |
+| 4,80–5,96 s | Die Überschrift erscheint, die Leistungen gehen mit einem Schnitt im Winkel des Emblems (27,4°) auf, zuletzt erscheint der Button «Projekt anfragen». |
+
+- Jede Eingabe (Klick, Tippen, Taste, Mausrad, Scrollen, geänderte Fensterbreite) zeigt sofort den Endzustand. Die Seite bleibt so jederzeit bedienbar.
+- Wird die Seite über einen Link auf einen Abschnitt geöffnet (zum Beispiel `#anfrage`) oder ist sie schon gescrollt, läuft stattdessen der Ablauf wie auf dem Handy.
+- Ist die Seite im Hintergrund geöffnet, wartet die Animation, bis sie sichtbar wird.
+- Lädt das Skript nicht, ist nach spätestens 2,5 s alles sichtbar.
+
+Die Ebenen sind keine Nachzeichnungen. Jede Ebene zeigt das Originalemblem durch eine eigene Bildmaske (`assets/img/mask-*.png`). G, Strich und T sehen deshalb exakt wie im Original aus. Die Betonmitte ohne Schrift (`emblem-core.webp`) ist nur während der Animation sichtbar. Für die schnelle Drehung gibt es zusätzlich den Ring mit Bewegungsunschärfe (`emblem-ring-blur.webp`, über 30° gemittelt, also über einen Zahn). Er wird nur auf Laptop und Tablet geladen.
 
 ## Farben und Schrift
 
@@ -84,9 +107,11 @@ Verwendet sind nur Angaben aus der Instagram-Bio und dem Flyer. Aus der Bio stam
 
 ## Durchgeführte Prüfungen
 
-Geprüft in Chromium (Playwright) auf 390 × 664 px mit Touch-Emulation, ergänzt um 1440 × 900 px:
+Geprüft in Chromium (Playwright) auf 390 × 664 px mit Touch-Emulation, ergänzt um Laptop (1440 × 900, 1366 × 657) und Tablet (820 × 1180, 744 × 1133, 1024 × 768):
 
-- Logoanimation: Reihenfolge und Zeiten wie oben, Gesamtdauer 1,8 s, Zittern höchstens 1,86 px während rund 140 ms. Danach steht das statische Bild ohne Transformation und Filter. Mit «Bewegung reduzieren» erscheint sofort das fertige Logo.
+- Logoanimation auf dem Handy: Reihenfolge und Zeiten wie oben, Gesamtdauer 1,8 s, Zittern höchstens 1,86 px während rund 140 ms. Danach steht das statische Bild ohne Transformation und Filter. Mit «Bewegung reduzieren» erscheint sofort das fertige Logo.
+- Handy unverändert gegenüber der Version vor dem neuen Einstieg, 7 von 7 Prüfpunkten bestanden: dieselben 19 Animationen mit identischen Zeiten und Werten, 18 Zwischenbilder der Animation pixelgleich (390 × 844, doppelte Auflösung), ganze Seite pixelgleich auf 390 × 844, 844 × 390 und 360 × 640.
+- Neuer Einstieg auf Laptop und Tablet, 29 von 29 Prüfpunkten bestanden: Logo zuerst allein in der Mitte; 5 Umdrehungen pro Sekunde mit verwischten Zähnen; bis 2 s keine Schrift; nach 2,5 s Stillstand mit scharfen Zähnen; Aufbau der Schrift identisch zum Handy, nur 1,72 s später; Vertiefung entsteht erst beim Aufprall; Gleiten nach rechts mit genauer Landung am Platz; Logo und Überschrift überdecken sich nie; Endzustand identisch zur Seite ohne Animation; Überspringen per Taste, Mausrad und Klick; zweiter Aufruf, Bewegungsreduktion, Direktlink, Öffnen im Hintergrund, Seite ohne Skript und gesperrter Sitzungsspeicher; zwei Spalten mit einzeiligen Leistungen auf allen Tablet- und Laptopgrössen oben; Handy quer bleibt beim bisherigen Ablauf.
 - Aufklappbare Leistungen im Einstieg, 25 von 25 Prüfpunkten bestanden: weiches Auf- und Zuklappen per Tippen, Enter und Leertaste, jeweils eine Leistung offen, auch nach schnellem Doppeltippen ein sauberer Endzustand, Unterkategorien vollständig, «… anfragen» und «Materialbeispiel ansehen» funktionieren, Überschrift und Logo bleiben am Desktop ruhig, sofortiges Aufklappen bei Bewegungsreduktion, Aufklappen ohne JavaScript.
 - Ablauf auf dem Handy, 30 von 30 Prüfpunkten bestanden: Button vor dem Logo und im ersten Bildschirm; Bedienung während der Animation; Leistungswahl per Tippen und per Tastatur; Regler per Ziehen, Tippen und Tasten, senkrechtes Wischen scrollt die Seite; Übernahme der Leistung in die Anfrage; Fehlermeldungen bei leeren Feldern; vollständiger Mailentwurf mit Betreff, Leistung, Projektort und Beschreibung; Kopieren der Adresse; sichtbarer Fokus und logische Tab-Reihenfolge.
 - Kein waagrechtes Scrollen, keine Konsolenfehler, Darstellung ohne JavaScript.
