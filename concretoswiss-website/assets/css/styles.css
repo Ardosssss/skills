@@ -15,7 +15,7 @@
   --c-silver: #ddd8d6;      /* Glanzlicht der Metallbuchstaben */
   --c-text: #f7f5f4;        /* Weiss für Texte */
   --c-text-muted: #bdb6b2;
-  --c-red: #d0161d;         /* Rot des Schweizerkreuzes */
+  --c-red: #d0161d;         /* Rot der Linien neben SWISS */
   --c-red-hover: #b31217;
   --c-error: #ff9e95;
   --c-line: rgba(221, 216, 214, 0.12);
@@ -770,7 +770,7 @@ html[data-intro="run"] .emblem__stage {
   mask-image: radial-gradient(circle closest-side, transparent 74%, #000 75%);
 }
 
-/* Bildmasken: G, Strich, T, Schriftzug, SWISS-Linien und Schweizerkreuz exakt aus dem Original */
+/* Bildmasken: G, Strich, T, Schriftzug und SWISS mit den roten Linien exakt aus dem Original */
 .emblem__el {
   background-image: var(--emblem);
   -webkit-mask-size: 100% 100%;
@@ -784,7 +784,22 @@ html[data-intro="run"] .emblem__stage {
 .emblem__el--slash { left: 24.8355%; top: 28.1250%; width: 50.9046%; height: 26.8914%; background-size: 196.4459% 371.8654%; background-position: 50.5863% 38.4702%; -webkit-mask-image: url("../img/mask-slash.png"); mask-image: url("../img/mask-slash.png"); }
 .emblem__el--word { left: 16.9408%; top: 59.7039%; width: 68.0921%; height: 8.4704%; background-size: 146.8599% 1180.5825%; background-position: 53.0928% 65.2291%; -webkit-mask-image: url("../img/mask-word.png"); mask-image: url("../img/mask-word.png"); }
 .emblem__el--swiss { left: 22.4507%; top: 68.6678%; width: 55.0987%; height: 4.5230%; background-size: 181.4925% 2210.9091%; background-position: 50.0000% 71.9208%; -webkit-mask-image: url("../img/mask-swiss.png"); mask-image: url("../img/mask-swiss.png"); }
-.emblem__el--cross { left: 46.3816%; top: 73.6020%; width: 7.7303%; height: 7.7303%; background-size: 1293.6170% 1293.6170%; background-position: 50.2674% 79.7683%; -webkit-mask-image: url("../img/mask-cross.png"); mask-image: url("../img/mask-cross.png"); }
+
+/* Bohrkrone, die sich beim Darüberfahren mit der Maus dreht. Sie liegt über dem
+   ruhenden Bild und deckt dessen Ring ganz ab; die Mitte mit der Schrift bleibt stehen. */
+.emblem__spin {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.emblem__spin.is-spinning {
+  display: block;
+}
 
 /* Lichtpunkt an der Schnittspitze */
 .emblem__glint {
@@ -823,7 +838,8 @@ html[data-intro="pending"] .hero__cutline {
 }
 
 /* Ablauf auf Laptop und Tablet: Logo zuerst allein in der Mitte, Text und Leistungen erscheinen danach */
-html[data-intro-stage] .emblem__ring-blur {
+html[data-intro-stage] .emblem__ring-blur,
+.emblem__spin .emblem__ring-blur {
   display: block;
   inset: 0;
   background-image: url("../img/emblem-ring-blur.webp");

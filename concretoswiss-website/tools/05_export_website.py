@@ -4,10 +4,11 @@
 Eingang : <work>/emblem_up_shift.png (Schritt 1), <work>/out/ (Schritte 2 und 3),
           <work>/tex/ (Schritt 4)
 Ausgang : im Website-Ordner (Standard: Ordner oberhalb von tools/)
-  logo/concretoswiss-emblem-freigestellt.png   1216 x 1216, transparent
-  assets/img/emblem-1216.webp, -608, -192       freigestelltes Emblem
+  logo/concretoswiss-emblem-freigestellt.png   1216 x 1216, transparent, ohne Schweizer Flagge
+  logo/concretoswiss-emblem-freigestellt-mit-flagge.png   dasselbe mit der Flagge des Originals
+  assets/img/emblem-1216.webp, -608, -192       freigestelltes Emblem ohne Flagge
   assets/img/emblem-ring-blur.webp              Metallring mit Bewegungsunschärfe (30°)
-  assets/img/emblem-core.webp                   Betonmitte ohne Schrift (r <= 463)
+  assets/img/emblem-core.webp                   Betonmitte ohne Schrift und ohne Flagge (r <= 463)
   assets/img/mask-<ebene>.png                   Bildmasken (Graustufe + Alpha)
   assets/img/beton-*.webp, kosmetik-*.webp      Texturen und kleinere Varianten
   assets/img/grain.png                          kachelbares Korn (160 x 160)
@@ -24,10 +25,31 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
 S, C, R = 1216, 608.0, 605.38      # Kantenlänge, Kreismitte, gemessener Radius (2x)
-LAYERS = ['g', 't', 'slash', 'word', 'swiss', 'cross']
+LAYERS = ['g', 't', 'slash', 'word', 'swiss']    # die Flagge (Ebene cross aus Schritt 2) entfällt
 LANCZOS = Image.Resampling.LANCZOS
+FLAG = (566, 897, 656, 987)          # Schweizer Flagge unter SWISS: x0, y0, x1, y1 im 1216er-Raster
+
+
+def ohne_flagge(rgb):
+    """Ersetzt die Schweizer Flagge durch Beton und Geröll aus der Umgebung.
+
+    Die linke Hälfte der Lücke kommt aus dem Bereich 105 px weiter links, die rechte aus dem
+    Bereich 105 px weiter rechts, beide 3 px höher, weil der Kraterrand zur Seite hin ansteigt.
+    Naht in der Mitte und Rand sind weich. Der Rand schliesst den dunklen Schatten der Flagge ein.
+    """
+    x0, y0, x1, y1 = FLAG
+    src = rgb.astype(np.float32)
+    m = np.zeros((S, S), np.float32)
+    m[y0 - 2:y1 + 8, x0 - 14:x1 + 16] = 1
+    m = np.clip((ndi.gaussian_filter(m, 5.0) - 0.02) / 0.96, 0, 1)[..., None]
+    seam = np.clip((np.arange(S, dtype=np.float32) - ((x0 + x1) / 2 - 8)) / 16, 0, 1)[None, :, None]
+    left = ndi.shift(src, (3, 105, 0), order=1, mode='nearest')     # Pixel von (x - 105, y - 3)
+    right = ndi.shift(src, (3, -105, 0), order=1, mode='nearest')   # Pixel von (x + 105, y - 3)
+    donor = left * (1 - seam) + right * seam
+    return np.clip(src * (1 - m) + donor * m, 0, 255).round().astype(np.uint8)
 
 
 def main():
@@ -45,11 +67,17 @@ def main():
     rad = np.sqrt((xx + 0.5 - C) ** 2 + (yy + 0.5 - C) ** 2)
 
     # ---- freigestelltes Emblem: Schnitt 0.8 px innerhalb der schwarzen Kante, ca. 1 px Kantenglättung
-    orig = np.asarray(Image.open(work / 'emblem_up_shift.png').convert('RGB'))
+    orig_flagge = np.asarray(Image.open(work / 'emblem_up_shift.png').convert('RGB'))
+    orig = ohne_flagge(orig_flagge)
     alpha = np.clip((R - 0.8) - rad + 0.5, 0, 1)
-    rgba = np.dstack([orig, (alpha * 255).round().astype(np.uint8)])
-    rgba[alpha == 0, :3] = 0                 # transparente Pixel schwarz: kleinere Dateien, keine Farbsäume
-    im = Image.fromarray(rgba)
+
+    def freistellen(rgb):
+        rgba = np.dstack([rgb, (alpha * 255).round().astype(np.uint8)])
+        rgba[alpha == 0, :3] = 0             # transparente Pixel schwarz: kleinere Dateien, keine Farbsäume
+        return Image.fromarray(rgba)
+
+    im = freistellen(orig)
+    freistellen(orig_flagge).save(logo_dir / 'concretoswiss-emblem-freigestellt-mit-flagge.png', optimize=True)
     im.save(img_dir / 'emblem-1216.webp', quality=88, method=6)
     im.resize((608, 608), LANCZOS).save(img_dir / 'emblem-608.webp', quality=88, method=6)
     im.resize((192, 192), LANCZOS).save(img_dir / 'emblem-192.webp', quality=90, method=6)
@@ -74,7 +102,7 @@ def main():
     Image.fromarray(blur).save(img_dir / 'emblem-ring-blur.webp', quality=80, method=6)
 
     # ---- Betonmitte, auf r <= 464 zugeschnitten
-    cen = np.asarray(Image.open(work / 'out/center_synth.png').convert('RGB'))
+    cen = ohne_flagge(np.asarray(Image.open(work / 'out/center_synth.png').convert('RGB')))
     a2 = np.clip(463 - rad + 0.5, 0, 1)
     r0, r1 = int(C - 464), int(C + 464)
     c_rgba = np.dstack([cen, (a2 * 255).round().astype(np.uint8)])[r0:r1, r0:r1]

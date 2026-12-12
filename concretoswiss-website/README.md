@@ -20,7 +20,7 @@ assets/css/styles.css    Farben, Layout, Zustände der Animationen
 assets/js/main.js        Logoanimation, Leistungswahl, Materialansicht, Anfrage
 assets/img/              Emblem, Bildmasken, Betontexturen
 assets/icons/            Favicon und App-Icons
-logo/                    freigestelltes Emblem als transparentes PNG (1216 × 1216 px)
+logo/                    freigestelltes Emblem als transparentes PNG (1216 × 1216 px), ohne und mit Flagge
 tools/                   Skripte, mit denen Emblem, Masken und Texturen entstanden sind
 ```
 
@@ -65,7 +65,7 @@ Die Seite ist während der Animation bedienbar.
 | 0,84–1,14 s | Der diagonale Strich zieht sich von links unten nach rechts oben durch das Emblem. |
 | 1,08–1,28 s | Das T kommt von rechts und rastet ein. |
 | 1,28–1,42 s | Das Emblem zittert zweimal leicht (höchstens 2 px, 140 ms). |
-| 1,36–1,76 s | CONCRETO, SWISS und das Schweizerkreuz erscheinen. |
+| 1,36–1,70 s | CONCRETO und SWISS erscheinen. |
 | 1,70–1,80 s | Übergabe an das statische Originalbild, das danach scharf und ruhig stehen bleibt. |
 
 ### Laptop und Tablet (rund 6 s)
@@ -75,7 +75,7 @@ Gilt ab 720 px Breite und 500 px Höhe. Überschrift, Leistungen und Button ersc
 | Zeit | Ablauf |
 | --- | --- |
 | 0–2,5 s | Das Logo erscheint allein in der Mitte. Die Bohrkrone dreht ohne Schrift schnell (5 Umdrehungen pro Sekunde, die Zähne sind durch Bewegungsunschärfe verwischt) und bremst ab 1,2 s weich bis zum Stillstand ab. Dabei werden die Zähne wieder scharf. In der Mitte ist dunkler Beton. |
-| 2,26–3,52 s | G, Strich, T, zweifaches Zittern, CONCRETO, SWISS und Schweizerkreuz, genau wie auf dem Handy, nur 1,72 s später. |
+| 2,26–3,52 s | G, Strich, T, zweifaches Zittern, CONCRETO und SWISS, genau wie auf dem Handy, nur 1,72 s später. |
 | 3,56–4,12 s | Einprägen: Das Logo hebt sich kurz an und drückt sich in die Seite. Beim Aufprall entsteht die runde Vertiefung, das Logo bleibt erhaben darin. |
 | 4,28–5,23 s | Das Logo gleitet weich nach rechts an seinen Platz. |
 | 4,80–5,96 s | Die Überschrift erscheint, die Leistungen gehen mit einem Schnitt im Winkel des Emblems (27,4°) auf, zuletzt erscheint der Button «Projekt anfragen». |
@@ -85,7 +85,19 @@ Gilt ab 720 px Breite und 500 px Höhe. Überschrift, Leistungen und Button ersc
 - Ist die Seite im Hintergrund geöffnet, wartet die Animation, bis sie sichtbar wird.
 - Lädt das Skript nicht, ist nach spätestens 2,5 s alles sichtbar.
 
-Die Ebenen sind keine Nachzeichnungen. Jede Ebene zeigt das Originalemblem durch eine eigene Bildmaske (`assets/img/mask-*.png`). G, Strich und T sehen deshalb exakt wie im Original aus. Die Betonmitte ohne Schrift (`emblem-core.webp`) ist nur während der Animation sichtbar. Für die schnelle Drehung gibt es zusätzlich den Ring mit Bewegungsunschärfe (`emblem-ring-blur.webp`, über 30° gemittelt, also über einen Zahn). Er wird nur auf Laptop und Tablet geladen.
+Die Ebenen sind keine Nachzeichnungen. Jede Ebene zeigt das Originalemblem durch eine eigene Bildmaske (`assets/img/mask-*.png`). G, Strich und T sehen deshalb exakt wie im Original aus. Die Betonmitte ohne Schrift (`emblem-core.webp`) ist nur während der Animation sichtbar. Für die schnelle Drehung gibt es zusätzlich den Ring mit Bewegungsunschärfe (`emblem-ring-blur.webp`, über 30° gemittelt, also über einen Zahn). Er wird nur auf Laptop und Tablet sowie für die Drehung mit der Maus geladen.
+
+Die Schweizer Flagge unter SWISS ist aus dem Logo entfernt, auf der Website, in den Icons und in `logo/concretoswiss-emblem-freigestellt.png`. An ihrer Stelle setzen sich Beton und Geröll aus der Umgebung fort (Schritt 05 in `tools/`). Die Fassung mit Flagge liegt unverändert als `logo/concretoswiss-emblem-freigestellt-mit-flagge.png` daneben.
+
+### Drehung beim Darüberfahren
+
+Liegt die Maus auf dem Logo im Einstieg, dreht sich die Bohrkrone so schnell wie in der Animation (5 Umdrehungen pro Sekunde, mit Bewegungsunschärfe). Die Schrift bleibt dabei stehen.
+
+- Die Krone läuft in 0,6 s hoch und dreht weiter, solange die Maus auf dem Logo liegt.
+- Beim Verlassen bremst sie in 1,1 bis 1,7 s weich ab und hält genau in der Ausgangslage, damit Licht und Zähne wieder zum Bild passen. Auch kurzes Darüberfahren löst einen ganzen Lauf aus.
+- Kehrt die Maus während des Abbremsens zurück, läuft die Krone aus der aktuellen Drehzahl wieder hoch.
+- Nur mit Maus oder Trackpad. Auf Handy und Tablet ohne Maus gibt es kein Darüberfahren, dort bleibt alles wie bisher.
+- Während der Einstiegsanimation und bei «Bewegung reduzieren» dreht sich nichts.
 
 ## Farben und Schrift
 
@@ -97,7 +109,7 @@ Die Farben sind aus dem Emblem abgeleitet:
 | Flächen (Betongrau) | `#1f1e1d`, `#2a2827`, Beton `#59524f` |
 | Details (Stahlsilber) | `#b3aca9`, hell `#ddd8d6` |
 | Text | `#f7f5f4`, gedämpft `#bdb6b2` |
-| Wichtigster Button (Rot des Schweizerkreuzes) | `#d0161d`, Hover `#b31217` |
+| Wichtigster Button (Rot der Linien neben SWISS) | `#d0161d`, Hover `#b31217` |
 
 Schrift ist durchgehend Arial; als Ersatz dienen Liberation Sans, Arimo und Helvetica. Die schräge Schnittkante zwischen G und T kehrt als Detail wieder: abgeschrägte Ecken an Buttons und Materialansicht, Schnittmarken vor den Leistungen und eine Schnittlinie durch den Einstiegsbereich. Der Winkel entspricht dem Strich im Emblem (27,4°).
 
@@ -110,8 +122,9 @@ Verwendet sind nur Angaben aus der Instagram-Bio und dem Flyer. Aus der Bio stam
 Geprüft in Chromium (Playwright) auf 390 × 664 px mit Touch-Emulation, ergänzt um Laptop (1440 × 900, 1366 × 657) und Tablet (820 × 1180, 744 × 1133, 1024 × 768):
 
 - Logoanimation auf dem Handy: Reihenfolge und Zeiten wie oben, Gesamtdauer 1,8 s, Zittern höchstens 1,86 px während rund 140 ms. Danach steht das statische Bild ohne Transformation und Filter. Mit «Bewegung reduzieren» erscheint sofort das fertige Logo.
-- Handy unverändert gegenüber der Version vor dem neuen Einstieg, 7 von 7 Prüfpunkten bestanden: dieselben 19 Animationen mit identischen Zeiten und Werten, 18 Zwischenbilder der Animation pixelgleich (390 × 844, doppelte Auflösung), ganze Seite pixelgleich auf 390 × 844, 844 × 390 und 360 × 640.
+- Handy bis auf die entfernte Flagge unverändert, 8 von 8 Prüfpunkten bestanden. Verglichen wurde mit der vorherigen Version, in der die Flagge ausgeblendet ist: Nur die Animation der Flagge entfällt, die übrigen 18 Animationen haben identische Zeiten und Werte, 18 Zwischenbilder der Animation sind pixelgleich (390 × 844, doppelte Auflösung), die ganze Seite ist pixelgleich auf 390 × 844, 844 × 390 und 360 × 640.
 - Neuer Einstieg auf Laptop und Tablet, 29 von 29 Prüfpunkten bestanden: Logo zuerst allein in der Mitte; 5 Umdrehungen pro Sekunde mit verwischten Zähnen; bis 2 s keine Schrift; nach 2,5 s Stillstand mit scharfen Zähnen; Aufbau der Schrift identisch zum Handy, nur 1,72 s später; Vertiefung entsteht erst beim Aufprall; Gleiten nach rechts mit genauer Landung am Platz; Logo und Überschrift überdecken sich nie; Endzustand identisch zur Seite ohne Animation; Überspringen per Taste, Mausrad und Klick; zweiter Aufruf, Bewegungsreduktion, Direktlink, Öffnen im Hintergrund, Seite ohne Skript und gesperrter Sitzungsspeicher; zwei Spalten mit einzeiligen Leistungen auf allen Tablet- und Laptopgrössen oben; Handy quer bleibt beim bisherigen Ablauf.
+- Drehung beim Darüberfahren, 22 von 22 Prüfpunkten bestanden: startet sofort, aber nicht in den Ecken ausserhalb des runden Logos; 5 Umdrehungen pro Sekunde mit verwischten Zähnen; Mitte und Schrift bleiben pixelgleich stehen; dreht weiter, solange die Maus auf dem Logo liegt; bremst ohne Sprung in der Drehzahl in 1,1 bis 1,8 s ab und hält genau in der Ausgangslage, danach ist das Logo pixelgleich wie vorher; kurzes Darüberfahren und Zurückkehren während des Auslaufs; keine Drehung bei Bewegungsreduktion, während des Einstiegs und auf Handy und Tablet mit Touch. Zusätzlich in einer Vorschau-Datei mit eingebetteten Bildern geprüft.
 - Aufklappbare Leistungen im Einstieg, 25 von 25 Prüfpunkten bestanden: weiches Auf- und Zuklappen per Tippen, Enter und Leertaste, jeweils eine Leistung offen, auch nach schnellem Doppeltippen ein sauberer Endzustand, Unterkategorien vollständig, «… anfragen» und «Materialbeispiel ansehen» funktionieren, Überschrift und Logo bleiben am Desktop ruhig, sofortiges Aufklappen bei Bewegungsreduktion, Aufklappen ohne JavaScript.
 - Ablauf auf dem Handy, 30 von 30 Prüfpunkten bestanden: Button vor dem Logo und im ersten Bildschirm; Bedienung während der Animation; Leistungswahl per Tippen und per Tastatur; Regler per Ziehen, Tippen und Tasten, senkrechtes Wischen scrollt die Seite; Übernahme der Leistung in die Anfrage; Fehlermeldungen bei leeren Feldern; vollständiger Mailentwurf mit Betreff, Leistung, Projektort und Beschreibung; Kopieren der Adresse; sichtbarer Fokus und logische Tab-Reihenfolge.
 - Kein waagrechtes Scrollen, keine Konsolenfehler, Darstellung ohne JavaScript.

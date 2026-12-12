@@ -1,6 +1,7 @@
 /* =========================================================
    T&G ConcretoSwiss – Interaktionen
    1. Einstiegsanimation des Emblems (WAAPI, Bildmasken)
+      Bohrkrone dreht beim Darüberfahren
       Aufklappbare Leistungen im Einstieg (Unterkategorien)
    2. Leistungswahl mit Materialansicht
    3. Vorher-Nachher-Regler (Betonkosmetik)
@@ -18,6 +19,7 @@
   const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
   const EASE_DRAWER = 'cubic-bezier(0.32, 0.72, 0, 1)';
   const EMAIL = 'concretoswiss@gmail.com';
+  const RING_BLUR = 'assets/img/emblem-ring-blur.webp';
 
   const $ = (selector, context = document) => context.querySelector(selector);
   const $$ = (selector, context = document) => Array.from(context.querySelectorAll(selector));
@@ -64,8 +66,8 @@
      1. Einstiegsanimation
      Handy: Ring dreht und bremst ab, G gleitet ein, Schnitt läuft
      von links unten nach rechts oben, T rastet ein (zweifaches
-     Zittern, max. 2 px, 140 ms), danach Schriftzug, SWISS und
-     Schweizerkreuz. Gesamtdauer rund 1,8 s.
+     Zittern, max. 2 px, 140 ms), danach Schriftzug und SWISS.
+     Gesamtdauer rund 1,8 s.
      Laptop und Tablet: Das Logo erscheint allein in der Mitte. Die
      Bohrkrone dreht zuerst 2,5 s schnell und ohne Schrift, danach
      folgt derselbe Aufbau wie auf dem Handy. Dann prägt sich das
@@ -110,9 +112,9 @@
 
     const sources = [
       'assets/img/emblem-core.webp',
-      ...['g', 't', 'slash', 'word', 'swiss', 'cross'].map((key) => `assets/img/mask-${key}.png`),
+      ...['g', 't', 'slash', 'word', 'swiss'].map((key) => `assets/img/mask-${key}.png`),
     ];
-    if (staged) sources.push('assets/img/emblem-ring-blur.webp');
+    if (staged) sources.push(RING_BLUR);
 
     Promise.all([imageReady(img), ...sources.map(preload)]).then(() => {
       window.clearTimeout(loadTimeout);
@@ -194,16 +196,12 @@
         { transform: 'translate3d(0, 0, 0)' },
       ], { delay: 1280 + shift, duration: 140, easing: 'linear', fill: 'none' });
 
-      // 5. CONCRETO SWISS und Schweizerkreuz erscheinen
+      // 5. CONCRETO und SWISS erscheinen
       run(part('el--word'), [
         { opacity: 0, transform: 'translateY(12%)' },
         { opacity: 1, transform: 'translateY(0)' },
       ], { delay: 1360 + shift, duration: 300, easing: EASE_OUT });
       run(part('el--swiss'), [{ opacity: 0 }, { opacity: 1 }], { delay: 1430 + shift, duration: 270, easing: 'ease-out' });
-      run(part('el--cross'), [
-        { opacity: 0, transform: 'scale(0.92)' },
-        { opacity: 1, transform: 'scale(1)' },
-      ], { delay: 1500 + shift, duration: 260, easing: EASE_OUT });
 
       // Übergabe an das unveränderte Originalbild: scharf und ruhig
       return run(img, [{ opacity: 0 }, { opacity: 1 }], { delay: 1700 + shift, duration: 100, easing: 'linear' });
@@ -349,6 +347,160 @@
         window.removeEventListener('resize', onResize);
         window.removeEventListener('scroll', onScroll);
       });
+    }
+  }
+
+  /* -------------------------------------------------------
+     Bohrkrone dreht beim Darüberfahren
+     Liegt die Maus auf dem Logo, läuft die Bohrkrone so schnell
+     wie im Einstieg (5 Umdrehungen pro Sekunde). Die Schrift
+     bleibt dabei stehen. Beim Verlassen bremst sie weich ab und
+     hält genau in der Ausgangslage, damit Licht und Zähne wieder
+     zum Bild passen. Nur mit Maus oder Trackpad, nicht während
+     des Einstiegs und nicht bei reduzierter Bewegung.
+     ------------------------------------------------------- */
+  function initEmblemSpin() {
+    const emblem = $('[data-emblem]');
+    const spin = emblem && $('.emblem__spin', emblem);
+    const img = emblem && $('.emblem__img', emblem);
+    if (!spin || !img) return;
+
+    const ring = $('.emblem__ring', spin);
+    const blur = $('.emblem__ring-blur', spin);
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    const SPEED = 1.8;          // Grad pro ms, wie im Einstieg
+    const RAMP = 600;           // ms bis zur vollen Drehzahl
+    const BRAKE_MIN = 1100;     // ms Auslauf, mindestens
+    const smooth = (x) => x * x * (3 - 2 * x);
+    const clamp = (value) => Math.min(1, Math.max(0, value));
+
+    let ready = null;
+    let hovering = false;
+    let state = 'idle';         // idle, up (beschleunigt oder läuft), brake
+    let angle = 0;              // Grad, 0 bis 360
+    let speed = 0;              // Grad pro ms
+    let ramp = 0;               // Fortschritt der Beschleunigung, 0 bis 1
+    let brake = null;
+    let frame = 0;
+    let last = 0;
+
+    const introBusy = () => {
+      const intro = root.getAttribute('data-intro');
+      return intro !== null && intro !== 'done';
+    };
+
+    const prepare = () => {
+      if (!ready) {
+        ready = Promise.all([imageReady(img), preload(RING_BLUR)]).then(() => true, () => false);
+      }
+      return ready;
+    };
+
+    // Unschärfe wie im Einstieg: Ab rund einem Drittel der Drehzahl verschwimmen die Zähne.
+    const render = () => {
+      const r = speed / SPEED;
+      spin.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+      ring.style.opacity = String(clamp((0.336 - r) / 0.192));
+      blur.style.opacity = String(clamp((r - 0.042) / 0.16));
+    };
+
+    const stop = () => {
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      state = 'idle';
+      angle = 0;
+      speed = 0;
+      ramp = 0;
+      brake = null;
+      spin.classList.remove('is-spinning');
+      spin.style.transform = '';
+    };
+
+    // Auslauf mit Ease-out (kubisch): Anfangsdrehzahl ohne Sprung, Halt auf einer vollen Umdrehung
+    const startBrake = (now) => {
+      const distance = Math.ceil((angle + (SPEED * BRAKE_MIN) / 3) / 360) * 360 - angle;
+      brake = { start: now, from: angle, distance, duration: (3 * distance) / SPEED };
+      state = 'brake';
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(now - last, 40);
+      last = now;
+      if (state === 'up') {
+        ramp = Math.min(1, ramp + dt / RAMP);
+        speed = SPEED * smooth(ramp);
+        angle = (angle + speed * dt) % 360;
+        // Auch bei kurzem Darüberfahren läuft die Krone erst ganz hoch und dann aus
+        if (!hovering && ramp >= 1) startBrake(now);
+      } else if (state === 'brake') {
+        const u = Math.min(1, (now - brake.start) / brake.duration);
+        const k = 1 - u;
+        angle = brake.from + brake.distance * (1 - k * k * k);
+        speed = ((3 * brake.distance) / brake.duration) * k * k;
+        if (u >= 1) {
+          stop();
+          return;
+        }
+      }
+      render();
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    const spinUp = () => {
+      if (state === 'brake') {
+        // Läuft noch aus: von der aktuellen Drehzahl aus wieder hochfahren
+        const target = speed / SPEED;
+        let lo = 0;
+        let hi = 1;
+        for (let i = 0; i < 20; i += 1) {
+          const mid = (lo + hi) / 2;
+          if (smooth(mid) < target) lo = mid;
+          else hi = mid;
+        }
+        ramp = lo;
+        angle %= 360;
+        brake = null;
+        state = 'up';
+        return;
+      }
+      if (state !== 'idle') return;
+      spin.style.setProperty('--emblem', `url("${img.currentSrc || img.src}")`);
+      state = 'up';
+      ramp = 0;
+      speed = 0;
+      angle = 0;
+      render();
+      spin.classList.add('is-spinning');
+      last = performance.now();
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    const onEnter = (event) => {
+      if (event.pointerType === 'touch' || !hoverQuery.matches || prefersReduced() || introBusy()) return;
+      hovering = true;
+      prepare().then((ok) => {
+        if (ok && hovering && !introBusy()) spinUp();
+      });
+    };
+
+    img.addEventListener('pointerenter', onEnter);
+    // Endet der Einstieg, während die Maus schon auf dem Logo liegt
+    img.addEventListener('pointermove', (event) => {
+      if (!hovering || state === 'idle') onEnter(event);
+    });
+    img.addEventListener('pointerleave', () => {
+      hovering = false;
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        hovering = false;
+        stop();
+      }
+    });
+    if (hoverQuery.matches) {
+      // Bilder für die Drehung vorbereiten, sobald die Seite geladen ist
+      window.addEventListener('load', prepare, { once: true });
     }
   }
 
@@ -1151,6 +1303,7 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   initIntro();
+  initEmblemSpin();
   initHeroServices();
   initServices();
   initRequest();
