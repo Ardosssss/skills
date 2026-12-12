@@ -26,14 +26,27 @@ tools/                   Skripte, mit denen Emblem, Masken und Texturen entstand
 
 ## Seite und Bedienung
 
-1. **Einstieg:** Überschrift «Beton ist unser Element.», darunter die drei Leistungen und der rote Button «Projekt anfragen», rechts das Emblem. Auf dem Handy steht der Button vor dem Logo. Ein Tipp auf eine Leistung springt zur Materialansicht und wählt diese Leistung aus.
+1. **Einstieg:** Überschrift «Beton ist unser Element.», darunter die drei Leistungen und der rote Button «Projekt anfragen», rechts das Emblem. Auf dem Handy steht der Button vor dem Logo. Jede Leistung lässt sich aufklappen und zeigt ihre Unterkategorien (siehe unten). Es ist jeweils eine Leistung offen. Darunter führt «… anfragen» direkt zur Anfrage mit vorgewählter Leistung, «Materialbeispiel ansehen» zur Materialansicht. Auf breiten Bildschirmen bleiben Überschrift und Logo beim Aufklappen ruhig stehen.
 2. **«Was braucht Ihr Projekt?»:** Drei wählbare Leistungen (Tab-Liste: Pfeiltasten, Pos1 und Ende) und eine grosse Materialansicht mit der Kennzeichnung «Materialbeispiel».
    - Rückbau: Ein abgegrenztes Betonsegment löst sich aus der Fläche und gibt die Öffnung frei.
    - Diamanttechnik: Eine diagonale Schnittlinie läuft durch den Beton, die Kanten gehen wenige Pixel auseinander.
    - Betonkosmetik: Vorher-Nachher-Regler über dieselbe Betonprobe (Ziehen, Tippen, Pfeiltasten, Bild auf/ab, Pos1, Ende). Senkrechtes Wischen scrollt weiterhin die Seite.
+   - Unter der Materialansicht stehen dieselben Unterkategorien wie im Einstieg.
    - Der Button «… anfragen» übernimmt die Leistung in die Anfrage und springt dorthin.
 3. **Anfrage:** Leistung (Mehrfachauswahl), Projektort und kurze Beschreibung. «Anfrage im E-Mail-Programm öffnen» erstellt einen vorausgefüllten Entwurf an concretoswiss@gmail.com. Die Website überträgt keine Daten: Der Entwurf entsteht im E-Mail-Programm der Besucherin oder des Besuchers. Falls sich kein Programm öffnet, lässt sich der Entwurf erneut öffnen oder als Text kopieren. Die Adresse steht zusätzlich sichtbar daneben und lässt sich kopieren.
-4. **Ohne JavaScript** sind alle drei Leistungsbeschreibungen sichtbar, das Logo erscheint fertig und das Formular nutzt den einfachen Mailto-Versand des Browsers.
+4. **Ohne JavaScript** lassen sich die Leistungen im Einstieg trotzdem aufklappen (HTML-Element `details`), alle drei Leistungsbeschreibungen sind sichtbar, das Logo erscheint fertig und das Formular nutzt den einfachen Mailto-Versand des Browsers.
+
+### Leistungen und Unterkategorien
+
+Die Unterkategorien stammen aus der linken Spalte des Flyers. Die rechte Spalte «Montage & Renovation» ist bewusst nicht übernommen.
+
+| Leistung | Unterkategorien |
+| --- | --- |
+| Rückbau | Rückbau & Demontage |
+| Diamanttechnik | Kernbohrungen, Betontrennen, Schlitzarbeiten |
+| Betonkosmetik | Betonkosmetik, Betonsanierung, Schleifen & Bearbeiten |
+
+Die Zuordnung zu den drei Leistungen steht in `index.html` an zwei Stellen: in der Liste im Einstieg (`hero__sublist`) und in den Leistungsbereichen (`panel__list`).
 
 ## Logoanimation
 
@@ -67,13 +80,14 @@ Schrift ist durchgehend Arial; als Ersatz dienen Liberation Sans, Arimo und Helv
 
 ## Inhalte
 
-Verwendet sind nur Angaben aus der Instagram-Bio: Name, «Beton ist unser Element.», die drei Leistungen, «Präzision im Handwerk», die E-Mail-Adresse und der Instagram-Name. Alle Bilder ausser dem Logo und den daraus abgeleiteten Icons sind eigens erstellt (siehe `tools/`). Adresse, Telefonnummer, Referenzen, Preise oder Fristen sind nicht angegeben, weil sie nicht bestätigt sind.
+Verwendet sind nur Angaben aus der Instagram-Bio und dem Flyer. Aus der Bio stammen Name, «Beton ist unser Element.», die drei Leistungen, «Präzision im Handwerk», die E-Mail-Adresse und der Instagram-Name. Aus dem Flyer stammen die sieben Unterkategorien mit ihren Kurzbeschreibungen (linke Spalte). Alle Bilder ausser dem Logo und den daraus abgeleiteten Icons sind eigens erstellt (siehe `tools/`). Adresse, Telefonnummer, Referenzen, Preise oder Fristen sind nicht angegeben, weil sie nicht bestätigt sind.
 
 ## Durchgeführte Prüfungen
 
 Geprüft in Chromium (Playwright) auf 390 × 664 px mit Touch-Emulation, ergänzt um 1440 × 900 px:
 
 - Logoanimation: Reihenfolge und Zeiten wie oben, Gesamtdauer 1,8 s, Zittern höchstens 1,86 px während rund 140 ms. Danach steht das statische Bild ohne Transformation und Filter. Mit «Bewegung reduzieren» erscheint sofort das fertige Logo.
+- Aufklappbare Leistungen im Einstieg, 25 von 25 Prüfpunkten bestanden: weiches Auf- und Zuklappen per Tippen, Enter und Leertaste, jeweils eine Leistung offen, auch nach schnellem Doppeltippen ein sauberer Endzustand, Unterkategorien vollständig, «… anfragen» und «Materialbeispiel ansehen» funktionieren, Überschrift und Logo bleiben am Desktop ruhig, sofortiges Aufklappen bei Bewegungsreduktion, Aufklappen ohne JavaScript.
 - Ablauf auf dem Handy, 30 von 30 Prüfpunkten bestanden: Button vor dem Logo und im ersten Bildschirm; Bedienung während der Animation; Leistungswahl per Tippen und per Tastatur; Regler per Ziehen, Tippen und Tasten, senkrechtes Wischen scrollt die Seite; Übernahme der Leistung in die Anfrage; Fehlermeldungen bei leeren Feldern; vollständiger Mailentwurf mit Betreff, Leistung, Projektort und Beschreibung; Kopieren der Adresse; sichtbarer Fokus und logische Tab-Reihenfolge.
 - Kein waagrechtes Scrollen, keine Konsolenfehler, Darstellung ohne JavaScript.
 
@@ -83,7 +97,9 @@ Nicht geprüft: echte Geräte (iPhone mit Safari, Android mit Chrome), Firefox u
 
 - **Impressum und Datenschutzerklärung** fehlen noch, weil dafür bestätigte Angaben nötig sind (vollständiger Firmenname, Rechtsform, Adresse, allenfalls UID). Beides sollte vor der Veröffentlichung ergänzt werden.
 - **«Präzision im Handwerk»:** In der Bio steht «Präzision in Handwerk». Auf der Website ist die sprachlich korrigierte Form verwendet; bitte bestätigen.
-- **Leistungstexte:** Die Texte zu den drei Leistungen beschreiben allgemein, wofür die Leistung passt. Bitte prüfen, ob sie zum tatsächlichen Angebot passen.
+- **Zuordnung der Unterkategorien:** Der Flyer gruppiert nach «Betontechnik, Rückbau, Sanierung», die Website nach den drei Leistungen aus der Bio. Betonsanierung sowie Schleifen & Bearbeiten stehen deshalb unter Betonkosmetik. Bitte bestätigen oder umstellen.
+- **Leistungstexte:** Die Einleitungen «Passt, wenn …» beschreiben allgemein, wofür die Leistung passt. Bitte prüfen, ob sie zum tatsächlichen Angebot passen.
+- **Leitsatz:** Der Flyer schliesst mit «Präzision am Beton.», die Website zeigt oben «Präzision im Handwerk». Falls gewünscht, lässt sich der Leitsatz des Flyers übernehmen.
 - **Rot** markiert den Button «Projekt anfragen» im Einstieg und den Button, der den Mailentwurf öffnet. Beide gehören zur Hauptaktion Projektanfrage. Soll Rot nur einmal vorkommen, lässt sich der zweite Button auf Stahlsilber umstellen.
 - **Hosting über HTTPS:** Das Kopieren in die Zwischenablage nutzt dort die moderne Schnittstelle; ohne HTTPS greift ein Ersatzweg.
 - **Nach dem Aufschalten:** Vorschaubild für geteilte Links (`og:image`) und kanonische Adresse brauchen die endgültige Domain und sind deshalb noch nicht gesetzt.

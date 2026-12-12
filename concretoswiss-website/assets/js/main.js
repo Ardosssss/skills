@@ -1,6 +1,7 @@
 /* =========================================================
    T&G ConcretoSwiss – Interaktionen
    1. Einstiegsanimation des Emblems (WAAPI, Bildmasken)
+      Aufklappbare Leistungen im Einstieg (Unterkategorien)
    2. Leistungswahl mit Materialansicht
    3. Vorher-Nachher-Regler (Betonkosmetik)
    4. Projektanfrage als E-Mail-Entwurf
@@ -175,6 +176,115 @@
       handover.finished.then(finish, () => {});
       window.setTimeout(finish, 2600);
     }
+  }
+
+  /* -------------------------------------------------------
+     Leistungen im Einstieg: aufklappbare Unterkategorien
+     Grundlage ist <details>/<summary>, das auch ohne
+     JavaScript funktioniert. Das Skript ergänzt weiches
+     Auf- und Zuklappen und hält jeweils eine Leistung offen.
+     ------------------------------------------------------- */
+  function initHeroServices() {
+    const items = $$('.hero__item');
+    if (!items.length) return;
+
+    const inner = $('.hero__inner');
+    const columns = [$('.hero__copy'), $('.hero__visual')];
+    const twoColumns = window.matchMedia('(min-width: 960px)');
+    const running = new Map();
+    let pinned = false;
+
+    // Breite Ansicht: Text und Logo bleiben beim Aufklappen an ihrem Platz,
+    // nur der Inhalt darunter wächst. Ohne Festhalten würde die zentrierte
+    // Textspalte nach oben rutschen.
+    const pin = () => {
+      if (pinned || !twoColumns.matches) return;
+      const top = inner.getBoundingClientRect().top;
+      const offsets = columns.map((el) => el.getBoundingClientRect().top - top);
+      columns.forEach((el, index) => {
+        el.style.alignSelf = 'start';
+        el.style.marginTop = `${offsets[index]}px`;
+      });
+      pinned = true;
+    };
+    const unpin = () => {
+      if (!pinned) return;
+      columns.forEach((el) => {
+        el.style.alignSelf = '';
+        el.style.marginTop = '';
+      });
+      pinned = false;
+    };
+    if (twoColumns.addEventListener) twoColumns.addEventListener('change', unpin);
+    else twoColumns.addListener(unpin);
+    window.addEventListener('resize', () => {
+      if (items.every((item) => !item.open)) unpin();
+    });
+
+    const setOpen = (item, open, smooth) => {
+      const content = $('.hero__sub', item);
+      const fromHeight = item.open ? content.getBoundingClientRect().height : 0;
+      const fromOpacity = item.open ? Number(getComputedStyle(content).opacity) : 0;
+      const previous = running.get(item);
+      if (previous) previous.cancel();
+
+      const finish = () => {
+        running.delete(item);
+        content.style.overflow = '';
+      };
+
+      if (open) {
+        item.classList.remove('is-closing');
+        item.open = true;
+        if (!smooth) return;
+        content.style.overflow = 'hidden';
+        const animation = content.animate([
+          { height: `${fromHeight}px`, opacity: fromOpacity },
+          { height: `${content.scrollHeight}px`, opacity: 1 },
+        ], { duration: 240, easing: EASE_OUT });
+        running.set(item, animation);
+        animation.onfinish = finish;
+        return;
+      }
+
+      if (!item.open) return;
+      const close = () => {
+        item.open = false;
+        item.classList.remove('is-closing');
+      };
+      if (!smooth) {
+        close();
+        return;
+      }
+      item.classList.add('is-closing');
+      content.style.overflow = 'hidden';
+      const animation = content.animate([
+        { height: `${fromHeight}px`, opacity: fromOpacity },
+        { height: '0px', opacity: 0 },
+      ], { duration: 200, easing: EASE_OUT });
+      running.set(item, animation);
+      animation.onfinish = () => {
+        finish();
+        close();
+      };
+    };
+
+    items.forEach((item) => {
+      // Das Skript schliesst die anderen Leistungen selbst, mit Animation.
+      item.removeAttribute('name');
+      $('summary', item).addEventListener('click', (event) => {
+        event.preventDefault();
+        pin();
+        const smooth = canAnimate && !prefersReduced();
+        const opening = !item.open || item.classList.contains('is-closing');
+        if (opening) {
+          items.forEach((other) => {
+            if (other !== item && other.open && !other.classList.contains('is-closing')) setOpen(other, false, smooth);
+          });
+        }
+        setOpen(item, opening, smooth);
+      });
+    });
   }
 
   /* -------------------------------------------------------
@@ -831,7 +941,10 @@
     });
 
     $$('[data-request]').forEach((button) => {
-      button.addEventListener('click', () => preselect(button.dataset.request));
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        preselect(button.dataset.request);
+      });
     });
 
     $$('[data-request-link]').forEach((link) => {
@@ -864,6 +977,7 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   initIntro();
+  initHeroServices();
   initServices();
   initRequest();
   initContact();

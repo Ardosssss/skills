@@ -403,16 +403,36 @@ p {
   border-top: 1px solid var(--c-line);
 }
 
+.hero__services > li {
+  border-bottom: 1px solid var(--c-line);
+}
+
+/* Aufklappbare Leistung: <details> mit <summary>, ohne JavaScript nativ bedienbar */
 .hero__service {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hero__service::-webkit-details-marker {
+  display: none;
+}
+
+.hero__service-row {
   display: grid;
   grid-template-columns: 27px minmax(0, 1fr) 18px;
   align-items: center;
   column-gap: 10px;
   min-height: 52px;
   padding: 8px 2px;
-  text-decoration: none;
-  border-bottom: 1px solid var(--c-line);
-  touch-action: manipulation;
+  transition: background-color 160ms ease;
+}
+
+.hero__service:active .hero__service-row {
+  background-color: rgba(221, 216, 214, 0.04);
 }
 
 .hero__service-text {
@@ -460,21 +480,123 @@ p {
   width: 18px;
   height: 18px;
   color: var(--c-steel-dim);
-  transition: transform 200ms var(--ease-out), color 200ms ease;
+  transition: transform 220ms var(--ease-out), color 200ms ease;
 }
 
 .hero__service .cut-mark {
   transition: color 200ms ease;
 }
 
+.hero__item[open]:not(.is-closing) .hero__service-arrow {
+  color: var(--c-silver);
+  transform: rotate(180deg);
+}
+
+.hero__item[open]:not(.is-closing) .hero__service .cut-mark {
+  color: var(--c-silver);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .hero__service:hover .hero__service-arrow {
+  .hero__service:hover .hero__service-arrow,
+  .hero__service:hover .cut-mark {
+    color: var(--c-silver);
+  }
+}
+
+/* Unterkategorien */
+.hero__sub-inner {
+  padding: 0 2px 16px 39px;
+}
+
+.hero__sublist {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 2px 0 0;
+  list-style: none;
+}
+
+.hero__subitem {
+  position: relative;
+  padding-left: 22px;
+}
+
+/* kurzer Schnitt im Winkel des Emblems als Aufzählungszeichen */
+.hero__subitem::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 13px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--c-steel);
+  transform: rotate(-27.4deg);
+}
+
+.hero__subname {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hero__subnote {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--c-text-muted);
+}
+
+.hero__subactions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  margin-top: 6px;
+}
+
+.hero__sublink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--c-text);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.hero__sublink--quiet {
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+
+.hero__sublink-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--c-steel);
+  transition: transform 200ms var(--ease-out), color 200ms ease;
+}
+
+.hero__sublink:active {
+  opacity: 0.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__sublink:hover {
+    color: var(--c-silver);
+  }
+
+  .hero__sublink:hover .hero__sublink-icon {
     color: var(--c-silver);
     transform: translateX(3px);
   }
 
-  .hero__service:hover .cut-mark {
-    color: var(--c-silver);
+  .hero__sublink--quiet:hover .hero__sublink-icon {
+    transform: translateY(2px);
   }
 }
 
@@ -846,7 +968,7 @@ html:not(.js) .panel + .panel {
 
 .panel__list {
   display: grid;
-  gap: 10px;
+  gap: 14px;
   margin: 18px 0 26px;
   padding: 0;
   list-style: none;
@@ -863,6 +985,19 @@ html:not(.js) .panel + .panel {
   width: 22px;
   height: 11px;
   margin-top: 0.42em;
+}
+
+.panel__item-name {
+  display: block;
+  font-weight: 700;
+}
+
+.panel__item-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--c-text-muted);
 }
 
 /* ---------- Materialansicht ---------- */
@@ -1659,7 +1794,8 @@ fieldset[aria-invalid="true"] .chip__body {
   .chip__body,
   .kos__knob,
   .material__replay,
-  .hero__service-arrow {
+  .hero__service-arrow,
+  .hero__sublink-icon {
     transition-property: color, background-color, border-color, opacity;
   }
 

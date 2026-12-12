@@ -75,25 +75,74 @@
 
           <ul class="hero__services" aria-label="Unsere Leistungen">
             <li>
-              <a class="hero__service" href="#panel-rueckbau" data-service-link="rueckbau">
-                <svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>
-                <span class="hero__service-text"><span class="hero__service-name">Rückbau</span><span class="sr-only">, </span><span class="hero__service-note">Bauteile entfernen</span></span>
-                <svg class="hero__service-arrow" aria-hidden="true"><use href="#i-down"/></svg>
-              </a>
+              <details class="hero__item" name="hero-leistungen" data-hero-service="rueckbau">
+                <summary class="hero__service">
+                  <span class="hero__service-row">
+                    <svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>
+                    <span class="hero__service-text"><span class="hero__service-name">Rückbau</span><span class="sr-only">, </span><span class="hero__service-note">Bauteile entfernen</span></span>
+                    <svg class="hero__service-arrow" aria-hidden="true"><use href="#i-down"/></svg>
+                  </span>
+                </summary>
+                <div class="hero__sub">
+                  <div class="hero__sub-inner">
+                    <ul class="hero__sublist" aria-label="Unterkategorien Rückbau">
+                      <li class="hero__subitem"><span class="hero__subname">Rückbau &amp; Demontage</span><span class="sr-only">: </span><span class="hero__subnote">Kontrolliert, sicher und effizient</span></li>
+                    </ul>
+                    <p class="hero__subactions">
+                      <a class="hero__sublink" href="#anfrage" data-request="Rückbau">Rückbau anfragen<svg class="hero__sublink-icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                      <a class="hero__sublink hero__sublink--quiet" href="#panel-rueckbau" data-service-link="rueckbau">Materialbeispiel ansehen<svg class="hero__sublink-icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+                    </p>
+                  </div>
+                </div>
+              </details>
             </li>
             <li>
-              <a class="hero__service" href="#panel-diamant" data-service-link="diamant">
-                <svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>
-                <span class="hero__service-text"><span class="hero__service-name">Diamanttechnik</span><span class="sr-only">, </span><span class="hero__service-note">Präzise trennen</span></span>
-                <svg class="hero__service-arrow" aria-hidden="true"><use href="#i-down"/></svg>
-              </a>
+              <details class="hero__item" name="hero-leistungen" data-hero-service="diamant">
+                <summary class="hero__service">
+                  <span class="hero__service-row">
+                    <svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>
+                    <span class="hero__service-text"><span class="hero__service-name">Diamanttechnik</span><span class="sr-only">, </span><span class="hero__service-note">Bohren und trennen</span></span>
+                    <svg class="hero__service-arrow" aria-hidden="true"><use href="#i-down"/></svg>
+                  </span>
+                </summary>
+                <div class="hero__sub">
+                  <div class="hero__sub-inner">
+                    <ul class="hero__sublist" aria-label="Unterkategorien Diamanttechnik">
+                      <li class="hero__subitem"><span class="hero__subname">Kernbohrungen</span><span class="sr-only">: </span><span class="hero__subnote">Präzise Durchbrüche, sauber und massgenau</span></li>
+                      <li class="hero__subitem"><span class="hero__subname">Betontrennen</span><span class="sr-only">: </span><span class="hero__subnote">Wand- und Deckenschnitte, erschütterungsarm</span></li>
+                      <li class="hero__subitem"><span class="hero__subname">Schlitzarbeiten</span><span class="sr-only">: </span><span class="hero__subnote">Elektroschlitze, Leitungsführungen und Bodenheizungsschlitze</span></li>
+                    </ul>
+                    <p class="hero__subactions">
+                      <a class="hero__sublink" href="#anfrage" data-request="Diamanttechnik">Diamanttechnik anfragen<svg class="hero__sublink-icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                      <a class="hero__sublink hero__sublink--quiet" href="#panel-diamant" data-service-link="diamant">Materialbeispiel ansehen<svg class="hero__sublink-icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+                    </p>
+                  </div>
+                </div>
+              </details>
             </li>
             <li>
-              <a class="hero__service" href="#panel-kosmetik" data-service-link="kosmetik">
-                <svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>
-                <span class="hero__service-text"><span class="hero__service-name">Betonkosmetik</span><span class="sr-only">, </span><span class="hero__service-note">Oberflächen ausbessern</span></span>
-                <svg class="hero__service-arrow" aria-hidden="true"><use href="#i-down"/></svg>
-              </a>
+              <details class="hero__item" name="hero-leistungen" data-hero-service="kosmetik">
+                <summary class="hero__service">
+                  <span class="hero__service-row">
+                    <svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>
+                    <span class="hero__service-text"><span class="hero__service-name">Betonkosmetik</span><span class="sr-only">, </span><span class="hero__service-note">Ausbessern, sanieren</span></span>
+                    <svg class="hero__service-arrow" aria-hidden="true"><use href="#i-down"/></svg>
+                  </span>
+                </summary>
+                <div class="hero__sub">
+                  <div class="hero__sub-inner">
+                    <ul class="hero__sublist" aria-label="Unterkategorien Betonkosmetik">
+                      <li class="hero__subitem"><span class="hero__subname">Betonkosmetik</span><span class="sr-only">: </span><span class="hero__subnote">Sichtbeton, Ausbesserungen und Oberflächenperfektion</span></li>
+                      <li class="hero__subitem"><span class="hero__subname">Betonsanierung</span><span class="sr-only">: </span><span class="hero__subnote">Instandsetzen, verstärken und erhalten</span></li>
+                      <li class="hero__subitem"><span class="hero__subname">Schleifen &amp; Bearbeiten</span><span class="sr-only">: </span><span class="hero__subnote">Ebene, saubere und strapazierfähige Oberflächen</span></li>
+                    </ul>
+                    <p class="hero__subactions">
+                      <a class="hero__sublink" href="#anfrage" data-request="Betonkosmetik">Betonkosmetik anfragen<svg class="hero__sublink-icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                      <a class="hero__sublink hero__sublink--quiet" href="#panel-kosmetik" data-service-link="kosmetik">Materialbeispiel ansehen<svg class="hero__sublink-icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+                    </p>
+                  </div>
+                </div>
+              </details>
             </li>
           </ul>
 
@@ -150,12 +199,12 @@
               </button>
               <button class="tab" type="button" role="tab" id="tab-diamant" aria-controls="panel-diamant" aria-selected="false" tabindex="-1" data-service="diamant">
                 <span class="tab__num" aria-hidden="true">02</span>
-                <span class="tab__text"><span class="tab__title">Diamanttechnik</span><span class="sr-only">, </span><span class="tab__note">Präzise trennen</span></span>
+                <span class="tab__text"><span class="tab__title">Diamanttechnik</span><span class="sr-only">, </span><span class="tab__note">Bohren und trennen</span></span>
                 <span class="tab__radio" aria-hidden="true"></span>
               </button>
               <button class="tab" type="button" role="tab" id="tab-kosmetik" aria-controls="panel-kosmetik" aria-selected="false" tabindex="-1" data-service="kosmetik">
                 <span class="tab__num" aria-hidden="true">03</span>
-                <span class="tab__text"><span class="tab__title">Betonkosmetik</span><span class="sr-only">, </span><span class="tab__note">Oberflächen ausbessern</span></span>
+                <span class="tab__text"><span class="tab__title">Betonkosmetik</span><span class="sr-only">, </span><span class="tab__note">Ausbessern, sanieren</span></span>
                 <span class="tab__radio" aria-hidden="true"></span>
               </button>
             </div>
@@ -231,11 +280,9 @@
           <div class="services__panels">
             <div class="panel" id="panel-rueckbau" role="tabpanel" aria-labelledby="tab-rueckbau">
               <h3 class="panel__title">Passt, wenn Beton Platz machen muss.</h3>
-              <p class="panel__text">Sie möchten ein Bauteil aus Beton ganz oder teilweise entfernen lassen, zum Beispiel für einen Umbau, eine neue Raumaufteilung oder eine neue Nutzung.</p>
-              <ul class="panel__list">
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Bauteile aus Beton entfernen</span></li>
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Platz für Umbau und Sanierung schaffen</span></li>
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Bestehende Strukturen zurückbauen</span></li>
+              <p class="panel__text">Sie möchten Bauteile aus Beton ganz oder teilweise zurückbauen oder demontieren lassen, zum Beispiel für einen Umbau, eine neue Raumaufteilung oder eine neue Nutzung.</p>
+              <ul class="panel__list" aria-label="Unterkategorien Rückbau">
+                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Rückbau &amp; Demontage</span><span class="sr-only">: </span><span class="panel__item-note">Kontrolliert, sicher und effizient</span></span></li>
               </ul>
               <button class="btn btn--steel" type="button" data-request="Rückbau">
                 Rückbau anfragen
@@ -244,12 +291,12 @@
             </div>
 
             <div class="panel" id="panel-diamant" role="tabpanel" aria-labelledby="tab-diamant">
-              <h3 class="panel__title">Passt, wenn ein exakter Schnitt gefragt ist.</h3>
-              <p class="panel__text">Sie möchten Beton an einer bestimmten Stelle sauber trennen oder öffnen lassen, mit geraden und präzisen Kanten.</p>
-              <ul class="panel__list">
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Saubere Schnitte in Beton</span></li>
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Öffnungen für Türen, Fenster oder Leitungen</span></li>
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Bauteile präzise voneinander trennen</span></li>
+              <h3 class="panel__title">Passt, wenn exakt gebohrt oder getrennt werden muss.</h3>
+              <p class="panel__text">Sie möchten Beton an einer bestimmten Stelle durchbohren, sauber trennen oder für Leitungen schlitzen lassen, mit geraden und präzisen Kanten.</p>
+              <ul class="panel__list" aria-label="Unterkategorien Diamanttechnik">
+                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Kernbohrungen</span><span class="sr-only">: </span><span class="panel__item-note">Präzise Durchbrüche, sauber und massgenau</span></span></li>
+                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Betontrennen</span><span class="sr-only">: </span><span class="panel__item-note">Wand- und Deckenschnitte, erschütterungsarm</span></span></li>
+                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Schlitzarbeiten</span><span class="sr-only">: </span><span class="panel__item-note">Elektroschlitze, Leitungsführungen und Bodenheizungsschlitze</span></span></li>
               </ul>
               <button class="btn btn--steel" type="button" data-request="Diamanttechnik">
                 Diamanttechnik anfragen
@@ -258,12 +305,12 @@
             </div>
 
             <div class="panel" id="panel-kosmetik" role="tabpanel" aria-labelledby="tab-kosmetik">
-              <h3 class="panel__title">Passt, wenn Beton wieder gepflegt aussehen soll.</h3>
-              <p class="panel__text">Sie möchten sichtbare Schäden wie Abplatzungen, Kantenausbrüche oder offene Poren ausbessern und die Stelle optisch an die bestehende Oberfläche angleichen lassen.</p>
-              <ul class="panel__list">
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Beschädigte Kanten ausbessern</span></li>
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Fehlstellen und Poren schliessen</span></li>
-                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span>Oberflächen optisch angleichen</span></li>
+              <h3 class="panel__title">Passt, wenn Beton ausgebessert oder saniert werden soll.</h3>
+              <p class="panel__text">Sie möchten Schäden wie Abplatzungen, Kantenausbrüche oder offene Poren ausbessern, Beton instand setzen oder Oberflächen schleifen und angleichen lassen.</p>
+              <ul class="panel__list" aria-label="Unterkategorien Betonkosmetik">
+                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Betonkosmetik</span><span class="sr-only">: </span><span class="panel__item-note">Sichtbeton, Ausbesserungen und Oberflächenperfektion</span></span></li>
+                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Betonsanierung</span><span class="sr-only">: </span><span class="panel__item-note">Instandsetzen, verstärken und erhalten</span></span></li>
+                <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Schleifen &amp; Bearbeiten</span><span class="sr-only">: </span><span class="panel__item-note">Ebene, saubere und strapazierfähige Oberflächen</span></span></li>
               </ul>
               <button class="btn btn--steel" type="button" data-request="Betonkosmetik">
                 Betonkosmetik anfragen
