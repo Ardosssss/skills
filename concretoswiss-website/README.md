@@ -12,6 +12,8 @@ python3 -m http.server 8000
 
 Danach im Browser `http://localhost:8000` öffnen.
 
+Es geht auch ohne Server: `index.html` direkt im Browser öffnen, zum Beispiel per Doppelklick. Seiten, Links und Animationen funktionieren auch so, weil die Bildmasken der Logoanimation als Daten im CSS stehen.
+
 ## Aufbau
 
 ```
@@ -19,9 +21,9 @@ index.html               Startseite (Sprache de-CH)
 dienstleistungen.html    Seite Dienstleistungen
 referenzen.html          Seite Referenzen
 wer-wir-sind.html        Seite Wer wir sind
-assets/css/styles.css    Farben, Layout, Zustände der Animationen (alle Seiten)
+assets/css/styles.css    Farben, Layout, Zustände der Animationen, Bildmasken des Logos (alle Seiten)
 assets/js/main.js        Menü, Logoanimation, Leistungswahl, Materialansicht, Anfrage, Referenzen (alle Seiten)
-assets/img/              Emblem, Bildmasken, Beton- und Wandtexturen
+assets/img/              Emblem, Beton- und Wandtexturen
 assets/icons/            Favicon und App-Icons
 logo/                    freigestelltes Emblem als transparentes PNG (1216 × 1216 px), ohne und mit Flagge
 tools/                   Skripte, mit denen Emblem, Masken, Beton- und Wandtexturen entstanden sind
@@ -154,6 +156,8 @@ Für ein Team mit Namen, Rollen und Fotos eignet sich ein eigener Abschnitt nach
 
 Die Animation läuft beim ersten Aufruf pro Browsersitzung (Merker `cs-intro-played` im `sessionStorage`). Zum erneuten Ansehen `?intro` an die Adresse anhängen, zum Beispiel `http://localhost:8000/?intro`. Ist «Bewegung reduzieren» aktiv oder fehlt im Browser die Web-Animations-Schnittstelle, erscheint sofort das fertige Logo.
 
+Die fünf Bildmasken für G, Strich, T, Schriftzug und SWISS stehen als verlustfreie WebP-Daten in `styles.css` (Eigenschaft `--mask` der Regeln `.emblem__el--*`, erzeugt von `tools/05_export_website.py`). Als eigene Dateien lädt sie der Browser nur über einen Server: Maskenbilder brauchen CORS, und das scheitert, wenn `index.html` direkt vom Computer geöffnet wird.
+
 ### Handy (unverändert, rund 1,8 s)
 
 Die Seite ist während der Animation bedienbar.
@@ -241,6 +245,7 @@ Geprüft in Chromium (Playwright) auf 390 × 664 px mit Touch-Emulation, ergänz
   - Kopfzeile bei 720, 768 und 959 px: vier Einträge einzeilig neben der Marke, auf allen Seiten.
 - Links, Sprungziele, ARIA-Verweise, Symbole und Dateipfade aller vier Seiten automatisch abgeglichen (317 Verweise, dazu CSS und `main.js`): keine Fehler.
 - Waagrechter Überlauf: alle vier Seiten von 320 bis 1600 px Breite in Schritten von 10 px gemessen (516 Messungen), kein Überlauf. Dabei gefunden und behoben: Der Titel «Diamanttechnik» ragte bei 960 bis 990 px über den Rand, die Beschriftung «Anfrage im E-Mail-Programm öffnen» unter 350 px.
+- Direkt vom Computer geöffnet (`file://`, ohne Server), 8 von 8 Aufrufen ohne Fehler: alle vier Seiten bei 390 und 1440 px ohne Konsolenfehler, alle Bilder geladen, alle Seitenlinks gültig, kein Überlauf. Die Schrift im Logo baut sich beim Einstieg zu denselben Zeitpunkten auf wie über einen Server (Bilder im Abstand von 150 ms verglichen). Vorher blockierte der Browser dort die fünf Maskenbilder, und dem Logo fehlte während des Einstiegs die Schrift. Nach dem Einbetten der Masken ist der Einstieg auf dem Handy gegenüber dem Stand davor Bild für Bild gleich (18 Zeitpunkte, 5 von 5 Prüfpunkten).
 - Wandbilder: `tools/06_wand_texturen.py` erzeugt dieselben vier Dateien Byte für Byte.
 - Kein waagrechtes Scrollen, keine Konsolenfehler, Darstellung ohne JavaScript.
 

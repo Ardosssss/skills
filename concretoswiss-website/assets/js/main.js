@@ -265,10 +265,8 @@
     // Falls die Bilder zu lange laden, erscheint direkt das fertige Logo.
     const loadTimeout = window.setTimeout(finish, staged ? 1800 : 2500);
 
-    const sources = [
-      'assets/img/emblem-core.webp',
-      ...['g', 't', 'slash', 'word', 'swiss'].map((key) => `assets/img/mask-${key}.png`),
-    ];
+    // Die Masken für G, T und Schrift stehen als Daten im CSS und brauchen kein Vorladen.
+    const sources = ['assets/img/emblem-core.webp'];
     if (staged) sources.push(RING_BLUR);
 
     Promise.all([imageReady(img), ...sources.map(preload)]).then(() => {

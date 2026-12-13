@@ -9,16 +9,19 @@ Ausgang : im Website-Ordner (Standard: Ordner oberhalb von tools/)
   assets/img/emblem-1216.webp, -608, -192       freigestelltes Emblem ohne Flagge
   assets/img/emblem-ring-blur.webp              Metallring mit Bewegungsunschärfe (30°)
   assets/img/emblem-core.webp                   Betonmitte ohne Schrift und ohne Flagge (r <= 463)
-  assets/img/mask-<ebene>.png                   Bildmasken (Graustufe + Alpha)
   assets/img/beton-*.webp, kosmetik-*.webp      Texturen und kleinere Varianten
   assets/img/grain.png                          kachelbares Korn (160 x 160)
   assets/icons/favicon-32.png, icon-192.png, apple-touch-icon.png
 und im Arbeitsordner:
   web/geometry.json   Lage der Ebenen in Pixeln (1216er-Raster)
-  web/layers.css      Positionen der Ebenen als CSS. Bei geänderten Masken die Regeln
-                      .emblem__el--* und .emblem__core in assets/css/styles.css ersetzen.
+  web/layers.css      Positionen der Ebenen als CSS, mit den Bildmasken als Daten (WebP,
+                      verlustfrei, in --mask), damit sie auch über file:// laden. Bei geänderten
+                      Masken die Regeln .emblem__el--* und .emblem__core in assets/css/styles.css
+                      ersetzen.
 """
 import argparse
+import base64
+import io
 import json
 import shutil
 from pathlib import Path
@@ -111,6 +114,7 @@ def main():
 
     # ---- Bildmasken, jeweils auf die Ausdehnung der Ebene zugeschnitten
     geo = {'size': S, 'core': {'x': r0, 'y': r0, 'w': r1 - r0, 'h': r1 - r0}, 'layers': {}}
+    mask_data = {}
     for k in LAYERS:
         m = np.load(work / f'out/m_{k}.npy')
         ys, xs = np.nonzero(m > 0.004)
@@ -118,7 +122,9 @@ def main():
         y0, y1 = max(ys.min() - 2, 0), min(ys.max() + 3, S)
         crop = m[y0:y1, x0:x1]
         la = np.dstack([np.full(crop.shape, 255, np.uint8), (crop * 255).round().astype(np.uint8)])
-        Image.fromarray(la).save(img_dir / f'mask-{k}.png', optimize=True)
+        buf = io.BytesIO()
+        Image.fromarray(la, 'LA').convert('RGBA').save(buf, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+        mask_data[k] = base64.b64encode(buf.getvalue()).decode('ascii')
         geo['layers'][k] = {'x': int(x0), 'y': int(y0), 'w': int(x1 - x0), 'h': int(y1 - y0)}
     (web_dir / 'geometry.json').write_text(json.dumps(geo, indent=1))
 
@@ -153,7 +159,7 @@ def main():
         lines.append(
             f".emblem__el--{k} {{ left: {x/S*100:.4f}%; top: {y/S*100:.4f}%; width: {w/S*100:.4f}%; height: {h/S*100:.4f}%; "
             f"background-size: {S/w*100:.4f}% {S/h*100:.4f}%; background-position: {x/(S-w)*100:.4f}% {y/(S-h)*100:.4f}%; "
-            f"-webkit-mask-image: url(\"../img/mask-{k}.png\"); mask-image: url(\"../img/mask-{k}.png\"); }}")
+            f"--mask: url(\"data:image/webp;base64,{mask_data[k]}\"); }}")
     c = geo['core']
     lines.append(f".emblem__core {{ left: {c['x']/S*100:.4f}%; top: {c['y']/S*100:.4f}%; "
                  f"width: {c['w']/S*100:.4f}%; height: {c['h']/S*100:.4f}%; }}")
