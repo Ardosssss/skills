@@ -969,8 +969,12 @@ p {
 }
 
 @media (min-width: 960px), (min-width: 720px) and (min-height: 500px) {
+  /* In niedrigen Fenstern höchstens so gross, dass das Logo mit etwas Abstand oben und unten
+     ganz in den ersten Bildschirm passt und nahe an dessen Mitte steht.
+     Die erste Zeile gilt für Browser, die die Einheit svh noch nicht kennen. */
   .emblem {
     width: min(100%, 540px);
+    width: min(100%, 540px, calc(100svh - var(--header-h) - 2 * clamp(20px, 5vw, 64px)));
   }
 }
 

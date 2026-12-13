@@ -385,14 +385,15 @@
       const header = $('.site-header');
       const [eyebrow, title, list, button] = Array.from($('.hero__copy').children);
 
-      // Mitte des sichtbaren Teils des Einstiegs unter der Kopfzeile, gemessen am fertigen Layout
+      // Waagrecht in der Mitte des Bildschirms, senkrecht schon auf der Höhe seines Platzes im
+      // fertigen Layout: Das Logo gleitet am Schluss nur nach rechts, nie nach oben oder unten.
+      // Die Grösse richtet sich nach dem sichtbaren Teil des Einstiegs unter der Kopfzeile.
       const box = emblem.getBoundingClientRect();
       const hero = emblem.closest('.hero').getBoundingClientRect();
       const viewW = root.clientWidth;
       const top = Math.max(header ? header.getBoundingClientRect().bottom : 0, hero.top, 0);
       const bottom = Math.min(window.innerHeight, hero.bottom);
       const dx = viewW / 2 - (box.left + box.width / 2);
-      const dy = (top + bottom) / 2 - (box.top + box.height / 2);
       const grow = Math.min(1.3, Math.max(1, (Math.min(viewW, bottom - top) * 0.58) / box.width));
 
       // Zeitplan in ms
@@ -413,7 +414,7 @@
 
       // Das Logo steht zuerst in der Mitte und gleitet am Schluss weich an seinen Platz
       run(visual, [
-        { translate: `${dx}px ${dy}px`, scale: String(grow) },
+        { translate: `${dx}px 0px`, scale: String(grow) },
         { translate: '0px 0px', scale: '1' },
       ], { delay: MOVE, duration: MOVE_TIME, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
 
