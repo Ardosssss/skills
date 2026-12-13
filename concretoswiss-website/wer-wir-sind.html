@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wer wir sind – T&amp;G ConcretoSwiss</title>
+  <meta name="description" content="Wer T&amp;G ConcretoSwiss ist: Rückbau, Diamanttechnik und Betonkosmetik, dazu Montage und Renovation. Worauf wir achten, unser Zeichen und wie Sie uns erreichen.">
+  <meta name="theme-color" content="#161515">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:title" content="Wer wir sind – T&amp;G ConcretoSwiss">
+  <meta property="og:description" content="Präzision im Handwerk: wer T&amp;G ConcretoSwiss ist, worauf wir bei der Arbeit am Beton achten und wie Sie uns erreichen.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      /* Läuft das Hauptskript nicht (etwa in einer Ansicht, die Skriptdateien sperrt),
+         zeigt die Seite die Fassung ohne Skript. main.js ist «defer» und läuft immer vor
+         DOMContentLoaded; es setzt dabei die Klasse «js-ready». */
+      document.addEventListener('DOMContentLoaded', function () {
+        if (/(^|\s)js-ready(\s|$)/.test(d.className)) return;
+        d.className = d.className.replace(/(^|\s)js(?=\s|$)/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+        d.removeAttribute('data-intro');
+        d.removeAttribute('data-intro-stage');
+        /* Menü auf dem Handy: nach Wahl eines Links und mit Escape schliessen */
+        var menu = document.querySelector('[data-nav]');
+        if (!menu) return;
+        menu.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('.site-menu a')) menu.open = false;
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+          }
+        });
+      });
+    })();
+    /* Seitenwechsel blenden kurz über (CSS @view-transition). Bricht der Browser
+       eine Überblendung ab, etwa bei schnellem Zurück, bleibt die Konsole ruhig. */
+    (function () {
+      function quiet(e) {
+        var v = e.viewTransition;
+        if (!v) return;
+        [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) {
+          if (p) p.catch(function () {});
+        });
+      }
+      window.addEventListener('pageswap', quiet);
+      window.addEventListener('pagereveal', quiet);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cut" viewBox="0 0 27 14"><line x1="1.5" y1="12.5" x2="25.5" y2="1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 4.5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 5.5 7 5.5 7-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 20 20"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5.4 2.8 6.2 6.1 2.9 6.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- Zeichen für die Arbeiten aus dem Flyer, eigens gezeichnet -->
+    <symbol id="s-kernbohrung" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3.5v5"/><path d="M16.5 8.5h15v15.5h-15z"/><path d="M16.5 24v3h2.5v-1.6h2.4v1.6h2.4v-1.6h2.4v1.6h2.4v-1.6h2.4v1.6h-.1V24"/><path d="M3.5 31h13M31.5 31h13M3.5 43h41"/><path d="M16.5 31.5v11M31.5 31.5v11" stroke-dasharray="2.2 2.6"/></g></symbol>
+    <symbol id="s-rueckbau" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 40V9h24v31"/><path d="M11.5 40V20h10.5v20"/><path d="M2.5 40h43"/><path d="M33 40V29.5h10.5V40"/></g></symbol>
+    <symbol id="s-trennen" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4.9 8.9h36v3.7L4.9 31.2z"/><path d="M7.1 35.4l36-18.6v22.3h-36z"/></g></symbol>
+    <symbol id="s-schleifen" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 40h41"/><ellipse cx="24" cy="30.5" rx="15" ry="3.6"/><path d="M9 30.5v2.4c0 2 6.7 3.6 15 3.6s15-1.6 15-3.6v-2.4"/><path d="M19.5 27.2v-9.7h9v9.7"/><path d="M28.5 20.5l11-9.5"/><path d="M37.5 9l4.2 4.4"/></g></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="brand" href="index.html" aria-label="T&amp;G ConcretoSwiss, Startseite">
+        <img class="brand__mark" src="assets/img/emblem-192.webp" width="38" height="38" alt="">
+        <span class="brand__gt" aria-hidden="true"><span class="brand__g">G</span><span class="brand__t">T</span></span>
+        <span class="brand__name">ConcretoSwiss</span>
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul class="site-links">
+          <li><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+          <li><a class="site-nav__link" href="referenzen.html">Referenzen</a></li>
+          <li><a class="site-nav__link" href="wer-wir-sind.html" aria-current="page">Wer wir sind</a></li>
+          <li><a class="btn btn--small site-links__cta" href="index.html#anfrage">Anfrage</a></li>
+        </ul>
+        <details class="nav-menu" data-nav>
+          <summary class="nav-toggle">
+            <span class="nav-toggle__icon" aria-hidden="true"><span class="nav-toggle__bar"></span></span>
+            <span class="sr-only">Menü</span>
+          </summary>
+          <div class="site-menu" id="site-menu">
+            <ul class="site-menu__list">
+              <li class="site-menu__item"><a class="site-nav__link" href="index.html">Start</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="referenzen.html">Referenzen</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="wer-wir-sind.html" aria-current="page">Wer wir sind</a></li>
+              <li class="site-menu__item site-menu__item--cta"><a class="btn site-menu__cta" href="index.html#anfrage">Projekt anfragen</a></li>
+              <li class="site-menu__item site-menu__item--mail">
+                <a class="site-menu__mail" href="mailto:concretoswiss@gmail.com"><svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>concretoswiss@gmail.com</a>
+              </li>
+            </ul>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="wrap page-hero__inner page-hero__inner--split">
+        <div class="page-hero__copy">
+          <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Wer wir sind</p>
+          <h1 class="page-hero__title" id="page-title">Präzision im Handwerk.</h1>
+          <p class="page-hero__lead">T&amp;G ConcretoSwiss arbeitet am Beton: Wir bauen zurück, bohren und trennen mit Diamanttechnik und bessern Betonflächen aus. Dazu übernehmen wir Montagen und Demontagen, Maler- und Spachtelarbeiten sowie Renovationen.</p>
+        </div>
+
+        <!-- Steckbrief: nur bestätigte Angaben. Weitere Zeilen (zum Beispiel Sitz oder Gründung)
+             erst eintragen, wenn sie bestätigt sind; siehe README.md, «Seite Wer wir sind». -->
+        <div class="profile">
+          <h2 class="profile__title" id="profile-title">Steckbrief</h2>
+          <dl class="profile__list" aria-labelledby="profile-title">
+            <div class="profile__row">
+              <dt>Firma</dt>
+              <dd>T&amp;G ConcretoSwiss</dd>
+            </div>
+            <div class="profile__row">
+              <dt>Leitsatz</dt>
+              <dd>«Beton ist unser Element.»</dd>
+            </div>
+            <div class="profile__row">
+              <dt>Arbeiten</dt>
+              <dd>
+                <ul class="profile__links">
+                  <li><a href="dienstleistungen.html#rueckbau">Rückbau</a></li>
+                  <li><a href="dienstleistungen.html#diamanttechnik">Diamanttechnik</a></li>
+                  <li><a href="dienstleistungen.html#betonkosmetik">Betonkosmetik</a></li>
+                  <li><a href="dienstleistungen.html#montage">Montage &amp; Renovation</a></li>
+                </ul>
+              </dd>
+            </div>
+            <div class="profile__row">
+              <dt>E-Mail</dt>
+              <dd><a href="mailto:concretoswiss@gmail.com">concretoswiss@<wbr>gmail.com</a></dd>
+            </div>
+            <div class="profile__row">
+              <dt>Instagram</dt>
+              <dd><a href="https://www.instagram.com/concretoswiss/">@concretoswiss</a></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Worauf wir achten: Wortlaut aus den Kurzbeschreibungen des Flyers -->
+    <section class="section" id="worauf-wir-achten" aria-labelledby="values-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Unsere Arbeit</p>
+          <h2 class="section-title" id="values-title">Worauf wir achten</h2>
+          <p class="section-lead">So beschreiben wir unsere Arbeit am Beton.</p>
+        </header>
+        <ul class="values">
+          <li class="value">
+            <svg class="value__icon" aria-hidden="true"><use href="#s-kernbohrung"/></svg>
+            <h3 class="value__title">Präzise und massgenau</h3>
+            <p class="value__text">Durchbrüche bohren wir präzise, sauber und massgenau.</p>
+            <p class="value__source"><span class="sr-only">Aus dem Bereich </span>Kernbohrungen</p>
+          </li>
+          <li class="value">
+            <svg class="value__icon" aria-hidden="true"><use href="#s-rueckbau"/></svg>
+            <h3 class="value__title">Kontrolliert und sicher</h3>
+            <p class="value__text">Rückbau und Demontage führen wir kontrolliert, sicher und effizient aus.</p>
+            <p class="value__source"><span class="sr-only">Aus dem Bereich </span>Rückbau &amp; Demontage</p>
+          </li>
+          <li class="value">
+            <svg class="value__icon" aria-hidden="true"><use href="#s-trennen"/></svg>
+            <h3 class="value__title">Erschütterungsarm</h3>
+            <p class="value__text">Wand- und Deckenschnitte führen wir erschütterungsarm aus.</p>
+            <p class="value__source"><span class="sr-only">Aus dem Bereich </span>Betontrennen</p>
+          </li>
+          <li class="value">
+            <svg class="value__icon" aria-hidden="true"><use href="#s-schleifen"/></svg>
+            <h3 class="value__title">Saubere Oberflächen</h3>
+            <p class="value__text">Beim Schleifen und Bearbeiten entstehen ebene, saubere und strapazierfähige Oberflächen.</p>
+            <p class="value__source"><span class="sr-only">Aus dem Bereich </span>Schleifen &amp; Bearbeiten</p>
+          </li>
+        </ul>
+        <p class="values__more">
+          <a class="text-link" href="dienstleistungen.html">
+            Alle Dienstleistungen im Detail
+            <svg class="text-link__icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Unser Zeichen: dasselbe Emblem wie im Einstieg, die Bohrkrone dreht sich beim Darüberfahren mit der Maus -->
+    <section class="section mark" id="zeichen" aria-labelledby="mark-title">
+      <div class="wrap mark__grid">
+        <div class="mark__visual">
+          <div class="emblem mark__emblem" data-emblem>
+            <span class="emblem__bed" aria-hidden="true"></span>
+            <span class="emblem__shadow" aria-hidden="true"></span>
+            <div class="emblem__body">
+              <img class="emblem__img"
+                   src="assets/img/emblem-608.webp"
+                   srcset="assets/img/emblem-608.webp 608w, assets/img/emblem-1216.webp 1216w"
+                   sizes="(min-width: 960px) 420px, (min-width: 720px) 360px, 300px"
+                   width="1216" height="1216"
+                   alt="Emblem von T&amp;G ConcretoSwiss"
+                   loading="lazy" decoding="async">
+              <div class="emblem__spin" aria-hidden="true">
+                <div class="emblem__layer emblem__ring-blur"></div>
+                <div class="emblem__layer emblem__ring"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mark__body">
+          <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Unser Zeichen</p>
+          <h2 class="section-title" id="mark-title">Eine Bohrkrone mit G und T.</h2>
+          <p class="section-lead">Das Zeichen von T&amp;G ConcretoSwiss zeigt eine Diamantbohrkrone, das Werkzeug für Kernbohrungen. In ihrer Mitte stehen G und T, getrennt von einem schrägen Schnitt. Darunter steht CONCRETO SWISS.</p>
+          <p class="mark__hint"><svg class="mark__hint-icon" aria-hidden="true"><use href="#i-replay"/></svg>Fahren Sie mit der Maus über das Zeichen: Die Bohrkrone dreht sich.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Anfrage -->
+    <section class="section cta-band" aria-labelledby="cta-title">
+      <div class="wrap">
+        <div class="cta-band__panel">
+          <div class="cta-band__text">
+            <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Anfrage</p>
+            <h2 class="section-title" id="cta-title">Drei Angaben genügen.</h2>
+            <p class="section-lead">Leistung, Projektort und eine kurze Beschreibung. Daraus entsteht ein E-Mail-Entwurf an T&amp;G ConcretoSwiss, den Sie vor dem Senden prüfen und mit Fotos ergänzen können.</p>
+          </div>
+          <div class="cta-band__actions">
+            <a class="btn btn--primary btn--lg" href="index.html#anfrage">
+              Projekt anfragen
+              <svg class="btn__icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
+            <div>
+              <p class="cta-band__mail-label">Oder direkt per E-Mail:</p>
+              <a class="cta-band__mail" href="mailto:concretoswiss@gmail.com">concretoswiss@gmail.com</a>
+              <div class="cta-band__copy">
+                <button class="btn btn--small" type="button" data-copy="concretoswiss@gmail.com">
+                  <svg class="btn__icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                  <span data-copy-label>Adresse kopieren</span>
+                </button>
+                <p class="copy-status" data-copy-status role="status" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img src="assets/img/emblem-192.webp" width="56" height="56" alt="" loading="lazy" decoding="async">
+        <div>
+          <p class="site-footer__name">T&amp;G ConcretoSwiss</p>
+          <p class="site-footer__claim">Beton ist unser Element.</p>
+        </div>
+      </div>
+      <nav class="site-footer__col site-footer__col--pages" aria-labelledby="footer-pages">
+        <p class="site-footer__heading" id="footer-pages">Seiten</p>
+        <ul class="site-footer__list">
+          <li><a href="index.html">Start</a></li>
+          <li><a href="dienstleistungen.html">Dienstleistungen</a></li>
+          <li><a href="referenzen.html">Referenzen</a></li>
+          <li><a href="wer-wir-sind.html" aria-current="page">Wer wir sind</a></li>
+          <li><a href="index.html#anfrage">Anfrage</a></li>
+        </ul>
+      </nav>
+      <div class="site-footer__col site-footer__col--services">
+        <p class="site-footer__heading" id="footer-services">Leistungen</p>
+        <ul class="site-footer__list" aria-labelledby="footer-services">
+          <li><a href="dienstleistungen.html#rueckbau">Rückbau</a></li>
+          <li><a href="dienstleistungen.html#diamanttechnik">Diamanttechnik</a></li>
+          <li><a href="dienstleistungen.html#betonkosmetik">Betonkosmetik</a></li>
+          <li><a href="dienstleistungen.html#montage">Montage &amp; Renovation</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col site-footer__col--contact">
+        <p class="site-footer__heading" id="footer-contact">Kontakt</p>
+        <ul class="site-footer__list" aria-labelledby="footer-contact">
+          <li><a href="mailto:concretoswiss@gmail.com">concretoswiss@gmail.com</a></li>
+          <li><a href="https://www.instagram.com/concretoswiss/">Instagram: @concretoswiss</a></li>
+        </ul>
+      </div>
+      <p class="site-footer__copy">© <span data-year>2026</span> T&amp;G ConcretoSwiss</p>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+</body>
+</html>

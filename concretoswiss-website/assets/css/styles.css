@@ -266,6 +266,17 @@ p {
   width: 100%;
 }
 
+/* Sehr schmale Handys (unter 360 px): lange Beschriftungen dürfen umbrechen */
+@media (max-width: 359px) {
+  .btn--block {
+    padding-inline: 18px;
+  }
+
+  .btn--block .nowrap {
+    white-space: normal;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
     --btn-bg: #34312f;
@@ -643,6 +654,27 @@ p {
 
   .nav-menu {
     display: block;
+  }
+}
+
+/* Tablet: vier Einträge haben neben der Marke nur Platz, wenn sie enger stehen */
+@media (min-width: 720px) and (max-width: 959px) {
+  .site-links {
+    gap: 0;
+  }
+
+  .site-links .site-nav__link {
+    padding-inline: 9px;
+    font-size: 0.875rem;
+  }
+
+  .site-links .site-nav__link[aria-current="page"]::after {
+    left: 9px;
+    right: 9px;
+  }
+
+  .site-links__cta {
+    margin-left: 4px;
   }
 }
 
@@ -2947,6 +2979,11 @@ fieldset[aria-invalid="true"] .chip__body {
     position: sticky;
     top: calc(var(--header-h) + 24px);
   }
+
+  /* Die Titel stehen hier in der schmaleren Spalte: «Diamanttechnik» passt erst ab rund 1000 px in voller Grösse */
+  .svc__title {
+    font-size: clamp(2.25rem, 4.9vw, 3.5rem);
+  }
 }
 
 /* ---------- Anfrage am Seitenende ---------- */
@@ -3512,6 +3549,247 @@ html.is-viewer-open {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 180ms;
+}
+
+/* ---------- Wer wir sind ---------- */
+
+/* Steckbrief im Kopf der Seite: nur bestätigte Angaben */
+.profile {
+  --cs: 14px;
+  position: relative;
+  isolation: isolate;
+  max-width: 600px;
+  padding: clamp(20px, 5vw, 32px);
+}
+
+/* Fläche mit abgeschrägten Ecken; als eigene Ebene, damit der Fokusrahmen der Links nicht abgeschnitten wird */
+.profile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-surface);
+  clip-path: polygon(
+    calc(var(--cs) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - var(--cs)),
+    calc(100% - var(--cs) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 var(--cs)
+  );
+}
+
+.profile__title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-steel);
+}
+
+.profile__list {
+  margin: 12px 0 0;
+}
+
+.profile__row {
+  display: grid;
+  grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+  padding-block: 11px;
+  border-top: 1px solid var(--c-line);
+}
+
+.profile__row:first-child {
+  border-top: 0;
+}
+
+.profile__row:last-child {
+  padding-bottom: 0;
+}
+
+.profile__row dt {
+  font-size: 0.9375rem;
+  color: var(--c-text-muted);
+}
+
+.profile__row dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.profile__links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--c-text);
+  text-decoration: underline;
+  text-decoration-color: var(--c-steel-dim);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  touch-action: manipulation;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile a:hover {
+    color: var(--c-silver);
+    text-decoration-color: var(--c-silver);
+  }
+}
+
+/* Worauf wir achten: Wortlaut aus den Kurzbeschreibungen des Flyers */
+.values {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .values {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.value {
+  --cs: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 20px 18px;
+  background: var(--c-surface);
+  clip-path: polygon(
+    calc(var(--cs) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - var(--cs)),
+    calc(100% - var(--cs) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 var(--cs)
+  );
+}
+
+.value__icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  padding: 7px;
+  color: var(--c-silver);
+  background: var(--c-surface-2);
+}
+
+.value__title {
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+
+.value__text {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--c-text-muted);
+}
+
+/* Herkunft des Satzes: die Leistung aus dem Flyer, immer am unteren Rand der Karte */
+.value__source {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-line);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-steel);
+}
+
+.values__more {
+  margin-top: 22px;
+}
+
+/* Unser Zeichen: dasselbe Emblem wie im Einstieg der Startseite */
+.mark__grid {
+  display: grid;
+  gap: clamp(36px, 7vw, 64px);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .mark__grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+
+.mark__visual {
+  padding-block: 8px;
+}
+
+.emblem.mark__emblem {
+  width: min(70vw, 300px);
+}
+
+@media (min-width: 720px) {
+  .emblem.mark__emblem {
+    width: min(100%, 360px);
+  }
+}
+
+@media (min-width: 960px) {
+  .emblem.mark__emblem {
+    width: min(100%, 420px);
+  }
+}
+
+.mark__body .section-lead {
+  max-width: 560px;
+}
+
+/* Hinweis nur, wo sich die Bohrkrone auch drehen kann: mit Maus, mit Skript, ohne reduzierte Bewegung */
+.mark__hint {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  font-size: 0.9375rem;
+  color: var(--c-steel);
+}
+
+.mark__hint-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mark__hint {
+    display: flex;
+  }
+}
+
+html:not(.js) .mark__hint {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark__hint {
+    display: none;
+  }
 }
 
 /* ---------- Bewegungsreduktion ---------- */
