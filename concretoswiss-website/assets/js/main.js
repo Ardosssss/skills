@@ -7,7 +7,7 @@
    2. Leistungswahl mit Materialansicht
    3. Vorher-Nachher-Regler (Betonkosmetik)
    4. Projektanfrage als E-Mail-Entwurf
-   5. Seite Dienstleistungen: Materialbeispiele
+   5. Einzelne Materialbeispiele (Dienstleistungen, Montage & Renovation)
    6. Seite Referenzen: Filter und Bildansicht
    Jeder Teil prüft zuerst, ob seine Elemente auf der Seite
    vorhanden sind, und tut sonst nichts.
@@ -31,8 +31,13 @@
 
   const animate = (el, keyframes, options) => el.animate(keyframes, { fill: 'both', ...options });
 
-  const live = $('#live');
+  // Fehler eines Teils nur melden: Die übrigen Teile der Seite laufen weiter.
+  const report = (error) => {
+    if (window.console && typeof window.console.error === 'function') window.console.error(error);
+  };
+
   const announce = (message) => {
+    const live = $('#live');
     if (!live) return;
     live.textContent = '';
     window.setTimeout(() => { live.textContent = message; }, 60);
@@ -72,8 +77,15 @@
     rueckbau: 'Rückbau',
     diamanttechnik: 'Diamanttechnik',
     betonkosmetik: 'Betonkosmetik',
+    montage: 'Montage & Renovation',
   };
-  const SERVICE_ALIASES = { 'rückbau': 'rueckbau', diamant: 'diamanttechnik', kosmetik: 'betonkosmetik' };
+  const SERVICE_ALIASES = {
+    'rückbau': 'rueckbau',
+    diamant: 'diamanttechnik',
+    kosmetik: 'betonkosmetik',
+    renovation: 'montage',
+    'montage-renovation': 'montage',
+  };
   const serviceKey = (value) => {
     const key = String(value || '').trim().toLowerCase();
     const resolved = SERVICE_ALIASES[key] || key;
@@ -89,34 +101,32 @@
 
   /* -------------------------------------------------------
      0. Navigation
-     Handy (unter 720 px): Der Knopf «Menü» klappt die Links
-     unter der Kopfzeile auf. Schliessen per Knopf, Escape,
-     Tippen daneben, Wahl eines Links oder Wegtabben.
-     Ohne JavaScript stehen die Links in einer zweiten Zeile.
+     Handy (unter 720 px): Drei Striche öffnen das Menü unter der
+     Kopfzeile, offen werden sie zum X. Das Menü ist ein
+     details-Element und öffnet auch ohne Skript. Hier kommen dazu:
+     Ausblenden beim Schliessen, abgedunkelte Seite, Schliessen per
+     Escape, Tippen daneben, Wahl eines Links oder Wegtabben.
      ------------------------------------------------------- */
   function initNav() {
     const header = $('.site-header');
-    const toggle = header && $('[data-nav-toggle]', header);
-    const menu = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
-    if (!menu) return;
+    const menu = header && $('[data-nav]', header);
+    const toggle = menu && $('summary', menu);
+    const panel = menu && $('.site-menu', menu);
+    if (!toggle || !panel) return;
 
     const narrow = window.matchMedia('(max-width: 719px)');
     let scrim = null;
     let hideTimer = 0;
+    let exit = null;
 
-    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-
-    const setOpen = (open, { restoreFocus = false } = {}) => {
-      if (open === isOpen()) return;
-      toggle.setAttribute('aria-expanded', String(open));
-      header.classList.toggle('is-menu-open', open);
+    const showScrim = (on) => {
       window.clearTimeout(hideTimer);
-      if (open) {
+      if (on) {
         if (!scrim) {
           scrim = document.createElement('div');
           scrim.className = 'nav-scrim';
           scrim.hidden = true;
-          scrim.addEventListener('click', () => setOpen(false));
+          scrim.addEventListener('click', () => close());
           header.after(scrim);
         }
         scrim.hidden = false;
@@ -125,29 +135,86 @@
       } else if (scrim) {
         scrim.classList.remove('is-visible');
         hideTimer = window.setTimeout(() => {
-          if (!isOpen()) scrim.hidden = true;
+          if (!menu.open || exit) scrim.hidden = true;
         }, 220);
       }
-      if (!open && restoreFocus) toggle.focus();
     };
 
-    toggle.addEventListener('click', () => setOpen(!isOpen()));
-    menu.addEventListener('click', (event) => {
-      if (event.target.closest('a')) setOpen(false);
+    const sync = (on) => {
+      header.classList.toggle('is-menu-open', on);
+      showScrim(on);
+    };
+
+    const stopExit = () => {
+      menu.classList.remove('is-closing');
+      if (!exit) return;
+      const running = exit;
+      exit = null;
+      running.cancel();
+    };
+
+    const open = () => {
+      stopExit();
+      menu.open = true;
+      sync(true);
+    };
+
+    // Ohne Bewegung sofort zu, sonst kurz nach oben ausblenden
+    const close = ({ restoreFocus = false, instant = false } = {}) => {
+      if (!menu.open || exit) return;
+      sync(false);
+      if (restoreFocus) toggle.focus();
+      if (instant || !canAnimate || prefersReduced()) {
+        menu.open = false;
+        return;
+      }
+      menu.classList.add('is-closing');
+      const run = animate(panel, [
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(-6px)' },
+      ], { duration: 160, easing: EASE_OUT });
+      exit = run;
+      const done = () => {
+        if (exit !== run) return;
+        exit = null;
+        menu.open = false;
+        menu.classList.remove('is-closing');
+        run.cancel();
+      };
+      run.finished.then(done, done);
+    };
+
+    toggle.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (menu.open && !exit) close();
+      else open();
+    });
+    // Öffnet der Browser das Menü selbst, etwa bei der Suche im Text
+    menu.addEventListener('toggle', () => {
+      if (!exit) sync(menu.open);
+    });
+    panel.addEventListener('click', (event) => {
+      if (event.target.closest('a')) close();
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) setOpen(false, { restoreFocus: true });
+      if (event.key === 'Escape' && menu.open && !exit) close({ restoreFocus: true });
     });
     header.addEventListener('focusout', (event) => {
-      if (isOpen() && event.relatedTarget && !header.contains(event.relatedTarget)) setOpen(false);
+      if (menu.open && event.relatedTarget && !header.contains(event.relatedTarget)) close();
     });
     const onWidth = () => {
-      if (!narrow.matches) setOpen(false);
+      if (!narrow.matches && menu.open) {
+        stopExit();
+        close({ instant: true });
+      }
     };
     if (narrow.addEventListener) narrow.addEventListener('change', onWidth);
     else narrow.addListener(onWidth);
     // Zurück-Taste: Seite aus dem Verlauf immer mit geschlossenem Menü zeigen
-    window.addEventListener('pageshow', () => setOpen(false));
+    window.addEventListener('pageshow', () => {
+      stopExit();
+      close({ instant: true });
+    });
   }
 
   /* -------------------------------------------------------
@@ -791,6 +858,46 @@
     });
   }
 
+  // Montage & Renovation: Löcher werden gespachtelt, der Roller streicht die
+  // Wand, dann sitzt das Regal ein und das Bild pendelt sich gerade ein.
+  function createMontage(scene) {
+    const patches = $$('.mo__patch', scene);
+    const paint = $('.mo__paint', scene);
+    const track = $('.mo__roller-track', scene);
+    const roller = $('.mo__roller', scene);
+    const shelf = $('.mo__shelf', scene);
+    const frame = $('.mo__frame', scene);
+    const ROLL_AT = 420;
+    const ROLL = 1050;
+    const WAVE = 'ease-in-out';
+
+    return timeline(() => [
+      ...patches.map((patch, index) => animate(patch, [
+        { opacity: 0, scale: '0.3' },
+        { opacity: 1, scale: '1' },
+      ], { delay: index * 90, duration: 360, easing: EASE_OUT })),
+      animate(paint, [{ clipPath: 'inset(0 92% 0 0)' }, { clipPath: 'inset(0 42% 0 0)' }], { delay: ROLL_AT, duration: ROLL, easing: EASE_IN_OUT }),
+      animate(track, [{ transform: 'translateX(-50%)' }, { transform: 'translateX(0%)' }], { delay: ROLL_AT, duration: ROLL, easing: EASE_IN_OUT }),
+      animate(roller, [
+        { transform: 'translateY(16%)', easing: WAVE },
+        { transform: 'translateY(-12%)', easing: WAVE },
+        { transform: 'translateY(10%)', easing: WAVE },
+        { transform: 'translateY(-6%)', easing: WAVE },
+        { transform: 'translateY(0%)' },
+      ], { delay: ROLL_AT, duration: ROLL }),
+      animate(shelf, [
+        { opacity: 0, transform: 'translateY(-4%)' },
+        { opacity: 1, transform: 'translateY(0.35%)', offset: 0.7 },
+        { opacity: 1, transform: 'translateY(0%)' },
+      ], { delay: ROLL_AT + ROLL - 60, duration: 480, easing: EASE_OUT }),
+      animate(frame, [
+        { opacity: 0, transform: 'rotate(-7deg)' },
+        { opacity: 1, transform: 'rotate(1.2deg)', offset: 0.6 },
+        { opacity: 1, transform: 'rotate(0deg)' },
+      ], { delay: ROLL_AT + ROLL + 200, duration: 640, easing: EASE_OUT }),
+    ]);
+  }
+
   /* -------------------------------------------------------
      3. Vorher-Nachher-Regler
      Maus: Klick oder Ziehen. Touch: waagrecht ziehen oder tippen,
@@ -992,12 +1099,6 @@
       sceneEls[el.dataset.sceneName] = el;
     });
 
-    const scenes = {
-      rueckbau: createRueckbau(sceneEls.rueckbau),
-      diamant: createDiamant(sceneEls.diamant),
-      kosmetik: createCompare(sceneEls.kosmetik),
-    };
-
     const captions = {
       rueckbau: 'Schematische Darstellung: Das Segment wird herausgetrennt und gibt die Öffnung frei.',
       diamant: 'Schematische Darstellung: Ein gerader Schnitt trennt den Beton mit sauberen Kanten.',
@@ -1014,6 +1115,23 @@
     tabs.forEach((tab) => {
       panelOf(tab).hidden = tab.dataset.service !== current;
     });
+
+    // Startet eine Szene nicht, bleibt ihr Endbild stehen und die Reiter funktionieren weiter.
+    const NO_SCENE = { prime() {}, play() {}, cancel() {} };
+    const makeScene = (create, el) => {
+      if (!el) return NO_SCENE;
+      try {
+        return create(el);
+      } catch (error) {
+        report(error);
+        return NO_SCENE;
+      }
+    };
+    const scenes = {
+      rueckbau: makeScene(createRueckbau, sceneEls.rueckbau),
+      diamant: makeScene(createDiamant, sceneEls.diamant),
+      kosmetik: makeScene(createCompare, sceneEls.kosmetik),
+    };
 
     const placeIndicator = () => {
       const tab = tabFor(current);
@@ -1412,19 +1530,27 @@
   }
 
   /* -------------------------------------------------------
-     5. Seite Dienstleistungen: Materialbeispiele
+     5. Einzelne Materialbeispiele
+     Seite Dienstleistungen und Abschnitt Montage & Renovation.
      Dieselben Szenen wie auf der Startseite. Jede spielt einmal,
      sobald sie gut zur Hälfte zu sehen ist; der Knopf unten
      rechts spielt sie erneut. Bei Bewegungsreduktion steht
      direkt der Endzustand.
      ------------------------------------------------------- */
   function initSoloScenes() {
-    const factories = { rueckbau: createRueckbau, diamant: createDiamant, kosmetik: createCompare };
+    const factories = { rueckbau: createRueckbau, diamant: createDiamant, kosmetik: createCompare, montage: createMontage };
     $$('[data-solo-scene]').forEach((material) => {
       const create = factories[material.dataset.soloScene];
       const scene = $('.scene', material);
       if (!create || !scene) return;
-      const api = create(scene);
+      let api;
+      try {
+        api = create(scene);
+      } catch (error) {
+        // Ohne Ablauf bleibt das fertige Bild stehen
+        report(error);
+        return;
+      }
       const replay = $('[data-replay]', material);
       if (replay) replay.addEventListener('click', () => api.play());
       if (!('IntersectionObserver' in window)) return;
@@ -1661,16 +1787,26 @@
     });
   }
 
-  const year = $('[data-year]');
-  if (year) year.textContent = String(new Date().getFullYear());
+  /* -------------------------------------------------------
+     Start
+     «js-ready» zeigt dem kleinen Skript im Kopf der Seite, dass
+     dieses Skript läuft. Fehlt die Klasse, zeigt die Seite die
+     Fassung ohne Skript (alle Leistungen untereinander).
+     ------------------------------------------------------- */
+  function start() {
+    const year = $('[data-year]');
+    if (year) year.textContent = String(new Date().getFullYear());
+    [initNav, initIntro, initEmblemSpin, initHeroServices, initServices,
+      initRequest, initContact, initSoloScenes, initReferences].forEach((init) => {
+      try {
+        init();
+      } catch (error) {
+        report(error);
+      }
+    });
+  }
 
-  initNav();
-  initIntro();
-  initEmblemSpin();
-  initHeroServices();
-  initServices();
-  initRequest();
-  initContact();
-  initSoloScenes();
-  initReferences();
+  root.classList.add('js-ready');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();

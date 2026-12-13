@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>T&amp;G ConcretoSwiss – Rückbau, Diamanttechnik, Betonkosmetik</title>
-  <meta name="description" content="T&amp;G ConcretoSwiss: Rückbau, Diamanttechnik und Betonkosmetik. Präzision im Handwerk. Fragen Sie Ihr Projekt direkt per E-Mail an.">
+  <meta name="description" content="T&amp;G ConcretoSwiss: Rückbau, Diamanttechnik und Betonkosmetik, dazu Montage und Renovation. Präzision im Handwerk. Fragen Sie Ihr Projekt direkt per E-Mail an.">
   <meta name="theme-color" content="#161515">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
   <meta property="og:title" content="T&amp;G ConcretoSwiss – Beton ist unser Element.">
-  <meta property="og:description" content="Rückbau, Diamanttechnik und Betonkosmetik. Projekt direkt per E-Mail anfragen.">
+  <meta property="og:description" content="Rückbau, Diamanttechnik und Betonkosmetik, dazu Montage und Renovation. Projekt direkt per E-Mail anfragen.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -20,6 +20,27 @@
     (function () {
       var d = document.documentElement;
       d.className += ' js';
+      /* Läuft das Hauptskript nicht (etwa in einer Ansicht, die Skriptdateien sperrt),
+         zeigt die Seite die Fassung ohne Skript. main.js ist «defer» und läuft immer vor
+         DOMContentLoaded; es setzt dabei die Klasse «js-ready». */
+      document.addEventListener('DOMContentLoaded', function () {
+        if (/(^|\s)js-ready(\s|$)/.test(d.className)) return;
+        d.className = d.className.replace(/(^|\s)js(?=\s|$)/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+        d.removeAttribute('data-intro');
+        d.removeAttribute('data-intro-stage');
+        /* Menü auf dem Handy: nach Wahl eines Links und mit Escape schliessen */
+        var menu = document.querySelector('[data-nav]');
+        if (!menu) return;
+        menu.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('.site-menu a')) menu.open = false;
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+          }
+        });
+      });
       /* Ist der Sitzungsspeicher gesperrt, läuft die Animation trotzdem. */
       var played = false;
       try {
@@ -69,35 +90,44 @@
     <symbol id="i-mail" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 5.5 7 5.5 7-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-replay" viewBox="0 0 20 20"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5.4 2.8 6.2 6.1 2.9 6.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-grip" viewBox="0 0 26 26"><path d="M10 8 5 13l5 5M16 8l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="m-montage" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 22.5h39v3.5h-39z"/><path d="M10.5 26v9.5l7.5-9.5M37.5 26v9.5L30 26"/><path d="M9 22.5v-12h7v12M18.5 22.5V12.5h5v10"/><path d="M27.5 22.5l3.6-10.6 4.7 1.6-3.1 9"/></g><g fill="currentColor"><circle cx="10.5" cy="31" r="1"/><circle cx="37.5" cy="31" r="1"/></g></symbol>
+    <symbol id="m-installation" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 18.5L24 8l11.5 10.5"/><path d="M7.5 18.5h33v23h-33z"/><path d="M12.5 23.5h23v13h-23z"/><path d="M14.5 34.5l5.5-6 4 4.2 3-2.8 6.5 4.6"/></g><circle cx="24" cy="6.6" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="m-maler" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5.5" width="29" height="10" rx="2.5"/><path d="M35 10.5h5.5v10H24v6"/><rect x="20.5" y="26.5" width="7" height="16" rx="2.5"/><path d="M10 19.5v3M15 19.5v6M20 19.5v2"/></g></symbol>
+    <symbol id="m-spachtel" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M28.5 4.5l6 3.4-5.6 9.8-6-3.4z"/><path d="M22.9 14.3l6 3.4-1.8 3.1-6-3.4z"/><path d="M21.1 17.4l6 3.4-6.5 14.6-14.4-8.3z"/><path d="M4 41.5h18.5"/><path d="M31 41.5h1.5M37 41.5h7" /></g><g fill="currentColor"><circle cx="40.5" cy="35.5" r="1.4"/><circle cx="35" cy="31" r="1"/></g></symbol>
+    <symbol id="m-renovation" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h38v36H5z"/><path d="M15 14h18v18H15z"/><path d="M5 6l10 8M43 6l-10 8M5 42l10-10M43 42L33 32"/><path d="M19.5 19h9v8.5h-9z"/></g></symbol>
+    <symbol id="m-demontage" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h22v15H5zM16 8v15"/><path d="M13.5 13.5v4.5M18.5 13.5v4.5"/><path d="M3.5 29h27M5.5 29v13h23V29"/><path d="M33 15.5h10.5M39.5 11.5l4 4-4 4"/></g></symbol>
   </svg>
 
   <header class="site-header">
     <div class="site-header__inner wrap">
       <a class="brand" href="#start" aria-label="T&amp;G ConcretoSwiss, Startseite">
         <img class="brand__mark" src="assets/img/emblem-192.webp" width="38" height="38" alt="">
-        <span class="brand__name">T&amp;G ConcretoSwiss</span>
+        <span class="brand__gt" aria-hidden="true"><span class="brand__g">G</span><span class="brand__t">T</span></span>
+        <span class="brand__name">ConcretoSwiss</span>
       </a>
       <nav class="site-nav" aria-label="Hauptnavigation">
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
-          <span class="nav-toggle__icon" aria-hidden="true"></span>
-          <span class="nav-toggle__label">Menü</span>
-        </button>
-        <div class="site-menu" id="site-menu">
-          <ul class="site-menu__list">
-            <li class="site-menu__item site-menu__item--start"><a class="site-nav__link" href="#start" aria-current="page">Start</a></li>
-            <li class="site-menu__item"><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
-            <li class="site-menu__item"><a class="site-nav__link" href="referenzen.html">Referenzen</a></li>
-            <li class="site-menu__item site-menu__item--cta">
-              <a class="btn btn--small site-menu__cta" href="#anfrage" data-request-link>
-                <span class="site-menu__cta-short">Anfrage</span>
-                <span class="site-menu__cta-long">Projekt anfragen</span>
-              </a>
-            </li>
-            <li class="site-menu__item site-menu__item--mail">
-              <a class="site-menu__mail" href="mailto:concretoswiss@gmail.com"><svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>concretoswiss@gmail.com</a>
-            </li>
-          </ul>
-        </div>
+        <ul class="site-links">
+          <li><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+          <li><a class="site-nav__link" href="referenzen.html">Referenzen</a></li>
+          <li><a class="btn btn--small site-links__cta" href="#anfrage" data-request-link>Anfrage</a></li>
+        </ul>
+        <details class="nav-menu" data-nav>
+          <summary class="nav-toggle">
+            <span class="nav-toggle__icon" aria-hidden="true"><span class="nav-toggle__bar"></span></span>
+            <span class="sr-only">Menü</span>
+          </summary>
+          <div class="site-menu" id="site-menu">
+            <ul class="site-menu__list">
+              <li class="site-menu__item"><a class="site-nav__link" href="#start" aria-current="page">Start</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="referenzen.html">Referenzen</a></li>
+              <li class="site-menu__item site-menu__item--cta"><a class="btn site-menu__cta" href="#anfrage" data-request-link>Projekt anfragen</a></li>
+              <li class="site-menu__item site-menu__item--mail">
+                <a class="site-menu__mail" href="mailto:concretoswiss@gmail.com"><svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>concretoswiss@gmail.com</a>
+              </li>
+            </ul>
+          </div>
+        </details>
       </nav>
     </div>
   </header>
@@ -326,18 +356,20 @@
 
           <div class="services__panels">
             <div class="panel" id="panel-rueckbau" role="tabpanel" aria-labelledby="tab-rueckbau">
+              <p class="panel__label" aria-hidden="true"><span class="panel__label-num">01</span>Rückbau</p>
               <h3 class="panel__title">Passt, wenn Beton Platz machen muss.</h3>
               <p class="panel__text">Sie möchten Bauteile aus Beton ganz oder teilweise zurückbauen oder demontieren lassen, zum Beispiel für einen Umbau, eine neue Raumaufteilung oder eine neue Nutzung.</p>
               <ul class="panel__list" aria-label="Unterkategorien Rückbau">
                 <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Rückbau &amp; Demontage</span><span class="sr-only">: </span><span class="panel__item-note">Kontrolliert, sicher und effizient</span></span></li>
               </ul>
-              <button class="btn btn--steel" type="button" data-request="Rückbau">
+              <a class="btn btn--steel" href="#anfrage" data-request="Rückbau">
                 Rückbau anfragen
                 <svg class="btn__icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </button>
+              </a>
             </div>
 
             <div class="panel" id="panel-diamant" role="tabpanel" aria-labelledby="tab-diamant">
+              <p class="panel__label" aria-hidden="true"><span class="panel__label-num">02</span>Diamanttechnik</p>
               <h3 class="panel__title">Passt, wenn exakt gebohrt oder getrennt werden muss.</h3>
               <p class="panel__text">Sie möchten Beton an einer bestimmten Stelle durchbohren, sauber trennen oder für Leitungen schlitzen lassen, mit geraden und präzisen Kanten.</p>
               <ul class="panel__list" aria-label="Unterkategorien Diamanttechnik">
@@ -345,13 +377,14 @@
                 <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Betontrennen</span><span class="sr-only">: </span><span class="panel__item-note">Wand- und Deckenschnitte, erschütterungsarm</span></span></li>
                 <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Schlitzarbeiten</span><span class="sr-only">: </span><span class="panel__item-note">Elektroschlitze, Leitungsführungen und Bodenheizungsschlitze</span></span></li>
               </ul>
-              <button class="btn btn--steel" type="button" data-request="Diamanttechnik">
+              <a class="btn btn--steel" href="#anfrage" data-request="Diamanttechnik">
                 Diamanttechnik anfragen
                 <svg class="btn__icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </button>
+              </a>
             </div>
 
             <div class="panel" id="panel-kosmetik" role="tabpanel" aria-labelledby="tab-kosmetik">
+              <p class="panel__label" aria-hidden="true"><span class="panel__label-num">03</span>Betonkosmetik</p>
               <h3 class="panel__title">Passt, wenn Beton ausgebessert oder saniert werden soll.</h3>
               <p class="panel__text">Sie möchten Schäden wie Abplatzungen, Kantenausbrüche oder offene Poren ausbessern, Beton instand setzen oder Oberflächen schleifen und angleichen lassen.</p>
               <ul class="panel__list" aria-label="Unterkategorien Betonkosmetik">
@@ -359,12 +392,108 @@
                 <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Betonsanierung</span><span class="sr-only">: </span><span class="panel__item-note">Instandsetzen, verstärken und erhalten</span></span></li>
                 <li><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg><span><span class="panel__item-name">Schleifen &amp; Bearbeiten</span><span class="sr-only">: </span><span class="panel__item-note">Ebene, saubere und strapazierfähige Oberflächen</span></span></li>
               </ul>
-              <button class="btn btn--steel" type="button" data-request="Betonkosmetik">
+              <a class="btn btn--steel" href="#anfrage" data-request="Betonkosmetik">
                 Betonkosmetik anfragen
                 <svg class="btn__icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </button>
+              </a>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Montage & Renovation (rechte Spalte des Flyers) -->
+    <section class="section montage" id="montage" aria-labelledby="montage-title">
+      <div class="wrap montage__grid">
+        <header class="section-head montage__head">
+          <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Ausserdem</p>
+          <h2 class="section-title" id="montage-title">Montage &amp; Renovation</h2>
+          <p class="section-lead">Neben den Arbeiten am Beton übernehmen wir auch Montagen und Demontagen, Maler- und Spachtelarbeiten sowie Renovationen.</p>
+        </header>
+
+        <div class="montage__visual">
+          <div class="material" data-solo-scene="montage">
+            <div class="scene scene--montage is-active">
+              <div class="mo__wall" aria-hidden="true"></div>
+              <span class="mo__patch mo__patch--1" aria-hidden="true"></span>
+              <span class="mo__patch mo__patch--2" aria-hidden="true"></span>
+              <span class="mo__patch mo__patch--3" aria-hidden="true"></span>
+              <span class="mo__patch mo__patch--crack" aria-hidden="true"></span>
+              <div class="mo__paint" aria-hidden="true"></div>
+              <div class="mo__shelf" aria-hidden="true">
+                <span class="mo__bracket mo__bracket--a"></span>
+                <span class="mo__bracket mo__bracket--b"></span>
+                <span class="mo__board"></span>
+                <span class="mo__book mo__book--a"></span>
+                <span class="mo__book mo__book--b"></span>
+                <span class="mo__cube"></span>
+              </div>
+              <div class="mo__frame" aria-hidden="true"><span class="mo__mat"><span class="mo__print tex-slab"></span></span></div>
+              <div class="mo__roller-track" aria-hidden="true">
+                <span class="mo__edge"></span>
+                <svg class="mo__roller" viewBox="0 0 48 150" width="48" height="150">
+                  <defs>
+                    <linearGradient id="mo-nap" x1="0" x2="1" y1="0" y2="0">
+                      <stop offset="0" stop-color="#f1ede9"/>
+                      <stop offset="0.45" stop-color="#ddd7d1"/>
+                      <stop offset="0.85" stop-color="#b8b1ab"/>
+                      <stop offset="1" stop-color="#a39c96"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M11 96v8l23 10v6" fill="none" stroke="#b3aca9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="0" y="0" width="22" height="96" rx="6" fill="url(#mo-nap)"/>
+                  <rect x="28" y="118" width="12" height="32" rx="5" fill="#2a2827"/>
+                  <rect x="28" y="121" width="12" height="3" fill="#d0161d"/>
+                  <rect x="30" y="126" width="2.5" height="20" rx="1.2" fill="#ffffff" fill-opacity="0.14"/>
+                </svg>
+              </div>
+              <p class="sr-only">Materialbeispiel Montage und Renovation: Löcher und ein Riss in einer alten Wand werden gespachtelt, ein Farbroller streicht die Wand frisch, danach hängen ein Regal und ein Bild an der Wand.</p>
+            </div>
+            <span class="material__badge">Materialbeispiel</span>
+            <button class="material__replay" type="button" data-replay aria-label="Animation Montage und Renovation erneut abspielen">
+              <svg aria-hidden="true"><use href="#i-replay"/></svg>
+            </button>
+          </div>
+          <p class="material__caption">Schematische Darstellung: Löcher und Risse werden gespachtelt, die Wand frisch gestrichen, Regal und Bild montiert.</p>
+        </div>
+
+        <div class="montage__body">
+          <ul class="svc-items svc-items--grid" aria-label="Arbeiten im Bereich Montage und Renovation">
+            <li class="svc-item">
+              <svg class="svc-item__icon" aria-hidden="true"><use href="#m-montage"/></svg>
+              <h3 class="svc-item__name">Montagearbeiten</h3>
+              <p class="svc-item__note">Schränke, Regale, Möbel, TV-Halterungen</p>
+            </li>
+            <li class="svc-item">
+              <svg class="svc-item__icon" aria-hidden="true"><use href="#m-installation"/></svg>
+              <h3 class="svc-item__name">Kleininstallationen</h3>
+              <p class="svc-item__note">Vorhangschienen, Garderoben, Bilder u.v.m.</p>
+            </li>
+            <li class="svc-item">
+              <svg class="svc-item__icon" aria-hidden="true"><use href="#m-maler"/></svg>
+              <h3 class="svc-item__name">Malerarbeiten</h3>
+              <p class="svc-item__note">Innenanstriche, Wände, Decken, Türen</p>
+            </li>
+            <li class="svc-item">
+              <svg class="svc-item__icon" aria-hidden="true"><use href="#m-spachtel"/></svg>
+              <h3 class="svc-item__name">Spachtelarbeiten</h3>
+              <p class="svc-item__note">Löcher, Risse, Unebenheiten ausbessern</p>
+            </li>
+            <li class="svc-item">
+              <svg class="svc-item__icon" aria-hidden="true"><use href="#m-renovation"/></svg>
+              <h3 class="svc-item__name">Renovationsarbeiten</h3>
+              <p class="svc-item__note">Räume, Wohnungen, Gewerbeflächen</p>
+            </li>
+            <li class="svc-item">
+              <svg class="svc-item__icon" aria-hidden="true"><use href="#m-demontage"/></svg>
+              <h3 class="svc-item__name">Demontagen</h3>
+              <p class="svc-item__note">Küchen, Möbel, Einbauten und mehr</p>
+            </li>
+          </ul>
+          <a class="btn btn--steel montage__cta" href="#anfrage" data-request="Montage &amp; Renovation">
+            Montage &amp; Renovation anfragen
+            <svg class="btn__icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
         </div>
       </div>
     </section>
@@ -394,6 +523,10 @@
               <label class="chip">
                 <input class="chip__input" type="checkbox" name="leistung" value="Betonkosmetik">
                 <span class="chip__body"><span class="chip__box" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Betonkosmetik</span>
+              </label>
+              <label class="chip">
+                <input class="chip__input" type="checkbox" name="leistung" value="Montage &amp; Renovation">
+                <span class="chip__body"><span class="chip__box" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Montage &amp; Renovation</span>
               </label>
             </div>
             <p class="field__error" id="leistung-error" hidden>Bitte wählen Sie mindestens eine Leistung.</p>
@@ -477,6 +610,7 @@
           <li><a href="dienstleistungen.html#rueckbau">Rückbau</a></li>
           <li><a href="dienstleistungen.html#diamanttechnik">Diamanttechnik</a></li>
           <li><a href="dienstleistungen.html#betonkosmetik">Betonkosmetik</a></li>
+          <li><a href="dienstleistungen.html#montage">Montage &amp; Renovation</a></li>
         </ul>
       </div>
       <div class="site-footer__col site-footer__col--contact">

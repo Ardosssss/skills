@@ -1,6 +1,6 @@
 # T&G ConcretoSwiss – Website
 
-Statische, für Mobilgeräte optimierte Website für T&G ConcretoSwiss mit den Leistungen Rückbau, Diamanttechnik und Betonkosmetik. Sie hat drei Seiten (Start, Dienstleistungen, Referenzen) und besteht nur aus HTML, CSS und JavaScript. Es gibt keine Abhängigkeiten, keinen Build-Schritt und keine externen Dienste. Jeder Webspace für statische Dateien genügt.
+Statische, für Mobilgeräte optimierte Website für T&G ConcretoSwiss mit den Leistungen Rückbau, Diamanttechnik und Betonkosmetik, dazu Montage und Renovation. Sie hat drei Seiten (Start, Dienstleistungen, Referenzen) und besteht nur aus HTML, CSS und JavaScript. Es gibt keine Abhängigkeiten, keinen Build-Schritt und keine externen Dienste. Jeder Webspace für statische Dateien genügt.
 
 ## Lokal ansehen
 
@@ -20,24 +20,25 @@ dienstleistungen.html    Seite Dienstleistungen
 referenzen.html          Seite Referenzen
 assets/css/styles.css    Farben, Layout, Zustände der Animationen (alle Seiten)
 assets/js/main.js        Menü, Logoanimation, Leistungswahl, Materialansicht, Anfrage, Referenzen (alle Seiten)
-assets/img/              Emblem, Bildmasken, Betontexturen
+assets/img/              Emblem, Bildmasken, Beton- und Wandtexturen
 assets/icons/            Favicon und App-Icons
 logo/                    freigestelltes Emblem als transparentes PNG (1216 × 1216 px), ohne und mit Flagge
-tools/                   Skripte, mit denen Emblem, Masken und Texturen entstanden sind
+tools/                   Skripte, mit denen Emblem, Masken, Beton- und Wandtexturen entstanden sind
 ```
 
 ## Seiten und Navigation
 
 | Seite | Inhalt |
 | --- | --- |
-| Start (`index.html`) | Einstieg mit Logoanimation, «Was braucht Ihr Projekt?», Anfrage |
+| Start (`index.html`) | Einstieg mit Logoanimation, «Was braucht Ihr Projekt?», Montage & Renovation, Anfrage |
 | Dienstleistungen (`dienstleistungen.html`) | Alle Leistungen mit Unterkategorien, Materialbeispiel und den Angaben, die eine Anfrage erleichtern |
 | Referenzen (`referenzen.html`) | Ausgeführte Projekte, nach Leistung filterbar. Solange keine eingetragen sind, steht dort «Projektbeispiele folgen.» |
 
-- **Kopfzeile:** Am Handy (unter 720 px) stehen Logo und der Knopf «Menü». Das Menü klappt unter der Kopfzeile auf und enthält Start, Dienstleistungen, Referenzen, den roten Button «Projekt anfragen» und die E-Mail-Adresse. Es schliesst per Knopf, Escape, Tippen daneben, Wahl eines Links oder Wegtabben. Ab 720 px stehen Dienstleistungen, Referenzen und «Anfrage» direkt in der Kopfzeile; zur Startseite führt das Logo. Die aktuelle Seite ist markiert.
-- **Ohne JavaScript** stehen die Links in einer zweiten Zeile der Kopfzeile.
+- **Kopfzeile:** Links stehen das Emblem, das Zeichen G/T und «ConcretoSwiss». G/T ist wie im Logo gesetzt, untereinander wie ein Bruch: G oben links, T unten rechts, dazwischen ein schräger Strich im Silber des Emblems. Screenreader lesen weiterhin «T&G ConcretoSwiss, Startseite».
+- **Menü am Handy (unter 720 px):** Oben rechts steht ein Knopf mit drei Strichen. Er öffnet das Menü unter der Kopfzeile und wird dabei zum X, mit dem es wieder schliesst. Das Menü enthält Start, Dienstleistungen, Referenzen, den roten Button «Projekt anfragen» und die E-Mail-Adresse. Es schliesst auch per Escape (Fokus zurück auf den Knopf), Tippen auf die abgedunkelte Seite, Wahl eines Links, Wegtabben und breiteres Fenster. Ab 720 px stehen Dienstleistungen, Referenzen und «Anfrage» direkt in der Kopfzeile; zur Startseite führt das Logo. Die aktuelle Seite ist markiert.
+- **Menü ohne Skript:** Das Menü ist ein HTML-Element `details`, der Knopf dessen `summary`. Es öffnet und schliesst deshalb auch, wenn `main.js` nicht lädt; Escape und die Wahl eines Links schliessen es dann über das kleine Skript im Kopf der Seite. Nur Abdunkelung und Ausblenden beim Schliessen fehlen. Ganz ohne JavaScript bedient man es über den Knopf.
 - **Fusszeile** auf allen Seiten: Seiten, Leistungen (Sprung zum jeweiligen Abschnitt der Seite Dienstleistungen) und Kontakt.
-- **Leistung in der Adresse:** `index.html?leistung=diamanttechnik#anfrage` öffnet die Anfrage mit vorgewählter Leistung. `referenzen.html?leistung=diamanttechnik` zeigt nur die Projekte dieser Leistung. Möglich sind `rueckbau`, `diamanttechnik` und `betonkosmetik` (auch `diamant` und `kosmetik`).
+- **Leistung in der Adresse:** `index.html?leistung=diamanttechnik#anfrage` öffnet die Anfrage mit vorgewählter Leistung. `referenzen.html?leistung=diamanttechnik` zeigt nur die Projekte dieser Leistung. Möglich sind `rueckbau`, `diamanttechnik`, `betonkosmetik` und `montage` (auch `diamant`, `kosmetik`, `renovation` und `montage-renovation`).
 - **Seitenwechsel** blenden in Browsern, die das können, kurz über (CSS `@view-transition`, 180 ms), nicht bei «Bewegung reduzieren».
 - Kopfzeile und Fusszeile stehen in allen drei Dateien. Eine Änderung daran bitte in allen dreien gleich vornehmen.
 
@@ -52,12 +53,16 @@ tools/                   Skripte, mit denen Emblem, Masken und Texturen entstand
    - Betonkosmetik: Vorher-Nachher-Regler über dieselbe Betonprobe (Ziehen, Tippen, Pfeiltasten, Bild auf/ab, Pos1, Ende). Senkrechtes Wischen scrollt weiterhin die Seite.
    - Unter der Materialansicht stehen dieselben Unterkategorien wie im Einstieg.
    - Der Button «… anfragen» übernimmt die Leistung in die Anfrage und springt dorthin.
-3. **Anfrage:** Leistung (Mehrfachauswahl), Projektort und kurze Beschreibung. «Anfrage im E-Mail-Programm öffnen» erstellt einen vorausgefüllten Entwurf an concretoswiss@gmail.com. Die Website überträgt keine Daten: Der Entwurf entsteht im E-Mail-Programm der Besucherin oder des Besuchers. Falls sich kein Programm öffnet, lässt sich der Entwurf erneut öffnen oder als Text kopieren. Die Adresse steht zusätzlich sichtbar daneben und lässt sich kopieren.
-4. **Ohne JavaScript** lassen sich die Leistungen im Einstieg trotzdem aufklappen (HTML-Element `details`), alle drei Leistungsbeschreibungen sind sichtbar, das Logo erscheint fertig und das Formular nutzt den einfachen Mailto-Versand des Browsers.
+3. **Montage & Renovation:** kurzer Abschnitt nach «Was braucht Ihr Projekt?» mit der Überschrift «Ausserdem». Ein Satz, die sechs Arbeiten aus der rechten Spalte des Flyers mit eigenen Symbolen und Kurzbeschreibungen, ein Materialbeispiel und der Button «Montage & Renovation anfragen», der die Leistung in die Anfrage übernimmt.
+   - Materialbeispiel: eine alte Innenwand. Löcher und Riss werden gespachtelt, die Farbrolle streicht die Wand von links frisch, danach erscheinen Regal und Bild. Die Szene spielt einmal, sobald sie gut zur Hälfte sichtbar ist; der Knopf unten rechts spielt sie erneut. Bei «Bewegung reduzieren» und ohne JavaScript steht direkt das fertige Bild.
+   - Am Desktop steht das Materialbeispiel links und bleibt beim Scrollen stehen, Text und Arbeiten (zwei Spalten) stehen rechts.
+4. **Anfrage:** Leistung (Mehrfachauswahl), Projektort und kurze Beschreibung. «Anfrage im E-Mail-Programm öffnen» erstellt einen vorausgefüllten Entwurf an concretoswiss@gmail.com. Die Website überträgt keine Daten: Der Entwurf entsteht im E-Mail-Programm der Besucherin oder des Besuchers. Falls sich kein Programm öffnet, lässt sich der Entwurf erneut öffnen oder als Text kopieren. Die Adresse steht zusätzlich sichtbar daneben und lässt sich kopieren.
+5. **Ohne JavaScript** lassen sich die Leistungen im Einstieg trotzdem aufklappen (HTML-Element `details`), alle drei Leistungsbeschreibungen sind sichtbar, das Logo erscheint fertig und das Formular nutzt den einfachen Mailto-Versand des Browsers. Die drei Leistungsbereiche stehen dann untereinander, jeder mit Nummer und Namen beschriftet.
+6. **Wenn nur `main.js` fehlt:** Manche Vorschau-Umgebungen führen Skripte im Kopf der Seite aus, sperren aber die Datei `main.js`. Ein kleines Skript im Kopf jeder Seite prüft deshalb beim Laden, ob `main.js` gestartet ist (Klasse `js-ready`). Fehlt sie, zeigt die Seite die Fassung ohne JavaScript, statt halb aufgebaut stehen zu bleiben. `main.js` startet ausserdem jeden Teil (Menü, Einstieg, Leistungen, Anfrage, Szenen, Referenzen) einzeln: Ein Fehler in einem Teil hält die anderen nicht auf.
 
 ### Leistungen und Unterkategorien
 
-Die Unterkategorien stammen aus der linken Spalte des Flyers. Die rechte Spalte «Montage & Renovation» ist bewusst nicht übernommen.
+Die Unterkategorien der drei Leistungen stammen aus der linken Spalte des Flyers.
 
 | Leistung | Unterkategorien |
 | --- | --- |
@@ -65,13 +70,24 @@ Die Unterkategorien stammen aus der linken Spalte des Flyers. Die rechte Spalte 
 | Diamanttechnik | Kernbohrungen, Betontrennen, Schlitzarbeiten |
 | Betonkosmetik | Betonkosmetik, Betonsanierung, Schleifen & Bearbeiten |
 
-Die Zuordnung zu den drei Leistungen steht an drei Stellen: in `index.html` in der Liste im Einstieg (`hero__sublist`) und in den Leistungsbereichen (`panel__list`) sowie in `dienstleistungen.html` (`svc-items`).
+Die rechte Spalte des Flyers, «Montage & Renovation», steht als eigener Abschnitt auf der Startseite (nach «Was braucht Ihr Projekt?») und als vierte Leistung auf der Seite Dienstleistungen. Im Einstieg und bei «Was braucht Ihr Projekt?» bleibt es bei den drei Leistungen aus der Bio.
+
+| Montage & Renovation | Kurzbeschreibung aus dem Flyer |
+| --- | --- |
+| Montagearbeiten | Schränke, Regale, Möbel, TV-Halterungen |
+| Kleininstallationen | Vorhangschienen, Garderoben, Bilder u.v.m. |
+| Malerarbeiten | Innenanstriche, Wände, Decken, Türen |
+| Spachtelarbeiten | Löcher, Risse, Unebenheiten ausbessern |
+| Renovationsarbeiten | Räume, Wohnungen, Gewerbeflächen |
+| Demontagen | Küchen, Möbel, Einbauten und mehr |
+
+Die Zuordnung zu den drei Leistungen steht an drei Stellen: in `index.html` in der Liste im Einstieg (`hero__sublist`) und in den Leistungsbereichen (`panel__list`) sowie in `dienstleistungen.html` (`svc-items`). Die sechs Arbeiten von Montage & Renovation stehen in beiden Dateien im Abschnitt `#montage`.
 
 ## Seite Dienstleistungen
 
-- **Oben:** «Präzision am Beton.» (Leitsatz des Flyers), kurze Einleitung und eine Übersicht der drei Leistungen mit Sprung zum jeweiligen Abschnitt.
-- **Je Leistung ein Abschnitt** (`#rueckbau`, `#diamanttechnik`, `#betonkosmetik`): Titel, Materialbeispiel, «Passt, wenn …», die Unterkategorien mit eigenen Symbolen und den Kurzbeschreibungen aus dem Flyer, «Hilfreich für Ihre Anfrage» und der Button «… anfragen», der die Anfrage auf der Startseite mit vorgewählter Leistung öffnet.
-- **Materialbeispiele:** dieselben Szenen wie auf der Startseite. Jede spielt einmal, sobald sie gut zur Hälfte sichtbar ist; der Knopf unten rechts spielt sie erneut. Bei «Bewegung reduzieren» steht direkt der Endzustand.
+- **Oben:** «Präzision am Beton.» (Leitsatz des Flyers), kurze Einleitung und eine Übersicht der vier Leistungen mit Sprung zum jeweiligen Abschnitt.
+- **Je Leistung ein Abschnitt** (`#rueckbau`, `#diamanttechnik`, `#betonkosmetik`, `#montage`): Titel, Materialbeispiel, «Passt, wenn …», die Unterkategorien mit eigenen Symbolen und den Kurzbeschreibungen aus dem Flyer, «Hilfreich für Ihre Anfrage» und der Button «… anfragen», der die Anfrage auf der Startseite mit vorgewählter Leistung öffnet.
+- **Materialbeispiele:** dieselben Szenen wie auf der Startseite, für Montage & Renovation die Wand aus dem Abschnitt der Startseite. Jede spielt einmal, sobald sie gut zur Hälfte sichtbar ist; der Knopf unten rechts spielt sie erneut. Bei «Bewegung reduzieren» steht direkt der Endzustand.
 - Am Desktop stehen Text und Materialbeispiel nebeneinander, abwechselnd links und rechts; das Materialbeispiel bleibt beim Scrollen stehen.
 - **Unten:** «Drei Angaben genügen.» mit dem Button zur Anfrage und der E-Mail-Adresse zum Kopieren.
 
@@ -106,7 +122,7 @@ Nur echte, ausgeführte Projekte eintragen, mit Einverständnis der Auftraggeber
 </li>
 ```
 
-- `data-leistung`: `rueckbau`, `diamanttechnik` oder `betonkosmetik`; mehrere mit Leerzeichen getrennt, zum Beispiel `"diamanttechnik betonkosmetik"`.
+- `data-leistung`: `rueckbau`, `diamanttechnik`, `betonkosmetik` oder `montage`; mehrere mit Leerzeichen getrennt, zum Beispiel `"diamanttechnik betonkosmetik"`.
 - `alt` beschreibt, was auf dem Bild zu sehen ist. Weitere Bilder sind die verborgenen Links darunter, `data-bildtext` ist ihre Bildunterschrift. Ohne weitere Bilder entfallen diese Links und «3 Bilder».
 - Am Handy steht eine Spalte, ab 720 px zwei, ab 1100 px drei.
 
@@ -143,7 +159,7 @@ Gilt ab 720 px Breite und 500 px Höhe. Überschrift, Leistungen und Button ersc
 - Jede Eingabe (Klick, Tippen, Taste, Mausrad, Scrollen, geänderte Fensterbreite) zeigt sofort den Endzustand. Die Seite bleibt so jederzeit bedienbar.
 - Wird die Seite über einen Link auf einen Abschnitt geöffnet (zum Beispiel `#anfrage`) oder ist sie schon gescrollt, läuft stattdessen der Ablauf wie auf dem Handy.
 - Ist die Seite im Hintergrund geöffnet, wartet die Animation, bis sie sichtbar wird.
-- Lädt das Skript nicht, ist nach spätestens 2,5 s alles sichtbar.
+- Lädt das Skript nicht, zeigt die Seite die Fassung ohne JavaScript (siehe oben, «Wenn nur `main.js` fehlt»). Unabhängig davon ist nach spätestens 2,5 s alles sichtbar.
 
 Die Ebenen sind keine Nachzeichnungen. Jede Ebene zeigt das Originalemblem durch eine eigene Bildmaske (`assets/img/mask-*.png`). G, Strich und T sehen deshalb exakt wie im Original aus. Die Betonmitte ohne Schrift (`emblem-core.webp`) ist nur während der Animation sichtbar. Für die schnelle Drehung gibt es zusätzlich den Ring mit Bewegungsunschärfe (`emblem-ring-blur.webp`, über 30° gemittelt, also über einen Zahn). Er wird nur auf Laptop und Tablet sowie für die Drehung mit der Maus geladen.
 
@@ -171,32 +187,34 @@ Die Farben sind aus dem Emblem abgeleitet:
 | Text | `#f7f5f4`, gedämpft `#bdb6b2` |
 | Wichtigster Button (Rot der Linien neben SWISS) | `#d0161d`, Hover `#b31217` |
 
-Schrift ist durchgehend Arial; als Ersatz dienen Liberation Sans, Arimo und Helvetica. Die schräge Schnittkante zwischen G und T kehrt als Detail wieder: abgeschrägte Ecken an Buttons und Materialansicht, Schnittmarken vor den Leistungen und eine Schnittlinie durch den Einstiegsbereich. Der Winkel entspricht dem Strich im Emblem (27,4°).
+Schrift ist durchgehend Arial; als Ersatz dienen Liberation Sans, Arimo und Helvetica. Die schräge Schnittkante zwischen G und T kehrt als Detail wieder: abgeschrägte Ecken an Buttons, Menüknopf und Materialansicht, Schnittmarken vor den Leistungen, eine Schnittlinie durch den Einstiegsbereich und der Strich im Zeichen G/T der Kopfzeile. Der Winkel entspricht dem Strich im Emblem (27,4°).
 
 ## Inhalte
 
-Verwendet sind nur Angaben aus der Instagram-Bio und dem Flyer. Aus der Bio stammen Name, «Beton ist unser Element.», die drei Leistungen, «Präzision im Handwerk», die E-Mail-Adresse und der Instagram-Name. Aus dem Flyer stammen die sieben Unterkategorien mit ihren Kurzbeschreibungen (linke Spalte) und der Leitsatz «Präzision am Beton.» auf der Seite Dienstleistungen. Alle Bilder ausser dem Logo und den daraus abgeleiteten Icons sind eigens erstellt (siehe `tools/`), auch die sieben Symbole der Unterkategorien. Adresse, Telefonnummer, Referenzen, Preise oder Fristen sind nicht angegeben, weil sie nicht bestätigt sind. Die Seite Referenzen enthält deshalb noch keine Projekte.
+Verwendet sind nur Angaben aus der Instagram-Bio und dem Flyer. Aus der Bio stammen Name, «Beton ist unser Element.», die drei Leistungen, «Präzision im Handwerk», die E-Mail-Adresse und der Instagram-Name. Aus dem Flyer stammen die sieben Unterkategorien mit ihren Kurzbeschreibungen (linke Spalte), die sechs Arbeiten von «Montage & Renovation» mit ihren Kurzbeschreibungen (rechte Spalte) und der Leitsatz «Präzision am Beton.» auf der Seite Dienstleistungen. Alle Bilder ausser dem Logo und den daraus abgeleiteten Icons sind eigens erstellt (siehe `tools/`), auch die dreizehn Symbole der Unterkategorien und Arbeiten und die Wand im Materialbeispiel Montage & Renovation. Adresse, Telefonnummer, Referenzen, Preise oder Fristen sind nicht angegeben, weil sie nicht bestätigt sind. Die Seite Referenzen enthält deshalb noch keine Projekte.
 
 ## Durchgeführte Prüfungen
 
 Geprüft in Chromium (Playwright) auf 390 × 664 px mit Touch-Emulation, ergänzt um Laptop (1440 × 900, 1366 × 657) und Tablet (820 × 1180, 744 × 1133, 1024 × 768):
 
 - Logoanimation auf dem Handy: Reihenfolge und Zeiten wie oben, Gesamtdauer 1,8 s, Zittern höchstens 1,86 px während rund 140 ms. Danach steht das statische Bild ohne Transformation und Filter. Mit «Bewegung reduzieren» erscheint sofort das fertige Logo.
-- Einstiegsanimation auf dem Handy nach dem Umbau der Kopfzeile unverändert, 5 von 5 Prüfpunkten bestanden: Verglichen mit dem Stand davor haben alle 18 Animationen identische Zeiten und Werte, 18 Zwischenbilder sind unterhalb der Kopfzeile pixelgleich (390 × 844, doppelte Auflösung), die Kopfzeile ist gleich hoch (57 px). Beim Entfernen der Flagge war zuvor geprüft worden, dass nur deren Animation entfällt.
+- Einstiegsanimation auf dem Handy nach dem Umbau der Kopfzeile (Zeichen G/T, Menüknopf mit drei Strichen) und dem neuen Abschnitt Montage & Renovation unverändert, 5 von 5 Prüfpunkten bestanden: Verglichen mit dem Stand davor haben alle 18 Animationen identische Zeiten und Werte, 18 Zwischenbilder sind unterhalb der Kopfzeile pixelgleich (390 × 844, doppelte Auflösung), die Kopfzeile ist gleich hoch (57 px). Beim Entfernen der Flagge war zuvor geprüft worden, dass nur deren Animation entfällt.
 - Neuer Einstieg auf Laptop und Tablet, 29 von 29 Prüfpunkten bestanden: Logo zuerst allein in der Mitte; 5 Umdrehungen pro Sekunde mit verwischten Zähnen; bis 2 s keine Schrift; nach 2,5 s Stillstand mit scharfen Zähnen; Aufbau der Schrift identisch zum Handy, nur 1,72 s später; Vertiefung entsteht erst beim Aufprall; Gleiten nach rechts mit genauer Landung am Platz; Logo und Überschrift überdecken sich nie; Endzustand identisch zur Seite ohne Animation; Überspringen per Taste, Mausrad und Klick; zweiter Aufruf, Bewegungsreduktion, Direktlink, Öffnen im Hintergrund, Seite ohne Skript und gesperrter Sitzungsspeicher; zwei Spalten mit einzeiligen Leistungen auf allen Tablet- und Laptopgrössen oben; Handy quer bleibt beim bisherigen Ablauf.
 - Drehung beim Darüberfahren, 22 von 22 Prüfpunkten bestanden: startet sofort, aber nicht in den Ecken ausserhalb des runden Logos; 5 Umdrehungen pro Sekunde mit verwischten Zähnen; Mitte und Schrift bleiben pixelgleich stehen; dreht weiter, solange die Maus auf dem Logo liegt; bremst ohne Sprung in der Drehzahl in 1,1 bis 1,8 s ab und hält genau in der Ausgangslage, danach ist das Logo pixelgleich wie vorher; kurzes Darüberfahren und Zurückkehren während des Auslaufs; keine Drehung bei Bewegungsreduktion, während des Einstiegs und auf Handy und Tablet mit Touch. Zusätzlich in einer Vorschau-Datei mit eingebetteten Bildern geprüft.
 - Aufklappbare Leistungen im Einstieg, 25 von 25 Prüfpunkten bestanden: weiches Auf- und Zuklappen per Tippen, Enter und Leertaste, jeweils eine Leistung offen, auch nach schnellem Doppeltippen ein sauberer Endzustand, Unterkategorien vollständig, «… anfragen» und «Materialbeispiel ansehen» funktionieren, Überschrift und Logo bleiben am Desktop ruhig, sofortiges Aufklappen bei Bewegungsreduktion, Aufklappen ohne JavaScript.
 - Ablauf auf dem Handy, 30 von 30 Prüfpunkten bestanden: Button vor dem Logo und im ersten Bildschirm; Bedienung während der Animation; Leistungswahl per Tippen und per Tastatur; Regler per Ziehen, Tippen und Tasten, senkrechtes Wischen scrollt die Seite; Übernahme der Leistung in die Anfrage; Fehlermeldungen bei leeren Feldern; vollständiger Mailentwurf mit Betreff, Leistung, Projektort und Beschreibung; Kopieren der Adresse; sichtbarer Fokus und logische Tab-Reihenfolge.
-- Neue Seiten, Menü und Referenzen, 56 von 56 Prüfpunkten bestanden (390 × 844 mit Touch, 1440 × 900 und Zwischengrössen):
-  - Menü: öffnet und schliesst per Knopf, Escape (Fokus zurück auf den Knopf), Tippen daneben, Wegtabben und breiteres Fenster; verborgene Links sind nicht per Tab erreichbar; passt auf 390 × 844; Zurück-Taste zeigt die Seite mit geschlossenem Menü; Menü-Button «Projekt anfragen» auf der Startseite.
-  - Ohne JavaScript auf allen drei Seiten: Links sichtbar, kein Menüknopf, kein Überlauf.
-  - Leistung aus der Adresse (auch Kurzform und Umlaut), unbekannte Leistung ohne Wirkung, Adresse danach bereinigt; «Diamanttechnik anfragen» führt zum Formular mit Häkchen.
-  - Materialbeispiele auf der Seite Dienstleistungen warten, spielen beim Sichtbarwerden und erneut per Knopf; bei «Bewegung reduzieren» keine Bewegung und Endzustand.
+- Seiten, Menü, Montage & Renovation und Referenzen, 75 von 75 Prüfpunkten bestanden (390 × 844 mit Touch, 1440 × 900 und Zwischengrössen):
+  - Menü: drei Striche oben rechts, Knopf mindestens 44 × 44 px; öffnet mit Abdunkelung, die Striche werden zum X; das X schliesst wieder und die Striche kehren zurück; schliesst auch per Escape (Fokus zurück auf den Knopf), Tippen auf die Abdunkelung, Wegtabben und breiteres Fenster; schnelles Zu und wieder Auf endet sauber offen; verborgene Links sind nicht per Tab erreichbar; passt auf 390 × 844; Zurück-Taste zeigt die Seite mit geschlossenem Menü; Menü-Button «Projekt anfragen» auf der Startseite.
+  - Ohne JavaScript am Laptop: Links in der Kopfzeile, kein Menüknopf. Mit gesperrtem `main.js`: Startseite in der Fassung ohne Skript, die drei Leistungen beschriftet untereinander; am Handy öffnet der Knopf das Menü, Link und Escape schliessen es.
+  - Leistung aus der Adresse (auch Kurzform und Umlaut, ebenso `montage` und `renovation`), unbekannte Leistung ohne Wirkung, Adresse danach bereinigt; «Diamanttechnik anfragen» und «Montage & Renovation anfragen» (Startseite und Seite Dienstleistungen) führen zum Formular mit Häkchen.
+  - Materialbeispiele auf der Seite Dienstleistungen und Montage & Renovation auf der Startseite warten, spielen beim Sichtbarwerden und erneut per Knopf; die Montage-Szene endet mit gestrichener Wand. Bei «Bewegung reduzieren» keine Bewegung und Endzustand; ohne JavaScript fertiges Bild ohne Wiederholen-Knopf.
+  - Seite Dienstleistungen: vierte Karte führt zu Montage & Renovation mit sechs Arbeiten; die Fusszeile aller Seiten verlinkt Montage & Renovation.
   - Sprünge aus Übersicht und Fusszeile landen mit dem Titel sichtbar unter der Kopfzeile.
   - «Adresse kopieren» auf Startseite und Unterseiten.
   - Referenzen ohne Projekte: Hinweis sichtbar, Filter verborgen. Mit Testprojekten, die nur im Test eingesetzt und nicht in der Seite gespeichert sind: Zahlen pro Leistung, Filter mit Einblenden, Direktlink, Filter verborgen bei nur einer Leistung, eine bis drei Spalten; Bildansicht mit Pfeiltasten, Wischen mit Maus und Finger, Klick aufs Bild lässt sie offen, Klick daneben, Knopf und Escape schliessen, Fokus zurück, Seite gesperrt solange offen; bei «Bewegung reduzieren» ohne Bewegung.
   - Fusszeile ohne Überlappung bei 390, 800 und 1440 px.
-- Links, Sprungziele, ARIA-Verweise, Symbole und Dateipfade aller drei Seiten automatisch abgeglichen: keine Fehler.
+- Links, Sprungziele, ARIA-Verweise, Symbole und Dateipfade aller drei Seiten automatisch abgeglichen (245 Verweise, dazu CSS und `main.js`): keine Fehler.
+- Wandbilder: `tools/06_wand_texturen.py` erzeugt dieselben vier Dateien Byte für Byte.
 - Kein waagrechtes Scrollen, keine Konsolenfehler, Darstellung ohne JavaScript.
 
 Nicht geprüft: echte Geräte (iPhone mit Safari, Android mit Chrome), Firefox und Safari als Browser sowie das tatsächliche Öffnen eines E-Mail-Programms (geprüft ist der erzeugte Mailto-Link).
@@ -206,6 +224,7 @@ Nicht geprüft: echte Geräte (iPhone mit Safari, Android mit Chrome), Firefox u
 - **Impressum und Datenschutzerklärung** fehlen noch, weil dafür bestätigte Angaben nötig sind (vollständiger Firmenname, Rechtsform, Adresse, allenfalls UID). Beides sollte vor der Veröffentlichung ergänzt werden.
 - **«Präzision im Handwerk»:** In der Bio steht «Präzision in Handwerk». Auf der Website ist die sprachlich korrigierte Form verwendet; bitte bestätigen.
 - **Zuordnung der Unterkategorien:** Der Flyer gruppiert nach «Betontechnik, Rückbau, Sanierung», die Website nach den drei Leistungen aus der Bio. Betonsanierung sowie Schleifen & Bearbeiten stehen deshalb unter Betonkosmetik. Bitte bestätigen oder umstellen.
+- **Montage & Renovation:** Die sechs Arbeiten und ihre Kurzbeschreibungen stammen wörtlich aus dem Flyer; der Einleitungssatz «Neben den Arbeiten am Beton übernehmen wir auch …» fasst sie zusammen. Der Abschnitt steht nach «Was braucht Ihr Projekt?» und auf der Seite Dienstleistungen, nicht im Einstieg. Bitte bestätigen, ob das so passt oder ob Montage & Renovation auch im Einstieg erscheinen soll.
 - **Leistungstexte:** Die Einleitungen «Passt, wenn …» beschreiben allgemein, wofür die Leistung passt. Bitte prüfen, ob sie zum tatsächlichen Angebot passen.
 - **Leitsatz:** Der Flyer schliesst mit «Präzision am Beton.». Er steht jetzt als Titel der Seite Dienstleistungen; die Startseite zeigt weiterhin «Präzision im Handwerk» aus der Bio. Bitte bestätigen.
 - **Referenzen:** Für die Seite Referenzen braucht es echte Projekte mit Bildern, Ort, Leistung und kurzem Text sowie das Einverständnis der Auftraggeber. Bis dahin steht dort «Projektbeispiele folgen.» (Vorlage oben unter «Referenzen ergänzen»).

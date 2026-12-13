@@ -317,6 +317,48 @@ p {
   border-radius: 50%;
 }
 
+/* G über T mit schrägem Strich wie im Logo (wie ein Bruch geschrieben) */
+.brand__gt {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 32px;
+  margin-right: 1px;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  color: #f2f0ee;
+}
+
+.brand__g,
+.brand__t {
+  position: absolute;
+}
+
+.brand__g {
+  left: 0;
+  top: 0;
+}
+
+.brand__t {
+  right: 0;
+  bottom: 0;
+}
+
+/* Klinge: dünn, an beiden Enden spitz, Glanz in der Mitte */
+.brand__gt::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 3px;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  background: linear-gradient(90deg, rgba(242, 240, 238, 0), #f2f0ee 22%, #fff 50%, #f2f0ee 78%, rgba(242, 240, 238, 0));
+  clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
+}
+
 .brand__name {
   font-size: 1rem;
   letter-spacing: 0.01em;
@@ -328,10 +370,9 @@ p {
   align-items: center;
 }
 
-/* Grundform: Links nebeneinander (Laptop, Tablet und ohne JavaScript) */
-.site-menu__list {
+/* Laptop und Tablet: Links nebeneinander in der Kopfzeile */
+.site-links {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   margin: 0;
@@ -339,10 +380,8 @@ p {
   list-style: none;
 }
 
-.site-menu__item--start,
-.site-menu__item--mail,
-.site-menu__cta-long {
-  display: none;
+.site-links__cta {
+  margin-left: 6px;
 }
 
 .site-nav__link {
@@ -380,27 +419,36 @@ p {
   }
 }
 
-/* Menüknopf, nur auf dem Handy mit JavaScript */
+/* Handy: Menü hinter drei Strichen (details und summary, öffnet auch ohne Skript) */
+.nav-menu {
+  display: none;
+}
+
 .nav-toggle {
   --cs: 8px;
   position: relative;
   isolation: isolate;
-  display: none;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 15px 0 13px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1;
+  justify-content: center;
+  width: 48px;
+  height: 44px;
   color: var(--c-text);
-  background: none;
-  border: 0;
-  border-radius: 0;
+  list-style: none;
+  cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
   transition: transform 160ms var(--ease-out);
+}
+
+.nav-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.nav-toggle::marker {
+  content: "";
 }
 
 .nav-toggle::before {
@@ -424,44 +472,150 @@ p {
   transform: scale(0.97);
 }
 
+/* Drei Striche; offen werden der obere und der untere zum X, der mittlere verschwindet */
 .nav-toggle__icon {
   position: relative;
   flex: none;
-  width: 18px;
-  height: 12px;
+  width: 20px;
+  height: 14px;
 }
 
 .nav-toggle__icon::before,
-.nav-toggle__icon::after {
+.nav-toggle__icon::after,
+.nav-toggle__bar {
   content: "";
   position: absolute;
   left: 0;
-  right: 0;
+  width: 100%;
   height: 2px;
   border-radius: 1px;
   background: currentColor;
-  transition: transform 220ms var(--ease-out);
+  transition: transform 240ms var(--ease-out), opacity 160ms ease;
 }
 
 .nav-toggle__icon::before {
-  top: 1px;
+  top: 0;
+}
+
+.nav-toggle__bar {
+  top: 6px;
 }
 
 .nav-toggle__icon::after {
-  bottom: 1px;
+  top: 12px;
 }
 
-.nav-toggle[aria-expanded="true"] .nav-toggle__icon::before {
-  transform: translateY(4px) rotate(45deg);
+.nav-menu[open]:not(.is-closing) .nav-toggle__icon::before {
+  transform: translateY(6px) rotate(45deg);
 }
 
-.nav-toggle[aria-expanded="true"] .nav-toggle__icon::after {
-  transform: translateY(-4px) rotate(-45deg);
+.nav-menu[open]:not(.is-closing) .nav-toggle__bar {
+  opacity: 0;
+  transform: scaleX(0.3);
+}
+
+.nav-menu[open]:not(.is-closing) .nav-toggle__icon::after {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .nav-toggle:hover::before {
     background: #34312f;
+  }
+}
+
+.site-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100svh - var(--header-h) - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px max(var(--pad), env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(var(--pad), env(safe-area-inset-left, 0px));
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line-strong);
+  box-shadow: 0 28px 48px rgba(0, 0, 0, 0.55);
+}
+
+.nav-menu[open] .site-menu {
+  animation: nav-menu-in 260ms var(--ease-out);
+}
+
+@keyframes nav-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.site-menu__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-menu__item {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.site-menu .site-nav__link {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 2px;
+  font-size: 1.125rem;
+  color: var(--c-text);
+}
+
+/* Aktuelle Seite: Schnittstrich am rechten Rand */
+.site-menu .site-nav__link[aria-current="page"]::after {
+  left: auto;
+  right: 4px;
+  top: 50%;
+  bottom: auto;
+  width: 22px;
+  margin-top: -1px;
+  transform: rotate(-27.4deg);
+}
+
+.site-menu__item--cta {
+  padding-top: 18px;
+  border-bottom: 0;
+}
+
+.site-menu__cta {
+  --btn-bg: var(--c-red);
+  --btn-fg: #fff;
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.0625rem;
+}
+
+.site-menu__item--mail {
+  padding-top: 10px;
+  border-bottom: 0;
+}
+
+.site-menu__mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  color: var(--c-text-muted);
+  text-decoration-color: var(--c-steel-dim);
+  text-underline-offset: 4px;
+}
+
+.site-menu__mail .btn__icon {
+  color: var(--c-steel);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-menu__cta:hover {
+    --btn-bg: var(--c-red-hover);
   }
 }
 
@@ -482,125 +636,13 @@ p {
   display: none;
 }
 
-/* Handy: Menü klappt unter der Kopfzeile auf */
 @media (max-width: 719px) {
-  html.js .nav-toggle {
-    display: inline-flex;
-  }
-
-  html.js .site-menu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    max-height: calc(100svh - var(--header-h) - env(safe-area-inset-top, 0px));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 4px max(var(--pad), env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(var(--pad), env(safe-area-inset-left, 0px));
-    background: var(--c-bg);
-    border-bottom: 1px solid var(--c-line-strong);
-    box-shadow: 0 28px 48px rgba(0, 0, 0, 0.55);
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(-8px);
-    transition: opacity 160ms ease, transform 200ms var(--ease-out), visibility 0s linear 200ms;
-  }
-
-  html.js .site-header.is-menu-open .site-menu {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    transition: opacity 200ms ease, transform 260ms var(--ease-out), visibility 0s;
-  }
-
-  html.js .site-menu__list {
-    display: grid;
-    gap: 0;
-  }
-
-  html.js .site-menu__item {
-    display: block;
-    border-bottom: 1px solid var(--c-line);
-  }
-
-  html.js .site-menu .site-nav__link {
-    display: flex;
-    width: 100%;
-    min-height: 56px;
-    padding: 0 2px;
-    font-size: 1.125rem;
-    color: var(--c-text);
-  }
-
-  /* Aktuelle Seite: Schnittstrich am rechten Rand */
-  html.js .site-menu .site-nav__link[aria-current="page"]::after {
-    left: auto;
-    right: 4px;
-    top: 50%;
-    bottom: auto;
-    width: 22px;
-    margin-top: -1px;
-    transform: rotate(-27.4deg);
-  }
-
-  html.js .site-menu__item--cta {
-    padding-top: 18px;
-    border-bottom: 0;
-  }
-
-  html.js .site-menu__cta {
-    --btn-bg: var(--c-red);
-    --btn-fg: #fff;
-    width: 100%;
-    min-height: 54px;
-    font-size: 1.0625rem;
-  }
-
-  html.js .site-menu__cta-long {
-    display: inline;
-  }
-
-  html.js .site-menu__cta-short {
+  .site-links {
     display: none;
   }
 
-  html.js .site-menu__item--mail {
-    padding-top: 10px;
-    border-bottom: 0;
-  }
-
-  html.js .site-menu__mail {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    font-size: 0.9375rem;
-    color: var(--c-text-muted);
-    text-decoration-color: var(--c-steel-dim);
-    text-underline-offset: 4px;
-  }
-
-  html.js .site-menu__mail .btn__icon {
-    color: var(--c-steel);
-  }
-
-  /* Ohne JavaScript: Links in einer zweiten Zeile der Kopfzeile */
-  html:not(.js) .site-header__inner {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: var(--header-h);
-    padding-block: 6px;
-    row-gap: 0;
-  }
-
-  html:not(.js) .site-nav__link {
-    padding: 0 9px;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (max-width: 719px) {
-  html.js .site-menu__cta:hover {
-    --btn-bg: var(--c-red-hover);
+  .nav-menu {
+    display: block;
   }
 }
 
@@ -1345,8 +1387,41 @@ html:not(.js) .tabs {
   display: none;
 }
 
+/* Ohne Skript stehen alle Leistungen untereinander, je mit Namen */
+.panel__label {
+  display: none;
+}
+
+html:not(.js) .panel__label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-steel);
+}
+
+.panel__label-num {
+  color: var(--c-steel-dim);
+  letter-spacing: 0.08em;
+}
+
 html:not(.js) .panel + .panel {
-  margin-top: 40px;
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--c-line);
+}
+
+/* Knöpfe, die nur mit Skript etwas tun */
+html:not(.js) .material__replay,
+html:not(.js) .kos__knob,
+html:not(.js) [data-copy],
+html:not(.js) [data-copy-draft] {
+  display: none;
 }
 
 .panel__title {
@@ -1787,6 +1862,286 @@ html:not(.js) .panel + .panel {
 .kos__knob:focus-visible {
   outline: 3px solid var(--c-text);
   outline-offset: 3px;
+}
+
+/* Szene Montage & Renovation: spachteln, streichen, montieren.
+   Lage der Löcher und des Risses wie in wand-alt.webp (Anteile der Fläche). */
+.mo__wall,
+.mo__paint,
+.mo__shelf,
+.mo__roller-track {
+  position: absolute;
+  inset: 0;
+}
+
+.mo__wall {
+  background-color: #938c86;
+  background-image: url("../img/wand-alt-800.webp");
+  background-image: -webkit-image-set(url("../img/wand-alt-800.webp") 1x, url("../img/wand-alt.webp") 2x);
+  background-image: image-set(url("../img/wand-alt-800.webp") 1x, url("../img/wand-alt.webp") 2x);
+  background-size: 100% 100%;
+}
+
+/* Gespachtelte Stellen: heller Füller mit weichem Rand */
+.mo__patch {
+  position: absolute;
+  z-index: 1;
+  border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
+  background: radial-gradient(closest-side, rgba(198, 191, 185, 0.96) 0 50%, rgba(186, 179, 173, 0.72) 76%, rgba(176, 169, 163, 0) 100%);
+}
+
+.mo__patch--1 {
+  left: 62.1%;
+  top: 23.3%;
+  width: 4.8%;
+  height: 6.4%;
+}
+
+.mo__patch--2 {
+  left: 83.3%;
+  top: 23.55%;
+  width: 4.4%;
+  height: 5.9%;
+}
+
+.mo__patch--3 {
+  left: 71.8%;
+  top: 60.4%;
+  width: 5.4%;
+  height: 7.2%;
+}
+
+.mo__patch--crack {
+  left: 90.25%;
+  top: 39.5%;
+  width: 3.4%;
+  height: 44%;
+  border-radius: 45%;
+  transform: rotate(-6deg);
+}
+
+/* Frische Farbe auf dem linken Teil der Wand */
+.mo__paint {
+  z-index: 2;
+  background-color: #d6d1cb;
+  background-image: url("../img/wand-neu-800.webp");
+  background-image: -webkit-image-set(url("../img/wand-neu-800.webp") 1x, url("../img/wand-neu.webp") 2x);
+  background-image: image-set(url("../img/wand-neu-800.webp") 1x, url("../img/wand-neu.webp") 2x);
+  background-size: 100% 100%;
+  clip-path: inset(0 42% 0 0);
+}
+
+/* Regal mit Konsolen, zwei Bücher und ein kleiner Betonwürfel */
+.mo__shelf {
+  z-index: 3;
+}
+
+.mo__board,
+.mo__bracket,
+.mo__book,
+.mo__cube {
+  position: absolute;
+}
+
+.mo__board {
+  left: 8%;
+  top: 30%;
+  width: 36%;
+  height: 2.8%;
+  background: linear-gradient(180deg, #5d5856 0 22%, #2f2d2c 22% 100%);
+  box-shadow: 0 7px 12px -4px rgba(24, 21, 20, 0.5);
+}
+
+.mo__bracket {
+  top: 32.8%;
+  width: 1.1%;
+  height: 6.6%;
+  background: linear-gradient(90deg, #8f8986, #dcd7d4 45%, #a29b98);
+  box-shadow: 2px 3px 4px rgba(24, 21, 20, 0.3);
+}
+
+.mo__bracket--a {
+  left: 13%;
+}
+
+.mo__bracket--b {
+  left: 38%;
+}
+
+.mo__book {
+  bottom: 70%;
+  box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.18), 3px 0 5px rgba(24, 21, 20, 0.22);
+}
+
+.mo__book--a {
+  left: 11.5%;
+  width: 2.7%;
+  height: 12.6%;
+  background: linear-gradient(180deg, #4a4542 0 16%, #8a8380 16% 19%, #4a4542 19% 100%);
+}
+
+.mo__book--b {
+  left: 14.4%;
+  width: 2.2%;
+  height: 10.8%;
+  background: linear-gradient(180deg, #7d7673 0 20%, #b3aca9 20% 23%, #7d7673 23% 100%);
+}
+
+.mo__cube {
+  left: 35.5%;
+  bottom: 70%;
+  width: 4.2%;
+  height: 5.4%;
+  background-color: #8a837f;
+  background-image: url("../img/beton-flaeche-1000.webp");
+  background-size: 900% 700%;
+  background-position: 40% 60%;
+  box-shadow: inset -3px -2px 0 rgba(0, 0, 0, 0.16), 3px 2px 5px rgba(24, 21, 20, 0.25);
+}
+
+/* Bild am Nagel: Rahmen, Passepartout, Betonfoto mit rotem Schnitt */
+.mo__frame {
+  position: absolute;
+  z-index: 3;
+  left: 13%;
+  top: 47%;
+  width: 21%;
+  height: 29%;
+  padding: 1.1%;
+  background: #1d1c1b;
+  box-shadow: 4px 7px 12px rgba(24, 21, 20, 0.38);
+  transform-origin: 50% -8%;
+}
+
+.mo__mat {
+  display: block;
+  height: 100%;
+  padding: 11%;
+  background: #ece8e4;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.mo__print {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background-size: 260% 260%;
+  background-position: 30% 40%;
+}
+
+.mo__print::after {
+  content: "";
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: 56%;
+  height: 2px;
+  background: var(--c-red);
+  transform: rotate(-27.4deg);
+}
+
+/* Farbroller am Rand der frischen Farbe */
+.mo__roller-track {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.mo__edge {
+  position: absolute;
+  left: 58%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(180, 172, 166, 0.5));
+  box-shadow: 1px 0 3px rgba(30, 26, 24, 0.22);
+}
+
+.mo__roller {
+  position: absolute;
+  left: 56.05%;
+  top: 22%;
+  width: 8.5%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(3px 5px 5px rgba(24, 21, 20, 0.35));
+}
+
+/* ---------- Montage & Renovation (Startseite) ---------- */
+
+.montage__grid {
+  display: grid;
+  grid-template-areas:
+    "head"
+    "visual"
+    "body";
+  gap: 26px;
+}
+
+.montage__head {
+  grid-area: head;
+  margin-bottom: 0;
+}
+
+.montage__visual {
+  grid-area: visual;
+  min-width: 0;
+}
+
+.montage__body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.montage__body .svc-items {
+  margin-top: 0;
+}
+
+.montage__cta {
+  margin-top: 26px;
+}
+
+/* Sechs Arbeiten in zwei Spalten, sobald es der Platz erlaubt */
+@media (min-width: 600px) {
+  .svc-items--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .svc-items--grid .svc-item {
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 13px;
+    align-items: start;
+  }
+
+  .svc-items--grid .svc-item__icon {
+    width: 44px;
+    height: 44px;
+    padding: 6px;
+  }
+
+  .svc-items--grid .svc-item__name {
+    align-self: start;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .montage__grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "visual head"
+      "visual body";
+    column-gap: clamp(32px, 4.5vw, 64px);
+    row-gap: 28px;
+    align-items: start;
+  }
+
+  .montage__visual {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
 }
 
 /* ---------- Anfrage ---------- */
@@ -3172,6 +3527,7 @@ html.is-viewer-open {
   .nav-toggle,
   .nav-toggle__icon::before,
   .nav-toggle__icon::after,
+  .nav-toggle__bar,
   .text-link__icon,
   .svc-index__card,
   .svc-index__arrow,
@@ -3196,9 +3552,8 @@ html.is-viewer-open {
     transition: none;
   }
 
-  /* Menü nur einblenden, ohne Verschieben */
-  html.js .site-menu,
-  html.js .site-header.is-menu-open .site-menu {
-    transform: none;
+  /* Menü ohne Einblenden: direkt da */
+  .nav-menu[open] .site-menu {
+    animation: none;
   }
 }

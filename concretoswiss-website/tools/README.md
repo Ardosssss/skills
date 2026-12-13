@@ -37,6 +37,10 @@ python3 04_texturen.py
 python3 05_export_website.py
 ```
 
+```bash
+python3 06_wand_texturen.py
+```
+
 | Schritt | Was passiert |
 | --- | --- |
 | 01 | Schneidet das runde Emblem subpixelgenau aus dem Screenshot aus (Kreismitte und Radius sind auf diesem Screenshot gemessen), vergrössert es mit EDSR auf 1216 × 1216 px und zentriert es exakt. |
@@ -44,7 +48,8 @@ python3 05_export_website.py
 | 03 | Erzeugt die Betonmitte ohne Schrift. Sie ist am Anfang der Logoanimation zu sehen, bevor G, Strich und T erscheinen. |
 | 04 | Erzeugt die Betontexturen der Materialansicht (Sichtbetonfläche, Schnittfläche, Vorher-Nachher-Probe). Alles ist prozedural und ohne fremde Bilder; feste Startwerte ergeben bei jedem Lauf dieselben Bilder. |
 | 05 | Exportiert alles in die Website: freigestelltes Emblem ohne Schweizer Flagge (WebP und transparentes PNG, dazu das PNG mit Flagge), Ring mit Bewegungsunschärfe für die schnelle Drehung auf Laptop und Tablet, Betonmitte, Masken, Texturen, Korn und Icons. Die Flagge wird durch Beton und Geröll links und rechts daneben ersetzt, im Emblem wie in der Betonmitte; ihre Maske wird nicht mehr exportiert. Schreibt ausserdem `work/web/layers.css` mit der Lage der Ebenen. |
+| 06 | Erzeugt die beiden Wandflächen für das Materialbeispiel «Montage & Renovation» und schreibt sie direkt nach `../assets/img/`: eine alte, gestrichene Innenwand mit drei Dübellöchern und einem Riss (`wand-alt`) und dieselbe Wand frisch gestrichen (`wand-neu`), je in 1200 × 900 und 800 × 600 px. Prozedural, mit festen Startwerten. Braucht weder Quellbild noch Modell. Verschieben sich die Löcher oder der Riss (`HOLES`, `CRACK`), die Regeln `.mo__patch` in `../assets/css/styles.css` anpassen. |
 
 Ändern sich die Masken, die Regeln `.emblem__el--*` und `.emblem__core` in `../assets/css/styles.css` durch den Inhalt von `work/web/layers.css` ersetzen.
 
-Mit `--work <ordner>` lässt sich ein anderer Arbeitsordner wählen, mit `--ziel <ordner>` (nur Schritt 05) ein anderer Ausgabeordner, etwa zum Vergleichen, ohne die Website zu überschreiben.
+Mit `--work <ordner>` lässt sich ein anderer Arbeitsordner wählen, mit `--ziel <ordner>` (Schritte 05 und 06) ein anderer Ausgabeordner, etwa zum Vergleichen, ohne die Website zu überschreiben.

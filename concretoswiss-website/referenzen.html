@@ -4,18 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Referenzen – T&amp;G ConcretoSwiss</title>
-  <meta name="description" content="Referenzen von T&amp;G ConcretoSwiss: ausgeführte Arbeiten in Rückbau, Diamanttechnik und Betonkosmetik.">
+  <meta name="description" content="Referenzen von T&amp;G ConcretoSwiss: ausgeführte Arbeiten in Rückbau, Diamanttechnik, Betonkosmetik sowie Montage und Renovation.">
   <meta name="theme-color" content="#161515">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
   <meta property="og:title" content="Referenzen – T&amp;G ConcretoSwiss">
-  <meta property="og:description" content="Ausgeführte Arbeiten in Rückbau, Diamanttechnik und Betonkosmetik.">
+  <meta property="og:description" content="Ausgeführte Arbeiten in Rückbau, Diamanttechnik, Betonkosmetik sowie Montage und Renovation.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <script>
-    document.documentElement.className += ' js';
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      /* Läuft das Hauptskript nicht (etwa in einer Ansicht, die Skriptdateien sperrt),
+         zeigt die Seite die Fassung ohne Skript. main.js ist «defer» und läuft immer vor
+         DOMContentLoaded; es setzt dabei die Klasse «js-ready». */
+      document.addEventListener('DOMContentLoaded', function () {
+        if (/(^|\s)js-ready(\s|$)/.test(d.className)) return;
+        d.className = d.className.replace(/(^|\s)js(?=\s|$)/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+        d.removeAttribute('data-intro');
+        d.removeAttribute('data-intro-stage');
+        /* Menü auf dem Handy: nach Wahl eines Links und mit Escape schliessen */
+        var menu = document.querySelector('[data-nav]');
+        if (!menu) return;
+        menu.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('.site-menu a')) menu.open = false;
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+          }
+        });
+      });
+    })();
     /* Seitenwechsel blenden kurz über (CSS @view-transition). Bricht der Browser
        eine Überblendung ab, etwa bei schnellem Zurück, bleibt die Konsole ruhig. */
     (function () {
@@ -49,29 +73,32 @@
     <div class="site-header__inner wrap">
       <a class="brand" href="index.html" aria-label="T&amp;G ConcretoSwiss, Startseite">
         <img class="brand__mark" src="assets/img/emblem-192.webp" width="38" height="38" alt="">
-        <span class="brand__name">T&amp;G ConcretoSwiss</span>
+        <span class="brand__gt" aria-hidden="true"><span class="brand__g">G</span><span class="brand__t">T</span></span>
+        <span class="brand__name">ConcretoSwiss</span>
       </a>
       <nav class="site-nav" aria-label="Hauptnavigation">
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
-          <span class="nav-toggle__icon" aria-hidden="true"></span>
-          <span class="nav-toggle__label">Menü</span>
-        </button>
-        <div class="site-menu" id="site-menu">
-          <ul class="site-menu__list">
-            <li class="site-menu__item site-menu__item--start"><a class="site-nav__link" href="index.html">Start</a></li>
-            <li class="site-menu__item"><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
-            <li class="site-menu__item"><a class="site-nav__link" href="referenzen.html" aria-current="page">Referenzen</a></li>
-            <li class="site-menu__item site-menu__item--cta">
-              <a class="btn btn--small site-menu__cta" href="index.html#anfrage">
-                <span class="site-menu__cta-short">Anfrage</span>
-                <span class="site-menu__cta-long">Projekt anfragen</span>
-              </a>
-            </li>
-            <li class="site-menu__item site-menu__item--mail">
-              <a class="site-menu__mail" href="mailto:concretoswiss@gmail.com"><svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>concretoswiss@gmail.com</a>
-            </li>
-          </ul>
-        </div>
+        <ul class="site-links">
+          <li><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+          <li><a class="site-nav__link" href="referenzen.html" aria-current="page">Referenzen</a></li>
+          <li><a class="btn btn--small site-links__cta" href="index.html#anfrage">Anfrage</a></li>
+        </ul>
+        <details class="nav-menu" data-nav>
+          <summary class="nav-toggle">
+            <span class="nav-toggle__icon" aria-hidden="true"><span class="nav-toggle__bar"></span></span>
+            <span class="sr-only">Menü</span>
+          </summary>
+          <div class="site-menu" id="site-menu">
+            <ul class="site-menu__list">
+              <li class="site-menu__item"><a class="site-nav__link" href="index.html">Start</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="referenzen.html" aria-current="page">Referenzen</a></li>
+              <li class="site-menu__item site-menu__item--cta"><a class="btn site-menu__cta" href="index.html#anfrage">Projekt anfragen</a></li>
+              <li class="site-menu__item site-menu__item--mail">
+                <a class="site-menu__mail" href="mailto:concretoswiss@gmail.com"><svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>concretoswiss@gmail.com</a>
+              </li>
+            </ul>
+          </div>
+        </details>
       </nav>
     </div>
   </header>
@@ -97,6 +124,7 @@
             <button class="filter-chip" type="button" aria-pressed="false" data-filter="rueckbau">Rückbau <span class="filter-chip__count"><span data-count></span><span class="sr-only"> Projekte</span></span></button>
             <button class="filter-chip" type="button" aria-pressed="false" data-filter="diamanttechnik">Diamanttechnik <span class="filter-chip__count"><span data-count></span><span class="sr-only"> Projekte</span></span></button>
             <button class="filter-chip" type="button" aria-pressed="false" data-filter="betonkosmetik">Betonkosmetik <span class="filter-chip__count"><span data-count></span><span class="sr-only"> Projekte</span></span></button>
+            <button class="filter-chip" type="button" aria-pressed="false" data-filter="montage">Montage &amp; Renovation <span class="filter-chip__count"><span data-count></span><span class="sr-only"> Projekte</span></span></button>
           </div>
           <p class="refs__count" data-refs-count role="status" aria-live="polite"></p>
         </div>
@@ -181,6 +209,7 @@
           <li><a href="dienstleistungen.html#rueckbau">Rückbau</a></li>
           <li><a href="dienstleistungen.html#diamanttechnik">Diamanttechnik</a></li>
           <li><a href="dienstleistungen.html#betonkosmetik">Betonkosmetik</a></li>
+          <li><a href="dienstleistungen.html#montage">Montage &amp; Renovation</a></li>
         </ul>
       </div>
       <div class="site-footer__col site-footer__col--contact">
