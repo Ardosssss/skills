@@ -1,11 +1,16 @@
 /* =========================================================
-   T&G ConcretoSwiss – Interaktionen
+   T&G ConcretoSwiss – Interaktionen (alle Seiten)
+   0. Navigation mit Menü auf dem Handy
    1. Einstiegsanimation des Emblems (WAAPI, Bildmasken)
       Bohrkrone dreht beim Darüberfahren
       Aufklappbare Leistungen im Einstieg (Unterkategorien)
    2. Leistungswahl mit Materialansicht
    3. Vorher-Nachher-Regler (Betonkosmetik)
    4. Projektanfrage als E-Mail-Entwurf
+   5. Seite Dienstleistungen: Materialbeispiele
+   6. Seite Referenzen: Filter und Bildansicht
+   Jeder Teil prüft zuerst, ob seine Elemente auf der Seite
+   vorhanden sind, und tut sonst nichts.
    ========================================================= */
 (() => {
   'use strict';
@@ -61,6 +66,89 @@
     img.src = src;
     return imageReady(img);
   };
+
+  // Leistungen in Adressen, zum Beispiel index.html?leistung=diamanttechnik#anfrage
+  const SERVICES = {
+    rueckbau: 'Rückbau',
+    diamanttechnik: 'Diamanttechnik',
+    betonkosmetik: 'Betonkosmetik',
+  };
+  const SERVICE_ALIASES = { 'rückbau': 'rueckbau', diamant: 'diamanttechnik', kosmetik: 'betonkosmetik' };
+  const serviceKey = (value) => {
+    const key = String(value || '').trim().toLowerCase();
+    const resolved = SERVICE_ALIASES[key] || key;
+    return Object.prototype.hasOwnProperty.call(SERVICES, resolved) ? resolved : null;
+  };
+  const urlParam = (name) => {
+    try {
+      return new URLSearchParams(window.location.search).get(name);
+    } catch (error) {
+      return null;
+    }
+  };
+
+  /* -------------------------------------------------------
+     0. Navigation
+     Handy (unter 720 px): Der Knopf «Menü» klappt die Links
+     unter der Kopfzeile auf. Schliessen per Knopf, Escape,
+     Tippen daneben, Wahl eines Links oder Wegtabben.
+     Ohne JavaScript stehen die Links in einer zweiten Zeile.
+     ------------------------------------------------------- */
+  function initNav() {
+    const header = $('.site-header');
+    const toggle = header && $('[data-nav-toggle]', header);
+    const menu = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
+    if (!menu) return;
+
+    const narrow = window.matchMedia('(max-width: 719px)');
+    let scrim = null;
+    let hideTimer = 0;
+
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    const setOpen = (open, { restoreFocus = false } = {}) => {
+      if (open === isOpen()) return;
+      toggle.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('is-menu-open', open);
+      window.clearTimeout(hideTimer);
+      if (open) {
+        if (!scrim) {
+          scrim = document.createElement('div');
+          scrim.className = 'nav-scrim';
+          scrim.hidden = true;
+          scrim.addEventListener('click', () => setOpen(false));
+          header.after(scrim);
+        }
+        scrim.hidden = false;
+        void scrim.offsetWidth;
+        scrim.classList.add('is-visible');
+      } else if (scrim) {
+        scrim.classList.remove('is-visible');
+        hideTimer = window.setTimeout(() => {
+          if (!isOpen()) scrim.hidden = true;
+        }, 220);
+      }
+      if (!open && restoreFocus) toggle.focus();
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    menu.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) setOpen(false, { restoreFocus: true });
+    });
+    header.addEventListener('focusout', (event) => {
+      if (isOpen() && event.relatedTarget && !header.contains(event.relatedTarget)) setOpen(false);
+    });
+    const onWidth = () => {
+      if (!narrow.matches) setOpen(false);
+    };
+    if (narrow.addEventListener) narrow.addEventListener('change', onWidth);
+    else narrow.addListener(onWidth);
+    // Zurück-Taste: Seite aus dem Verlauf immer mit geschlossenem Menü zeigen
+    window.addEventListener('pageshow', () => setOpen(false));
+  }
 
   /* -------------------------------------------------------
      1. Einstiegsanimation
@@ -1280,13 +1368,37 @@
       });
     });
 
+    // Leistung aus der Adresse übernehmen, zum Beispiel von der Seite
+    // Dienstleistungen: index.html?leistung=diamanttechnik#anfrage.
+    // Zum Formular scrollt der Browser selbst über #anfrage.
+    const linked = serviceKey(urlParam('leistung'));
+    const linkedBox = linked && boxes.find((item) => item.value === SERVICES[linked]);
+    if (linkedBox) {
+      if (!linkedBox.checked) {
+        linkedBox.checked = true;
+        linkedBox.dataset.auto = '1';
+      }
+      notice.textContent = `${SERVICES[linked]} ist in Ihrer Anfrage ausgewählt.`;
+      // Zum Formular springt der Browser selbst über #anfrage. Einen Fokus aus dem
+      // Skript würde er dabei wieder entfernen, darum nur der kurze Hinweis am Feld.
+      if (window.location.hash === '#anfrage') highlight(linkedBox.nextElementSibling);
+      // Zusatz aus der Adresse entfernen, die Sprungmarke bleibt
+      try {
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash);
+      } catch (error) {
+        /* zum Beispiel in einer eingebetteten Vorschau */
+      }
+    }
+
     return { preselect };
   }
 
   function initContact() {
-    const status = $('[data-copy-status]');
-    const address = $('.contact-card__mail');
     $$('[data-copy]').forEach((button) => {
+      // Kontaktkarte auf der Startseite oder Anfrageblock auf den Unterseiten
+      const scope = button.closest('.contact-card, .cta-band') || document;
+      const status = $('[data-copy-status]', scope);
+      const address = $('a[href^="mailto:"]', scope);
       bindCopyButton(button, () => button.dataset.copy, (ok) => {
         if (!status) return;
         if (ok) {
@@ -1299,13 +1411,266 @@
     });
   }
 
+  /* -------------------------------------------------------
+     5. Seite Dienstleistungen: Materialbeispiele
+     Dieselben Szenen wie auf der Startseite. Jede spielt einmal,
+     sobald sie gut zur Hälfte zu sehen ist; der Knopf unten
+     rechts spielt sie erneut. Bei Bewegungsreduktion steht
+     direkt der Endzustand.
+     ------------------------------------------------------- */
+  function initSoloScenes() {
+    const factories = { rueckbau: createRueckbau, diamant: createDiamant, kosmetik: createCompare };
+    $$('[data-solo-scene]').forEach((material) => {
+      const create = factories[material.dataset.soloScene];
+      const scene = $('.scene', material);
+      if (!create || !scene) return;
+      const api = create(scene);
+      const replay = $('[data-replay]', material);
+      if (replay) replay.addEventListener('click', () => api.play());
+      if (!('IntersectionObserver' in window)) return;
+      api.prime();
+      whenVisible(material, 0.45, () => api.play());
+    });
+  }
+
+  /* -------------------------------------------------------
+     6. Seite Referenzen
+     Die Projekte stehen als fertiges HTML in referenzen.html
+     (Vorlage im README). Das Skript zählt sie, blendet den
+     Filter nach Leistung ein und öffnet Bilder gross.
+     Ohne Projekte bleibt der Hinweis «Projektbeispiele folgen.»
+     ------------------------------------------------------- */
+  function initReferences() {
+    const section = $('[data-refs]');
+    if (!section) return;
+    const items = $$('.ref', section);
+    const empty = $('[data-refs-empty]', section);
+    if (empty) empty.hidden = items.length > 0;
+    if (!items.length) return;
+
+    const bar = $('[data-refs-bar]', section);
+    const group = $('.refs__filter', section);
+    const chips = $$('[data-filter]', section);
+    const count = $('[data-refs-count]', section);
+
+    const servicesOf = (item) => (item.dataset.leistung || '').split(/\s+/).map(serviceKey).filter(Boolean);
+    const totals = { alle: items.length };
+    items.forEach((item) => {
+      servicesOf(item).forEach((key) => {
+        totals[key] = (totals[key] || 0) + 1;
+      });
+    });
+    const used = Object.keys(totals).filter((key) => key !== 'alle');
+
+    chips.forEach((chip) => {
+      const key = chip.dataset.filter;
+      const out = $('[data-count]', chip);
+      if (out) out.textContent = String(totals[key] || 0);
+      chip.hidden = key !== 'alle' && !totals[key];
+    });
+    // Filtern lohnt sich erst, wenn mindestens zwei Leistungen vertreten sind
+    if (group) group.hidden = used.length < 2;
+    if (bar) bar.hidden = false;
+
+    const label = (n, key) => {
+      const noun = n === 1 ? 'Projekt' : 'Projekte';
+      return key === 'alle' ? `${n} ${noun}` : `${n} ${noun} in ${SERVICES[key]}`;
+    };
+
+    let current = null;
+    const apply = (key, smooth) => {
+      if (key === current) return;
+      current = key;
+      chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === key)));
+      const shown = [];
+      items.forEach((item) => {
+        const match = key === 'alle' || servicesOf(item).includes(key);
+        item.hidden = !match;
+        if (match) shown.push(item);
+      });
+      if (count) count.textContent = label(shown.length, key);
+      if (smooth && canAnimate && !prefersReduced()) {
+        shown.forEach((item, index) => {
+          item.animate([
+            { opacity: 0, transform: 'translateY(10px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ], { duration: 260, delay: Math.min(index, 6) * 35, easing: EASE_OUT, fill: 'backwards' });
+        });
+      }
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => apply(chip.dataset.filter, true));
+    });
+
+    // Direktlink auf eine Leistung: referenzen.html?leistung=diamanttechnik
+    const wanted = serviceKey(urlParam('leistung'));
+    apply(wanted && totals[wanted] && !(group && group.hidden) ? wanted : 'alle', false);
+
+    initViewer(section);
+  }
+
+  /* Bildansicht: alle Bilder eines Projekts, mit Pfeiltasten, Wischen und Escape */
+  function initViewer(scope) {
+    const links = $$('a[data-ref-bild]', scope);
+    if (!links.length || typeof window.HTMLDialogElement !== 'function') return;
+
+    let dialog = null;
+    let parts = null;
+    let list = [];
+    let index = 0;
+    let opener = null;
+    let closing = false;
+
+    const show = (next, direction) => {
+      index = (next + list.length) % list.length;
+      const link = list[index];
+      const thumb = $('img', link);
+      const card = link.closest('.ref');
+      const title = card ? $('.ref__title', card) : null;
+      const text = link.dataset.bildtext || (title ? title.textContent.trim() : '');
+      parts.img.src = link.href;
+      parts.img.alt = (thumb && thumb.alt) || text;
+      parts.caption.textContent = text;
+      parts.count.textContent = list.length > 1 ? `Bild ${index + 1} von ${list.length}` : '';
+      if (direction && canAnimate && !prefersReduced()) {
+        parts.img.animate([
+          { opacity: 0, transform: `translateX(${direction * 24}px)` },
+          { opacity: 1, transform: 'translateX(0)' },
+        ], { duration: 240, easing: EASE_OUT });
+      }
+    };
+
+    const close = () => {
+      if (!dialog || !dialog.open || closing) return;
+      if (!canAnimate || prefersReduced()) {
+        dialog.close();
+        return;
+      }
+      closing = true;
+      dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out' }).finished.then(() => {
+        closing = false;
+        dialog.close();
+      }, () => {
+        closing = false;
+        dialog.close();
+      });
+    };
+
+    const build = () => {
+      dialog = document.createElement('dialog');
+      dialog.className = 'viewer';
+      dialog.setAttribute('aria-label', 'Projektbilder');
+      dialog.innerHTML = `
+        <div class="viewer__frame">
+          <div class="viewer__stage"><img class="viewer__img" alt="" draggable="false"></div>
+          <div class="viewer__bar"><p class="viewer__caption"></p><p class="viewer__count"></p></div>
+          <button class="viewer__btn viewer__prev" type="button" aria-label="Vorheriges Bild"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="viewer__btn viewer__next" type="button" aria-label="Nächstes Bild"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="viewer__btn viewer__close" type="button" aria-label="Bildansicht schliessen"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>`;
+      document.body.appendChild(dialog);
+      parts = {
+        frame: $('.viewer__frame', dialog),
+        stage: $('.viewer__stage', dialog),
+        img: $('.viewer__img', dialog),
+        caption: $('.viewer__caption', dialog),
+        count: $('.viewer__count', dialog),
+        prev: $('.viewer__prev', dialog),
+        next: $('.viewer__next', dialog),
+      };
+      parts.prev.addEventListener('click', () => show(index - 1, -1));
+      parts.next.addEventListener('click', () => show(index + 1, 1));
+      $('.viewer__close', dialog).addEventListener('click', close);
+      // Tippen neben das Bild schliesst. Das Ende einer Ziehbewegung zählt nicht als Tippen.
+      let dragged = false;
+      parts.frame.addEventListener('click', (event) => {
+        if (dragged) {
+          dragged = false;
+          return;
+        }
+        if (event.target === parts.frame || event.target === parts.stage) close();
+      });
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        close();
+      });
+      dialog.addEventListener('close', () => {
+        root.classList.remove('is-viewer-open');
+        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+      });
+      dialog.addEventListener('keydown', (event) => {
+        if (list.length < 2) return;
+        if (event.key === 'ArrowLeft') show(index - 1, -1);
+        else if (event.key === 'ArrowRight') show(index + 1, 1);
+      });
+      // Waagrecht wischen oder ziehen blättert
+      let start = null;
+      parts.frame.addEventListener('pointerdown', (event) => {
+        dragged = false;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      });
+      parts.frame.addEventListener('pointermove', (event) => {
+        if (!start || event.pointerId !== start.id || dragged) return;
+        if (Math.abs(event.clientX - start.x) > 10 || Math.abs(event.clientY - start.y) > 10) {
+          dragged = true;
+          // Loslassen ausserhalb des Bildes zählt trotzdem
+          try {
+            parts.frame.setPointerCapture(event.pointerId);
+          } catch (error) {
+            /* Zeiger bereits freigegeben */
+          }
+        }
+      });
+      parts.frame.addEventListener('pointerup', (event) => {
+        if (!start || event.pointerId !== start.id) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        start = null;
+        if (list.length > 1 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+        }
+      });
+      parts.frame.addEventListener('pointercancel', () => {
+        start = null;
+      });
+    };
+
+    links.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (!dialog) build();
+        const card = link.closest('.ref') || scope;
+        list = $$('a[data-ref-bild]', card);
+        opener = link;
+        parts.prev.hidden = list.length < 2;
+        parts.next.hidden = list.length < 2;
+        show(list.indexOf(link), 0);
+        root.classList.add('is-viewer-open');
+        dialog.showModal();
+        if (canAnimate && !prefersReduced()) {
+          dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+          parts.img.animate([
+            { opacity: 0, transform: 'scale(0.96)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ], { duration: 260, easing: EASE_OUT });
+        }
+      });
+    });
+  }
+
   const year = $('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
 
+  initNav();
   initIntro();
   initEmblemSpin();
   initHeroServices();
   initServices();
   initRequest();
   initContact();
+  initSoloScenes();
+  initReferences();
 })();
