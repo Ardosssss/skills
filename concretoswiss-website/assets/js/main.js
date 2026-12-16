@@ -505,13 +505,14 @@
   }
 
   /* -------------------------------------------------------
-     Bohrkrone dreht beim Darüberfahren
+     Bohrkrone dreht beim Darüberfahren und beim Antippen
      Liegt die Maus auf dem Logo, läuft die Bohrkrone so schnell
      wie im Einstieg (5 Umdrehungen pro Sekunde). Die Schrift
      bleibt dabei stehen. Beim Verlassen bremst sie weich ab und
      hält genau in der Ausgangslage, damit Licht und Zähne wieder
-     zum Bild passen. Nur mit Maus oder Trackpad, nicht während
-     des Einstiegs und nicht bei reduzierter Bewegung.
+     zum Bild passen. Auf Handy und Tablet startet ein Antippen
+     denselben Ablauf: ganz hochdrehen, dann auslaufen. Nicht
+     während des Einstiegs und nicht bei reduzierter Bewegung.
      ------------------------------------------------------- */
   function initEmblemSpin() {
     const emblem = $('[data-emblem]');
@@ -646,6 +647,32 @@
     img.addEventListener('pointerleave', () => {
       hovering = false;
     });
+
+    // Antippen: «click» folgt nur auf ein kurzes Tippen, nie auf Wischen oder Scrollen.
+    // Ohne Maus auf dem Logo bleibt «hovering» falsch, die Krone läuft also von selbst aus.
+    // Ein weiteres Tippen während des Auslaufs dreht sie wieder hoch.
+    let lastPointer = '';
+    let introAtDown = false;
+    // Auf dem Fenster und vor dem Überspringen des Einstiegs (dessen Zuhörer kommt später dazu):
+    // Ein Tippen, das den Einstieg beendet, dreht die Krone nicht zusätzlich.
+    window.addEventListener('pointerdown', (event) => {
+      lastPointer = event.pointerType;
+      introAtDown = introBusy();
+    }, { capture: true, passive: true });
+    img.addEventListener('pointerdown', () => {
+      if (lastPointer !== 'mouse' && !introAtDown && !prefersReduced()) prepare();
+    });
+    img.addEventListener('click', () => {
+      const tapped = lastPointer === 'touch' || lastPointer === 'pen';
+      // Mit Maus übernimmt das Darüberfahren; nur wo es das nicht gibt, dreht auch ein Mausklick.
+      if ((!tapped && hoverQuery.matches) || introAtDown || introBusy() || prefersReduced()) return;
+      const start = performance.now();
+      prepare().then((ok) => {
+        // Lädt das Bild zu lange, bleibt das Logo stehen, statt verspätet loszudrehen
+        if (ok && !introBusy() && performance.now() - start < 1000) spinUp();
+      });
+    });
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         hovering = false;

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Datenschutzerklärung – T&amp;G ConcretoSwiss</title>
+  <meta name="description" content="Datenschutzerklärung von T&amp;G ConcretoSwiss: welche Personendaten beim Besuch der Website und bei einer Anfrage bearbeitet werden und welche Rechte Sie haben.">
+  <meta name="theme-color" content="#161515">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:title" content="Datenschutzerklärung – T&amp;G ConcretoSwiss">
+  <meta property="og:description" content="Welche Personendaten beim Besuch der Website und bei einer Anfrage bearbeitet werden und welche Rechte Sie haben.">
+  <link rel="canonical" href="https://concretoswiss.ch/datenschutz.html">
+  <meta property="og:url" content="https://concretoswiss.ch/datenschutz.html">
+  <meta property="og:site_name" content="T&amp;G ConcretoSwiss">
+  <meta property="og:image" content="https://concretoswiss.ch/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Emblem von T&amp;G ConcretoSwiss neben dem Satz «Beton ist unser Element.»">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      /* Läuft das Hauptskript nicht (etwa in einer Ansicht, die Skriptdateien sperrt),
+         zeigt die Seite die Fassung ohne Skript. main.js ist «defer» und läuft immer vor
+         DOMContentLoaded; es setzt dabei die Klasse «js-ready». */
+      document.addEventListener('DOMContentLoaded', function () {
+        if (/(^|\s)js-ready(\s|$)/.test(d.className)) return;
+        d.className = d.className.replace(/(^|\s)js(?=\s|$)/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+        d.removeAttribute('data-intro');
+        d.removeAttribute('data-intro-stage');
+        /* Menü auf dem Handy: nach Wahl eines Links und mit Escape schliessen */
+        var menu = document.querySelector('[data-nav]');
+        if (!menu) return;
+        menu.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('.site-menu a')) menu.open = false;
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+          }
+        });
+      });
+    })();
+    /* Seitenwechsel blenden kurz über (CSS @view-transition). Bricht der Browser
+       eine Überblendung ab, etwa bei schnellem Zurück, bleibt die Konsole ruhig. */
+    (function () {
+      function quiet(e) {
+        var v = e.viewTransition;
+        if (!v) return;
+        [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) {
+          if (p) p.catch(function () {});
+        });
+      }
+      window.addEventListener('pageswap', quiet);
+      window.addEventListener('pagereveal', quiet);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cut" viewBox="0 0 27 14"><line x1="1.5" y1="12.5" x2="25.5" y2="1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 4.5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 5.5 7 5.5 7-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 20 20"><path d="M12 3.5h4.5V8M8 16.5H3.5V12M16.5 3.5 11.5 8.5M3.5 16.5l5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="brand" href="index.html" aria-label="T&amp;G ConcretoSwiss, Startseite">
+        <img class="brand__mark" src="assets/img/emblem-192.webp" width="38" height="38" alt="">
+        <span class="brand__gt" aria-hidden="true"><span class="brand__g">G</span><span class="brand__t">T</span></span>
+        <span class="brand__name">ConcretoSwiss</span>
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul class="site-links">
+          <li><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+          <li><a class="site-nav__link" href="referenzen.html">Referenzen</a></li>
+          <li><a class="site-nav__link" href="wer-wir-sind.html">Wer wir sind</a></li>
+          <li><a class="btn btn--small site-links__cta" href="index.html#anfrage">Anfrage</a></li>
+        </ul>
+        <details class="nav-menu" data-nav>
+          <summary class="nav-toggle">
+            <span class="nav-toggle__icon" aria-hidden="true"><span class="nav-toggle__bar"></span></span>
+            <span class="sr-only">Menü</span>
+          </summary>
+          <div class="site-menu" id="site-menu">
+            <ul class="site-menu__list">
+              <li class="site-menu__item"><a class="site-nav__link" href="index.html">Start</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="dienstleistungen.html">Dienstleistungen</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="referenzen.html">Referenzen</a></li>
+              <li class="site-menu__item"><a class="site-nav__link" href="wer-wir-sind.html">Wer wir sind</a></li>
+              <li class="site-menu__item site-menu__item--cta"><a class="btn site-menu__cta" href="index.html#anfrage">Projekt anfragen</a></li>
+              <li class="site-menu__item site-menu__item--mail">
+                <a class="site-menu__mail" href="mailto:concretoswiss@gmail.com"><svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>concretoswiss@gmail.com</a>
+              </li>
+            </ul>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="wrap page-hero__inner">
+        <div class="page-hero__copy">
+          <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Rechtliches</p>
+          <h1 class="page-hero__title page-hero__title--legal" id="page-title">Datenschutz&shy;erklärung</h1>
+          <p class="page-hero__lead">Wie T&amp;G ConcretoSwiss mit Ihren Personendaten umgeht, wenn Sie diese Website besuchen oder mit uns Kontakt aufnehmen.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="legal">
+      <div class="wrap">
+        <div class="legal__body">
+          <div class="legal-card">
+            <h2 class="legal-card__title" id="kurz">Kurz gesagt</h2>
+            <ul>
+              <li>Unsere Seiten setzen keine Cookies und nutzen keine Analyse-, Werbe- oder Trackingdienste. Sie laden keine Inhalte anderer Anbieter, also keine Schriften, Karten, Videos oder Social-Media-Plugins.</li>
+              <li>Das Anfrageformular überträgt nichts über diese Website. Es öffnet einen E-Mail-Entwurf, den Sie selbst absenden.</li>
+              <li>E-Mails an uns empfangen wir über Gmail von Google.</li>
+              <li>Beim Aufruf der Website speichert der Hosting-Anbieter technische Angaben wie die IP-Adresse (Server-Logfiles).</li>
+              <li>Sie können jederzeit Auskunft über Ihre Daten verlangen und haben weitere Rechte (<a href="#rechte">Abschnitt 12</a>).</li>
+            </ul>
+          </div>
+
+          <nav class="legal-card legal-toc" aria-labelledby="toc-title">
+            <h2 class="legal-card__title" id="toc-title">Inhalt</h2>
+            <ol>
+              <li><a href="#verantwortlicher">Verantwortlicher</a></li>
+              <li><a href="#recht">Geltendes Recht</a></li>
+              <li><a href="#website">Besuch der Website</a></li>
+              <li><a href="#speicher">Speicher im Browser, keine Cookies</a></li>
+              <li><a href="#anfrage">Anfrage per Formular, E-Mail oder Instagram</a></li>
+              <li><a href="#gmail">E-Mail-Dienst von Google</a></li>
+              <li><a href="#instagram">Links zu Instagram</a></li>
+              <li><a href="#empfaenger">Empfänger</a></li>
+              <li><a href="#ausland">Bekanntgabe ins Ausland</a></li>
+              <li><a href="#sicherheit">Datensicherheit</a></li>
+              <li><a href="#entscheidungen">Keine automatisierten Entscheidungen</a></li>
+              <li><a href="#rechte">Ihre Rechte</a></li>
+              <li><a href="#widerspruch">Ihr Widerspruchsrecht</a></li>
+              <li><a href="#beschwerde">Beschwerde bei einer Aufsichtsbehörde</a></li>
+              <li><a href="#aenderungen">Änderungen</a></li>
+            </ol>
+          </nav>
+
+          <h2 id="verantwortlicher">1. Verantwortlicher</h2>
+          <p>Verantwortlich für die Bearbeitung Ihrer Personendaten ist:</p>
+          <div class="legal-card">
+            <address>
+              T&amp;G ConcretoSwiss<br>
+              Inhaber: Gennaro Esposito<br>
+              Hauptstrasse 3<br>
+              6222 Gunzwil<br>
+              Schweiz
+            </address>
+            <p>E-Mail: <a href="mailto:concretoswiss@gmail.com">concretoswiss@gmail.com</a></p>
+          </div>
+          <p>Für Fragen zum Datenschutz und für Ihre Anliegen nach <a href="#rechte">Abschnitt 12</a> erreichen Sie uns unter dieser Adresse per E-Mail oder Post. Einen Datenschutzberater (Art.&nbsp;10 DSG) oder Datenschutzbeauftragten (Art.&nbsp;37 DSGVO) haben wir nicht ernannt, weil keine Pflicht dazu besteht.</p>
+
+          <h2 id="recht">2. Geltendes Recht</h2>
+          <p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (DSG) und der Datenschutzverordnung (DSV). Die Datenschutz-Grundverordnung der EU (DSGVO) gilt für uns, soweit wir Personen in der EU oder im EWR Leistungen anbieten (Art.&nbsp;3 Abs.&nbsp;2 DSGVO). Für diesen Fall nennen wir bei jeder Bearbeitung auch die Rechtsgrundlage nach Art.&nbsp;6 DSGVO.</p>
+
+          <h2 id="website">3. Besuch der Website</h2>
+          <p>Bei jedem Aufruf übermittelt Ihr Browser technisch bedingt Angaben an den Server, auf dem diese Website liegt. Der Hosting-Anbieter speichert dabei in der Regel folgende Angaben in Protokolldateien (Server-Logfiles):</p>
+          <ul>
+            <li>IP-Adresse Ihres Geräts,</li>
+            <li>Datum und Uhrzeit des Aufrufs,</li>
+            <li>aufgerufene Seite oder Datei und übertragene Datenmenge,</li>
+            <li>Meldung, ob der Aufruf geklappt hat (Statuscode),</li>
+            <li>zuvor besuchte Seite (Referrer), soweit Ihr Browser sie mitsendet,</li>
+            <li>Typ und Version von Browser und Betriebssystem.</li>
+          </ul>
+          <dl class="legal-facts">
+            <div>
+              <dt>Zweck</dt>
+              <dd>Die Website ausliefern und ihren Betrieb und ihre Sicherheit gewährleisten, zum Beispiel Störungen und Angriffe erkennen. Wir werten diese Daten nicht für Statistiken oder Werbung aus und verknüpfen sie nicht mit anderen Daten.</dd>
+            </div>
+            <div>
+              <dt>Rechtsgrundlage (DSGVO)</dt>
+              <dd>Unser berechtigtes Interesse an einer sicheren und funktionierenden Website (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO).</dd>
+            </div>
+            <div>
+              <dt>Speicherdauer</dt>
+              <dd>Die Logfiles werden gelöscht, sobald sie für diese Zwecke nicht mehr nötig sind. Die Frist legt der Hosting-Anbieter fest.</dd>
+            </div>
+            <div>
+              <dt>Hosting-Anbieter</dt>
+              <dd><span class="legal-todo">[Name, Sitz und Serverstandort ergänzen]</span>. Er bearbeitet die Daten nur in unserem Auftrag (Auftragsbearbeiter nach Art.&nbsp;9 DSG, Auftragsverarbeiter nach Art.&nbsp;28 DSGVO).</dd>
+            </div>
+          </dl>
+
+          <h2 id="speicher">4. Speicher im Browser, keine Cookies</h2>
+          <p>Unsere Seiten setzen keine Cookies. Die Startseite legt im Sitzungsspeicher Ihres Browsers (sessionStorage) einzig den Eintrag «cs-intro-played» mit dem Wert «1» ab. Er sorgt dafür, dass die Einstiegsanimation des Logos nicht bei jedem Wechsel auf die Startseite erneut abläuft. Der Eintrag enthält keine Angaben zu Ihrer Person, verlässt Ihr Gerät nicht und wird gelöscht, sobald Sie den Tab oder das Fenster schliessen.</p>
+          <p>Sie können das ablehnen, indem Sie in Ihrem Browser das Speichern von Websitedaten für diese Website blockieren (Art.&nbsp;45c FMG). Die Website funktioniert dann genauso; nur läuft die Animation bei jedem Aufruf der Startseite.</p>
+
+          <h2 id="anfrage">5. Anfrage per Formular, E-Mail oder Instagram</h2>
+          <p>Das Anfrageformular auf der Startseite überträgt keine Daten über diese Website. Es stellt aus Ihren Angaben (gewünschte Leistungen, Projektort, Beschreibung) einen E-Mail-Entwurf an concretoswiss@gmail.com zusammen und öffnet ihn in Ihrem E-Mail-Programm. Sie können den Entwurf prüfen, ändern und Fotos anhängen. Erst wenn Sie ihn selbst absenden, erhalten wir Ihre Nachricht.</p>
+          <p>Wenn Sie uns schreiben, ob über das Formular, per E-Mail oder als Nachricht auf Instagram, bearbeiten wir:</p>
+          <ul>
+            <li>Ihren Namen und Ihre E-Mail-Adresse oder Ihren Instagram-Namen,</li>
+            <li>den Inhalt Ihrer Nachricht, etwa Leistung, Projektort und Beschreibung,</li>
+            <li>Anhänge wie Fotos oder Pläne,</li>
+            <li>weitere Angaben, die Sie uns freiwillig geben, zum Beispiel Ihre Telefonnummer.</li>
+          </ul>
+          <dl class="legal-facts">
+            <div>
+              <dt>Zweck</dt>
+              <dd>Ihre Anfrage beantworten, eine Offerte erstellen, einen Auftrag ausführen und abrechnen.</dd>
+            </div>
+            <div>
+              <dt>Rechtsgrundlage (DSGVO)</dt>
+              <dd>Vorbereitung und Erfüllung eines Vertrags (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b DSGVO); bei allgemeinen Anfragen unser berechtigtes Interesse, Anfragen zu beantworten (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO).</dd>
+            </div>
+            <div>
+              <dt>Speicherdauer</dt>
+              <dd>Anfragen, aus denen kein Auftrag wird, löschen wir, sobald sie erledigt sind und keine Rückfragen mehr zu erwarten sind. Unterlagen zu Offerten und Aufträgen bewahren wir auf, solange handels- und steuerrechtliche Vorschriften es verlangen, für Geschäftsbücher und Buchungsbelege wie Rechnungen zehn Jahre (Art.&nbsp;958f OR), und solange Ansprüche aus einem Auftrag geltend gemacht werden können.</dd>
+            </div>
+            <div>
+              <dt>Pflicht zur Angabe</dt>
+              <dd>Sie müssen uns keine Daten geben. Ohne Kontaktangaben können wir Ihnen aber nicht antworten, und ohne Angaben zum Projekt keine Offerte erstellen.</dd>
+            </div>
+          </dl>
+          <p>E-Mails sind in der Regel nicht durchgehend verschlüsselt. Senden Sie uns deshalb nur Angaben, die für Ihre Anfrage nötig sind.</p>
+
+          <h2 id="gmail">6. E-Mail-Dienst von Google</h2>
+          <p>Wir empfangen und senden E-Mails über Gmail. Anbieter dieses Dienstes ist für Nutzerinnen und Nutzer in der Schweiz und im EWR die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Ihre E-Mails an uns und unsere Antworten werden bei Google gespeichert. Google bearbeitet dabei auch selbst Daten, nach seiner eigenen Datenschutzerklärung: <a href="https://policies.google.com/privacy?hl=de" rel="noreferrer">policies.google.com/privacy</a>.</p>
+          <p>Google kann Daten in die USA und in weitere Länder übermitteln, in denen Google oder seine Dienstleister Daten bearbeiten. Die Grundlagen dafür stehen in <a href="#ausland">Abschnitt 9</a>.</p>
+
+          <h2 id="instagram">7. Links zu Instagram</h2>
+          <p>Unsere Seiten verlinken auf unser Instagram-Profil. Das sind gewöhnliche Links: Solange Sie keinen davon anklicken, erhält Instagram keine Daten von dieser Website. Folgen Sie einem Link, verlassen Sie unsere Website; Ihr Browser teilt Instagram dabei nicht mit, von welcher unserer Seiten Sie kommen. Auf Instagram gelten dessen Nutzungsbedingungen und Datenschutzbestimmungen.</p>
+
+          <h2 id="empfaenger">8. Empfänger</h2>
+          <p>Wir geben Personendaten nur weiter, soweit es für die genannten Zwecke nötig ist, und nur an:</p>
+          <ul>
+            <li>den Hosting-Anbieter, der die Website in unserem Auftrag betreibt (<a href="#website">Abschnitt 3</a>),</li>
+            <li>Google als Anbieter unseres E-Mail-Dienstes (<a href="#gmail">Abschnitt 6</a>),</li>
+            <li>Fachleute, die wir für Buchhaltung, Steuern oder rechtliche Beratung beiziehen,</li>
+            <li>Betriebe, die wir für die Ausführung Ihres Auftrags beiziehen, soweit sie die Daten dafür brauchen,</li>
+            <li>Behörden und Gerichte, wenn wir gesetzlich dazu verpflichtet sind oder es zur Wahrung unserer Rechte nötig ist.</li>
+          </ul>
+          <p>Wir verkaufen keine Personendaten und geben sie nicht für Werbung an Dritte weiter.</p>
+
+          <h2 id="ausland">9. Bekanntgabe ins Ausland</h2>
+          <p>Über unseren E-Mail-Dienst gelangen Personendaten ins Ausland:</p>
+          <ul>
+            <li><strong>Irland:</strong> Sitz der Google Ireland Limited. Irland gehört zur EU; der Bundesrat anerkennt seinen Datenschutz als angemessen (Anhang&nbsp;1 DSV).</li>
+            <li><strong>USA:</strong> Die Google LLC ist nach dem Swiss-U.S. Data Privacy Framework und dem EU-U.S. Data Privacy Framework zertifiziert. Für zertifizierte Unternehmen gilt der Datenschutz in den USA als angemessen, nach Anhang&nbsp;1 DSV und nach dem Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023.</li>
+            <li><strong>Weitere Länder,</strong> in denen Google oder seine Dienstleister Daten bearbeiten: Wo kein angemessener Schutz festgestellt ist, stützt sich Google auf Standardvertragsklauseln der EU-Kommission, die auch der EDÖB anerkannt hat (Art.&nbsp;16 Abs.&nbsp;2 lit.&nbsp;d DSG, Art.&nbsp;46 Abs.&nbsp;2 lit.&nbsp;c DSGVO). Mehr dazu bei Google: <a href="https://policies.google.com/privacy/frameworks?hl=de" rel="noreferrer">policies.google.com/privacy/frameworks</a>.</li>
+          </ul>
+          <p><span class="legal-todo">[Liegen die Server des Hosting-Anbieters ausserhalb der Schweiz, hier Land und Garantie ergänzen.]</span></p>
+
+          <h2 id="sicherheit">10. Datensicherheit</h2>
+          <p>Wir schützen Personendaten mit angemessenen technischen und organisatorischen Massnahmen vor Verlust, unbefugtem Zugriff und Missbrauch (Art.&nbsp;8 DSG, Art.&nbsp;32 DSGVO). Ganz sicher ist eine Übertragung über das Internet trotzdem nie.</p>
+
+          <h2 id="entscheidungen">11. Keine automatisierten Entscheidungen</h2>
+          <p>Wir treffen keine Entscheidungen, die ausschliesslich auf einer automatisierten Bearbeitung beruhen (Art.&nbsp;21 DSG, Art.&nbsp;22 DSGVO), und erstellen keine Profile.</p>
+
+          <h2 id="rechte">12. Ihre Rechte</h2>
+          <p>Sie haben das Recht,</p>
+          <ul>
+            <li><strong>Auskunft</strong> zu erhalten, ob und welche Personendaten wir über Sie bearbeiten (Art.&nbsp;25 DSG, Art.&nbsp;15 DSGVO),</li>
+            <li>unrichtige Daten <strong>berichtigen</strong> zu lassen (Art.&nbsp;32 Abs.&nbsp;1 DSG, Art.&nbsp;16 DSGVO),</li>
+            <li>die <strong>Löschung</strong> Ihrer Daten zu verlangen und eine bestimmte Bearbeitung oder Bekanntgabe an Dritte <strong>verbieten</strong> zu lassen (Art.&nbsp;32 Abs.&nbsp;2 DSG, Art.&nbsp;17 DSGVO),</li>
+            <li>einen <strong>Bestreitungsvermerk</strong> anbringen zu lassen, wenn sich weder die Richtigkeit noch die Unrichtigkeit Ihrer Daten feststellen lässt (Art.&nbsp;32 Abs.&nbsp;3 DSG),</li>
+            <li>die <strong>Einschränkung</strong> der Bearbeitung zu verlangen (Art.&nbsp;18 DSGVO),</li>
+            <li>Daten, die Sie uns gegeben haben, in einem gängigen elektronischen Format <strong>herauszuverlangen</strong> oder einem anderen Verantwortlichen <strong>übertragen</strong> zu lassen (Art.&nbsp;28 DSG, Art.&nbsp;20 DSGVO),</li>
+            <li>einer Bearbeitung zu <strong>widersprechen</strong> (<a href="#widerspruch">Abschnitt 13</a>).</li>
+          </ul>
+          <p>Schreiben Sie uns dazu per E-Mail oder Post (<a href="#verantwortlicher">Abschnitt 1</a>). Damit wir Ihre Daten niemand anderem herausgeben, können wir Sie bitten, Ihre Identität nachzuweisen (Art.&nbsp;16 Abs.&nbsp;5 DSV, Art.&nbsp;12 Abs.&nbsp;6 DSGVO). Die Auskunft ist grundsätzlich kostenlos (Art.&nbsp;25 Abs.&nbsp;6 DSG, Art.&nbsp;12 Abs.&nbsp;5 DSGVO). Wir antworten innerhalb von 30 Tagen (Art.&nbsp;18 DSV); nach der DSGVO innerhalb eines Monats, in aufwendigen Fällen nach vorheriger Mitteilung innerhalb von höchstens drei Monaten (Art.&nbsp;12 Abs.&nbsp;3 DSGVO).</p>
+          <p>Ihre Rechte gelten im Rahmen des Gesetzes. Daten, die wir aufbewahren müssen, etwa Rechnungen, löschen wir erst nach Ablauf der Aufbewahrungsfrist.</p>
+
+          <section class="legal-card legal-card--notice" aria-labelledby="widerspruch">
+            <h2 class="legal-card__title" id="widerspruch">13. Ihr Widerspruchsrecht</h2>
+            <p>Bearbeiten wir Ihre Daten aufgrund unseres berechtigten Interesses (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO), etwa in den Server-Logfiles oder bei allgemeinen Anfragen, können Sie dieser Bearbeitung aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen (Art.&nbsp;21 Abs.&nbsp;1 DSGVO). Wir bearbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die Ihre Interessen überwiegen, oder die Bearbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.</p>
+            <p>Auch nach Schweizer Recht können Sie einer Bearbeitung widersprechen. Ohne Rechtfertigung bearbeiten wir Ihre Daten dann nicht weiter (Art.&nbsp;30 Abs.&nbsp;2 lit.&nbsp;b und Art.&nbsp;31 DSG). Eine formlose E-Mail an <a href="mailto:concretoswiss@gmail.com">concretoswiss@gmail.com</a> genügt.</p>
+          </section>
+
+          <h2 id="beschwerde">14. Beschwerde bei einer Aufsichtsbehörde</h2>
+          <p>Sie können sich jederzeit an eine Aufsichtsbehörde wenden. In der Schweiz ist das der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB), Feldeggweg 1, 3003 Bern, <a href="https://www.edoeb.admin.ch" rel="noreferrer">www.edoeb.admin.ch</a>. Ihm können Sie mögliche Verstösse melden (Art.&nbsp;49 DSG). Soweit die DSGVO gilt, können Sie sich bei einer Aufsichtsbehörde in der EU oder im EWR beschweren, insbesondere in dem Staat, in dem Sie wohnen oder arbeiten oder in dem der mutmassliche Verstoss stattgefunden hat (Art.&nbsp;77 DSGVO). Der Weg an ein Gericht steht Ihnen ebenfalls offen.</p>
+
+          <h2 id="aenderungen">15. Änderungen</h2>
+          <p>Wir passen diese Datenschutzerklärung an, wenn sich die Website, unsere Dienstleister oder das Recht ändern. Es gilt die jeweils hier veröffentlichte Fassung.</p>
+          <p class="legal-meta">Stand: 16. Dezember 2026</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img src="assets/img/emblem-192.webp" width="56" height="56" alt="" loading="lazy" decoding="async">
+        <div>
+          <p class="site-footer__name">T&amp;G ConcretoSwiss</p>
+          <p class="site-footer__claim">Beton ist unser Element.</p>
+        </div>
+      </div>
+      <nav class="site-footer__col site-footer__col--pages" aria-labelledby="footer-pages">
+        <p class="site-footer__heading" id="footer-pages">Seiten</p>
+        <ul class="site-footer__list">
+          <li><a href="index.html">Start</a></li>
+          <li><a href="dienstleistungen.html">Dienstleistungen</a></li>
+          <li><a href="referenzen.html">Referenzen</a></li>
+          <li><a href="wer-wir-sind.html">Wer wir sind</a></li>
+          <li><a href="index.html#anfrage">Anfrage</a></li>
+        </ul>
+      </nav>
+      <div class="site-footer__col site-footer__col--services">
+        <p class="site-footer__heading" id="footer-services">Leistungen</p>
+        <ul class="site-footer__list" aria-labelledby="footer-services">
+          <li><a href="dienstleistungen.html#rueckbau">Rückbau</a></li>
+          <li><a href="dienstleistungen.html#diamanttechnik">Diamanttechnik</a></li>
+          <li><a href="dienstleistungen.html#betonkosmetik">Betonkosmetik</a></li>
+          <li><a href="dienstleistungen.html#montage">Montage &amp; Renovation</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col site-footer__col--contact">
+        <p class="site-footer__heading" id="footer-contact">Kontakt</p>
+        <ul class="site-footer__list" aria-labelledby="footer-contact">
+          <li><a href="mailto:concretoswiss@gmail.com">concretoswiss@gmail.com</a></li>
+          <li><a href="https://www.instagram.com/concretoswiss/" rel="noreferrer">Instagram: @concretoswiss</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__bottom">
+        <p class="site-footer__copy">© <span data-year>2026</span> T&amp;G ConcretoSwiss</p>
+        <nav aria-label="Rechtliches">
+          <ul class="site-footer__legal">
+            <li><a href="impressum.html">Impressum</a></li>
+            <li><a href="datenschutz.html" aria-current="page">Datenschutz</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+</body>
+</html>

@@ -1044,6 +1044,8 @@ p {
   height: 100%;
   border-radius: 50%;
   -webkit-user-drag: none;
+  /* Antippen dreht die Bohrkrone: ohne Verzögerung durch Doppeltippen-Zoom, Scrollen bleibt möglich */
+  touch-action: manipulation;
 }
 
 .emblem__stage {
@@ -2538,7 +2540,7 @@ fieldset[aria-invalid="true"] .chip__body {
   grid-area: contact;
 }
 
-.site-footer__copy {
+.site-footer__bottom {
   grid-area: copy;
 }
 
@@ -2616,9 +2618,51 @@ fieldset[aria-invalid="true"] .chip__body {
   color: var(--c-silver);
 }
 
+/* Untere Zeile: © und die Links zu Impressum und Datenschutz */
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+
 .site-footer__copy {
   font-size: 0.875rem;
   color: var(--c-text-muted);
+}
+
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.site-footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-text-muted);
+  text-underline-offset: 3px;
+  text-decoration-color: var(--c-steel-dim);
+  touch-action: manipulation;
+}
+
+.site-footer__legal a[aria-current="page"] {
+  text-decoration: none;
+  color: var(--c-silver);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-footer__legal a:hover {
+    color: var(--c-text);
+  }
 }
 
 /* ---------- Textlink mit Pfeil ---------- */
@@ -3768,9 +3812,10 @@ html.is-viewer-open {
   max-width: 560px;
 }
 
-/* Hinweis nur, wo sich die Bohrkrone auch drehen kann: mit Maus, mit Skript, ohne reduzierte Bewegung */
+/* Hinweis nur, wo sich die Bohrkrone auch drehen kann: mit Skript, ohne reduzierte Bewegung.
+   Mit Maus heisst er «darüberfahren», auf Handy und Tablet «antippen». */
 .mark__hint {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 22px;
@@ -3784,9 +3829,17 @@ html.is-viewer-open {
   height: 18px;
 }
 
+.mark__hint-text--mouse {
+  display: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .mark__hint {
-    display: flex;
+  .mark__hint-text--mouse {
+    display: inline;
+  }
+
+  .mark__hint-text--touch {
+    display: none;
   }
 }
 
@@ -3798,6 +3851,279 @@ html:not(.js) .mark__hint {
   .mark__hint {
     display: none;
   }
+}
+
+/* ---------- Impressum und Datenschutz ---------- */
+
+/* Langer Titel: etwas kleiner als auf den übrigen Seiten, Trennstelle im Wort (&shy;) */
+.page-hero__title--legal {
+  font-size: clamp(2.125rem, 9vw, 4rem);
+}
+
+.legal {
+  padding-bottom: clamp(64px, 11vw, 120px);
+}
+
+.legal__body {
+  max-width: 720px;
+  overflow-wrap: break-word;
+}
+
+.legal__body > * + * {
+  margin-top: 14px;
+}
+
+.legal h2 {
+  margin-top: clamp(40px, 7vw, 56px);
+  padding-top: clamp(22px, 4vw, 30px);
+  border-top: 1px solid var(--c-line);
+  font-size: clamp(1.375rem, 4.8vw, 1.75rem);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.legal h2:first-child {
+  margin-top: 0;
+}
+
+.legal h3 {
+  margin-top: 26px;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.legal h2 + *,
+.legal h3 + * {
+  margin-top: 12px;
+}
+
+.legal p,
+.legal li,
+.legal dd {
+  color: var(--c-text-muted);
+}
+
+.legal strong {
+  color: var(--c-text);
+}
+
+.legal a {
+  color: var(--c-text);
+  text-decoration-color: var(--c-steel-dim);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .legal a:hover {
+    color: var(--c-silver);
+    text-decoration-color: var(--c-silver);
+  }
+}
+
+/* Aufzählung mit kurzem Schnittstrich im Winkel des Emblems (27,4°) */
+.legal ul {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal ul > li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.legal ul > li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.78em;
+  width: 12px;
+  height: 2px;
+  background: var(--c-steel);
+  transform: rotate(-27.4deg);
+}
+
+/* Adresse und Kurzfassung auf einer Fläche mit abgeschrägten Ecken, wie der Steckbrief */
+.legal-card {
+  --cs: 14px;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(18px, 5vw, 28px);
+}
+
+.legal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-surface);
+  clip-path: polygon(
+    calc(var(--cs) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - var(--cs)),
+    calc(100% - var(--cs) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 var(--cs)
+  );
+}
+
+.legal-card__title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-steel);
+}
+
+/* Kartentitel als Überschrift, aber klein wie der Titel des Steckbriefs */
+.legal .legal-card__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-wrap: wrap;
+}
+
+.legal .legal-card__title + * {
+  margin-top: 10px;
+}
+
+.legal-card > * + * {
+  margin-top: 12px;
+}
+
+.legal__body > .legal-card + .legal-card {
+  margin-top: 16px;
+}
+
+.legal address {
+  font-style: normal;
+  color: var(--c-text);
+  line-height: 1.6;
+}
+
+/* Inhaltsverzeichnis */
+.legal-toc ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+
+.legal-toc li {
+  counter-increment: toc;
+}
+
+.legal-toc a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 36px;
+  padding-block: 6px;
+  text-decoration: none;
+  color: var(--c-text);
+}
+
+.legal-toc a::before {
+  content: counter(toc) ".";
+  flex: none;
+  min-width: 1.6em;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-steel);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .legal-toc a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--c-silver);
+  }
+}
+
+/* Zwei Spalten, von oben nach unten gelesen: 1 bis 8 links, 9 bis 15 rechts */
+@media (min-width: 720px) {
+  .legal-toc ol {
+    display: block;
+    columns: 2;
+    column-gap: 28px;
+  }
+
+  .legal-toc li {
+    break-inside: avoid;
+  }
+}
+
+/* Zweck, Rechtsgrundlage, Speicherdauer */
+.legal-facts {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.legal-facts > div {
+  display: grid;
+  gap: 2px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.legal-facts > div:last-child {
+  border-bottom: 0;
+}
+
+.legal-facts dt {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-steel);
+}
+
+.legal-facts dd {
+  margin: 0;
+}
+
+@media (min-width: 600px) {
+  .legal-facts > div {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 18px;
+    align-items: baseline;
+  }
+}
+
+/* Widerspruchsrecht: deutlich und getrennt von den übrigen Angaben (Art. 21 Abs. 4 DSGVO) */
+.legal-card--notice::before {
+  box-shadow: inset 3px 0 0 var(--c-silver);
+}
+
+.legal .legal-card--notice .legal-card__title {
+  font-size: 1.1875rem;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--c-text);
+}
+
+/* Noch zu ergänzende Angabe: auffällig, damit sie vor der Veröffentlichung nicht übersehen wird */
+.legal-todo {
+  padding: 1px 6px;
+  color: var(--c-text);
+  background: rgba(208, 22, 29, 0.18);
+  outline: 1px dashed var(--c-red);
+  outline-offset: -1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.legal-meta {
+  font-size: 0.9375rem;
 }
 
 /* ---------- Bewegungsreduktion ---------- */
