@@ -1,0 +1,3 @@
+# Eigene Rezept-URLs, eine pro Zeile. Start: python pipeline.py --urls urls_beispiel.txt
+https://de.wikibooks.org/wiki/Kochbuch/_Avocadosuppe
+https://de.wikibooks.org/wiki/Kochbuch/_Knoblauchsuppe

@@ -1,0 +1,3 @@
+# Domains, deren Betreiber dir das Übernehmen der Rezepte SCHRIFTLICH erlaubt haben
+# (eine pro Zeile, ohne www.). Ohne Eintrag hier werden nur Seiten mit offener
+# Lizenz (CC BY, CC BY-SA, CC0, Public Domain) im JSON-LD übernommen.

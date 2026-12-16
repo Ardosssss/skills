@@ -1,0 +1,1525 @@
+[
+  {
+    "id": "avocadosuppe",
+    "titel": "Avocadosuppe",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "Suppe",
+      "Vorkochen",
+      "vegetarisch"
+    ],
+    "portionen": 2,
+    "zutaten": [
+      {
+        "menge": 100.0,
+        "einheit": "g",
+        "anzeige": "100 g",
+        "name": "Kartoffel, geschält, roh",
+        "gramm": 100.0,
+        "db_id": 813,
+        "naehrwerte_vollstaendig": true,
+        "original": "100 g mehligkochende Kartoffeln"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 70 g)",
+        "name": "Zwiebel, roh",
+        "gramm": 70.0,
+        "db_id": 368,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 kleine Zwiebel"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 4 g)",
+        "name": "Knoblauch, roh",
+        "gramm": 4.0,
+        "db_id": 356,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Knoblauchzehe"
+      },
+      {
+        "menge": 400.0,
+        "einheit": "ml",
+        "anzeige": "400 ml",
+        "name": "Bouillon, Gemüse, zubereitet",
+        "gramm": 404.0,
+        "db_id": 664,
+        "naehrwerte_vollstaendig": false,
+        "original": "400 ml Gemüsebouillon"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 150 g)",
+        "name": "Avocado, roh",
+        "gramm": 150.0,
+        "db_id": 380,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Avocado"
+      },
+      {
+        "menge": 50.0,
+        "einheit": "g",
+        "anzeige": "50 g",
+        "name": "Vollrahm, pasteurisiert",
+        "gramm": 50.0,
+        "db_id": 65,
+        "naehrwerte_vollstaendig": true,
+        "original": "50 g Crème fraîche"
+      }
+    ],
+    "ausserdem": [],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Kartoffeln schälen, in Würfel schneiden",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "Zwiebel und Knoblauch schälen und würfeln, in Öl andünsten",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Kartoffeln dazugeben, mit der Bouillon ablöschen und etwa 15 Minuten köcheln lassen",
+        "dauer_min": 15
+      },
+      {
+        "nr": 4,
+        "text": "Avocado schälen und würfeln, zur Suppe geben, aufkochen und pürieren",
+        "dauer_min": null
+      },
+      {
+        "nr": 5,
+        "text": "Crème fraîche einrühren, mit Salz und Pfeffer kräftig würzen",
+        "dauer_min": null
+      },
+      {
+        "nr": 6,
+        "text": "Mit gerösteten Brotwürfeln oder Schnittlauch garnieren",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 268.0,
+      "protein_g": 3.8,
+      "kohlenhydrate_g": 13.0,
+      "zucker_g": 3.9,
+      "fett_g": 21.0,
+      "gesaettigte_fettsaeuren_g": 7.6,
+      "ballaststoffe_g": 6.0,
+      "salz_g": 1.8,
+      "unvollstaendig": [
+        "ballaststoffe_g"
+      ],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "6 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "2,2 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": "Für 1 Zutat fehlt der Wert – gezählt sind nur bekannte Werte."
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 1 kleine Zwiebel, 1 Knoblauchzehe, 1 Avocado"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Avocadosuppe",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Avocadosuppe?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "brokkoligratin-mit-dreierlei-kaese",
+    "titel": "Brokkoligratin mit dreierlei Käse",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "vegetarisch"
+    ],
+    "portionen": 4,
+    "zutaten": [
+      {
+        "menge": 750.0,
+        "einheit": "g",
+        "anzeige": "750 g",
+        "name": "Broccoli, roh",
+        "gramm": 750.0,
+        "db_id": 351,
+        "naehrwerte_vollstaendig": true,
+        "original": "750 g Brokkoli"
+      },
+      {
+        "menge": 250.0,
+        "einheit": "g",
+        "anzeige": "250 g",
+        "name": "Tomate, roh",
+        "gramm": 250.0,
+        "db_id": 348,
+        "naehrwerte_vollstaendig": true,
+        "original": "250 g Kirschtomaten"
+      },
+      {
+        "menge": 4.0,
+        "einheit": "Stück",
+        "anzeige": "4 Stück (ca. 400 g)",
+        "name": "Zwiebel, roh",
+        "gramm": 400.0,
+        "db_id": 368,
+        "naehrwerte_vollstaendig": true,
+        "original": "4 Schalottenzwiebel"
+      },
+      {
+        "menge": 80.0,
+        "einheit": "g",
+        "anzeige": "80 g",
+        "name": "Blauschimmelkäse (Durchschnitt)",
+        "gramm": 80.0,
+        "db_id": 1191,
+        "naehrwerte_vollstaendig": true,
+        "original": "80 g Blauschimmelkäse"
+      },
+      {
+        "menge": 80.0,
+        "einheit": "g",
+        "anzeige": "80 g",
+        "name": "Hart- und Halbhartkäse, vollfett (Durchschnitt)",
+        "gramm": 80.0,
+        "db_id": 1193,
+        "naehrwerte_vollstaendig": true,
+        "original": "80 g Bergkäse"
+      },
+      {
+        "menge": 80.0,
+        "einheit": "g",
+        "anzeige": "80 g",
+        "name": "Hart- und Halbhartkäse, vollfett (Durchschnitt)",
+        "gramm": 80.0,
+        "db_id": 1193,
+        "naehrwerte_vollstaendig": true,
+        "original": "80 g Almkäse"
+      },
+      {
+        "menge": 2.0,
+        "einheit": "EL",
+        "anzeige": "2 EL (ca. 30 g)",
+        "name": "Vorzugsbutter",
+        "gramm": 30.0,
+        "db_id": 49,
+        "naehrwerte_vollstaendig": true,
+        "original": "2 EL Butter"
+      }
+    ],
+    "ausserdem": [
+      "frischer Basilikum"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Brokkoliröschen in gleichmässige Stücke schneiden",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "Die Stiele anschneiden, damit Strunk und Röschen gleich gar werden",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Brokkoli blanchieren, ca. 1 Minute in Salzwasser aufkochen",
+        "dauer_min": null
+      },
+      {
+        "nr": 4,
+        "text": "Gleich danach kurz in Eiswasser abschrecken",
+        "dauer_min": null
+      },
+      {
+        "nr": 5,
+        "text": "In mit Butter ausgefetteter Gratinform einschichten:",
+        "dauer_min": null
+      },
+      {
+        "nr": 6,
+        "text": "20 Minuten bei 180 Grad C im vorgeheizten Backrohr überbacken",
+        "dauer_min": 20
+      },
+      {
+        "nr": 7,
+        "text": "Vor dem Servieren mit grünem und rotem Basilikum garnieren",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 413.0,
+      "protein_g": 23.0,
+      "kohlenhydrate_g": 14.0,
+      "zucker_g": 10.0,
+      "fett_g": 27.0,
+      "gesaettigte_fettsaeuren_g": 17.0,
+      "ballaststoffe_g": 8.7,
+      "salz_g": 1.1,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": true,
+        "wert": "22 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "2,1 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 4 Schalottenzwiebel"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Brokkoligratin_mit_dreierlei_K%C3%A4se",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Brokkoligratin_mit_dreierlei_K%C3%A4se?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "bohnenmus-mit-mais",
+    "titel": "Bohnenmus mit Mais",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "vegetarisch",
+      "vegan"
+    ],
+    "portionen": 4,
+    "zutaten": [
+      {
+        "menge": 500.0,
+        "einheit": "g",
+        "anzeige": "500 g",
+        "name": "Bohne (alle Arten), getrocknet",
+        "gramm": 500.0,
+        "db_id": 13387,
+        "naehrwerte_vollstaendig": true,
+        "original": "500 g rote Bohnen (Kidney- oder Pinto-Bohnen)"
+      },
+      {
+        "menge": 0.5,
+        "einheit": "l",
+        "anzeige": "0,5 l (ca. 500 g)",
+        "name": "Tomate, roh",
+        "gramm": 500.0,
+        "db_id": 348,
+        "naehrwerte_vollstaendig": true,
+        "original": "1/2 l Tomatensaft"
+      },
+      {
+        "menge": 100.0,
+        "einheit": "g",
+        "anzeige": "100 g",
+        "name": "Mais, roh",
+        "gramm": 100.0,
+        "db_id": 432,
+        "naehrwerte_vollstaendig": true,
+        "original": "100 g Gemüse-Mais"
+      }
+    ],
+    "ausserdem": [
+      "1 TL Kreuzkümmel",
+      "Salz",
+      "Pfeffer"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "die Bohnen unter ständiger Zugabe von Tomatensaft im Mixer pürieren",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "Kreuzkümmel einrühren, mit Salz und Pfeffer abschmecken",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Mais unterheben",
+        "dauer_min": null
+      },
+      {
+        "nr": 4,
+        "text": "Bohnenmus mindestens eine halbe Stunde kühl gelagert durchziehen lassen",
+        "dauer_min": null
+      },
+      {
+        "nr": 5,
+        "text": "warm oder kalt servieren",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 429.0,
+      "protein_g": 28.0,
+      "kohlenhydrate_g": 58.0,
+      "zucker_g": 6.8,
+      "fett_g": 2.7,
+      "gesaettigte_fettsaeuren_g": 0.6,
+      "ballaststoffe_g": 30.0,
+      "salz_g": 0.0,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": true,
+        "wert": "26 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": true,
+        "wert": "7,0 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Bohnenmus_mit_Mais",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Bohnenmus_mit_Mais?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "gurkensalat",
+    "titel": "Gurkensalat",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "Salat",
+      "vegetarisch",
+      "vegan"
+    ],
+    "portionen": 2,
+    "zutaten": [
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 400 g)",
+        "name": "Gurke, roh",
+        "gramm": 400.0,
+        "db_id": 354,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Salatgurke"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "EL",
+        "anzeige": "1 EL (ca. 14 g)",
+        "name": "Rapsöl",
+        "gramm": 13.8,
+        "db_id": 600,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Esslöffel Speiseöl"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "TL",
+        "anzeige": "1 TL (ca. 4 g)",
+        "name": "Zucker, weiss",
+        "gramm": 4.2,
+        "db_id": 470,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 gestrichener Teelöffel Zucker"
+      }
+    ],
+    "ausserdem": [
+      "Essig",
+      "Salz",
+      "Pfeffer"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Die Gurke waschen und nach Belieben geschält oder ungeschält in Scheiben hobeln.",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "Das Öl, den Zucker, eine Prise Salz und Pfeffer zugeben. Essig vorsichtig dosieren.",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Umrühren, nach 2 Minuten abschmecken und evtl. nachwürzen.",
+        "dauer_min": 2
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 95.0,
+      "protein_g": 1.4,
+      "kohlenhydrate_g": 5.7,
+      "zucker_g": 5.7,
+      "fett_g": 6.9,
+      "gesaettigte_fettsaeuren_g": 0.5,
+      "ballaststoffe_g": 1.6,
+      "salz_g": 0.0,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "6 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "1,7 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 1 Salatgurke"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Gurkensalat",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Gurkensalat?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "insalata-siciliana",
+    "titel": "Insalata siciliana",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "Salat",
+      "vegetarisch",
+      "vegan"
+    ],
+    "portionen": 2,
+    "zutaten": [
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 400 g)",
+        "name": "Gurke, roh",
+        "gramm": 400.0,
+        "db_id": 354,
+        "naehrwerte_vollstaendig": true,
+        "original": "eine Salatgurke"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 100 g)",
+        "name": "Zwiebel, roh",
+        "gramm": 100.0,
+        "db_id": 368,
+        "naehrwerte_vollstaendig": true,
+        "original": "eine rote Zwiebel"
+      },
+      {
+        "menge": 2.0,
+        "einheit": "Stück",
+        "anzeige": "2 Stück (ca. 312 g)",
+        "name": "Tomate, roh",
+        "gramm": 312.0,
+        "db_id": 348,
+        "naehrwerte_vollstaendig": true,
+        "original": "2 grosse Tomaten"
+      },
+      {
+        "menge": 2.0,
+        "einheit": "EL",
+        "anzeige": "2 EL (ca. 28 g)",
+        "name": "Olivenöl",
+        "gramm": 27.6,
+        "db_id": 591,
+        "naehrwerte_vollstaendig": true,
+        "original": "2 EL Olivenöl"
+      }
+    ],
+    "ausserdem": [
+      "Salz",
+      "Pfeffer nach Belieben",
+      "getrockneter Oregano n.B.",
+      "eine scharfe Chilischote"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Die Gurke waschen und in nicht zu dünne Scheiben schneiden (max.5mm). Die Zwiebel pellen, ebenfalls in Scheiben schneiden und dabei darauf achten, dass sie nicht in Ringe zerfällt. Die Tomate waschen und achteln.",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "Die Gemüse dekorativ auf einem Servierteller anrichten (z.B. kreisförmig abwechselnd eine Gurkenscheibe - eine Zwiebelscheibe. In der Mitte dann die Tomatenstücke ebenso kreisförmig legen), salzen und pfeffern und Oregano darüber streuen. Die Chilischote waschen, waschen, aufschlitzen und die Kerne entfernen. Das Fruchtfleisch sehr klein schneiden und über den Salat geben. Zuletzt Olivenöl darüber geben.",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Den Salat 1 Stunde ruhen lassen und ihn dann - garniert mit Petersilie oder Basilikum - zu Tisch bringen.",
+        "dauer_min": 60
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 200.0,
+      "protein_g": 3.4,
+      "kohlenhydrate_g": 12.0,
+      "zucker_g": 11.0,
+      "fett_g": 15.0,
+      "gesaettigte_fettsaeuren_g": 1.9,
+      "ballaststoffe_g": 4.4,
+      "salz_g": 0.0,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "7 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "2,2 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): eine Salatgurke, eine rote Zwiebel, 2 große Tomaten"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Insalata_siciliana",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Insalata_siciliana?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "gefuellte-zucchetti",
+    "titel": "Gefüllte Zucchetti",
+    "tags": [
+      "Mittagessen",
+      "Abendessen"
+    ],
+    "portionen": 2,
+    "zutaten": [
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 250 g)",
+        "name": "Zucchetti, roh",
+        "gramm": 250.0,
+        "db_id": 367,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 runde Zucchetti"
+      },
+      {
+        "menge": 200.0,
+        "einheit": "g",
+        "anzeige": "200 g",
+        "name": "Rind, Gehacktes, roh",
+        "gramm": 200.0,
+        "db_id": 14237,
+        "naehrwerte_vollstaendig": true,
+        "original": "200 g Rinderhackfleisch oder gemischtes Hackfleisch"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 160 g)",
+        "name": "Peperoni, rot, roh",
+        "gramm": 160.0,
+        "db_id": 360,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 rote Paprika, gewürfelt"
+      },
+      {
+        "menge": 300.0,
+        "einheit": "g",
+        "anzeige": "300 g",
+        "name": "Tomate, roh",
+        "gramm": 300.0,
+        "db_id": 348,
+        "naehrwerte_vollstaendig": true,
+        "original": "300 g gehackte Tomaten, frisch oder aus der Dose"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 100 g)",
+        "name": "Zwiebel, roh",
+        "gramm": 100.0,
+        "db_id": 368,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Zwiebel, gehackt"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 4 g)",
+        "name": "Knoblauch, roh",
+        "gramm": 4.0,
+        "db_id": 356,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Knoblauchzehe, gehackt"
+      }
+    ],
+    "ausserdem": [
+      "Gewürze: Salz, Cayennepfeffer, Paprika, Curry, gehackter Knoblauch je nach gewünschtem Schärfegrad"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Zucchetti waschen, halbieren und leicht aushöhlen",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "Hack mit den Gewürzen mischen und in die Höhlungen füllen",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Paprika, Tomaten, Zwiebel und Knoblauch in eine ofenfeste Form geben, eventuell etwas Bouillon oder Weisswein zugeben und pikant würzen",
+        "dauer_min": null
+      },
+      {
+        "nr": 4,
+        "text": "Die Zucchinihälften hineinsetzen und im Ofen bei 180° etwa 30 - 40 Minuten backen, bis sie weich sind und die Füllung knusprig braun",
+        "dauer_min": 40
+      },
+      {
+        "nr": 5,
+        "text": "Nach Belieben kurz vor dem Garende etwas Rahm dazugeben",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 308.0,
+      "protein_g": 23.0,
+      "kohlenhydrate_g": 15.0,
+      "zucker_g": 14.0,
+      "fett_g": 16.0,
+      "gesaettigte_fettsaeuren_g": 6.6,
+      "ballaststoffe_g": 5.6,
+      "salz_g": 0.1,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": true,
+        "wert": "30 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "1,8 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 1 runde Zucchini, 1 rote Paprika, gewürfelt, 1 Zwiebel, gehackt, 1 Knoblauchzehe, gehackt"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Gef%C3%BCllte_Zucchini",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Gef%C3%BCllte_Zucchini?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "gnocchi-in-tomaten-sugo",
+    "titel": "Gnocchi in Tomaten-Sugo",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "vegetarisch",
+      "vegan"
+    ],
+    "portionen": 4,
+    "zutaten": [
+      {
+        "menge": 500.0,
+        "einheit": "g",
+        "anzeige": "500 g",
+        "name": "Kartoffel, geschält, roh",
+        "gramm": 500.0,
+        "db_id": 813,
+        "naehrwerte_vollstaendig": true,
+        "original": "500 g Kartoffeln (mehlig kochende)"
+      },
+      {
+        "menge": 150.0,
+        "einheit": "g",
+        "anzeige": "150 g",
+        "name": "Weizenmehl, weiss, Typ 400",
+        "gramm": 150.0,
+        "db_id": 205,
+        "naehrwerte_vollstaendig": true,
+        "original": "150 g Mehl"
+      },
+      {
+        "menge": 750.0,
+        "einheit": "g",
+        "anzeige": "750 g",
+        "name": "Tomate, roh",
+        "gramm": 750.0,
+        "db_id": 348,
+        "naehrwerte_vollstaendig": true,
+        "original": "750 g Tomaten"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 100 g)",
+        "name": "Zwiebel, roh",
+        "gramm": 100.0,
+        "db_id": 368,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 mittelgrosse Zwiebel"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 4 g)",
+        "name": "Knoblauch, roh",
+        "gramm": 4.0,
+        "db_id": 356,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Knoblauchzehe"
+      },
+      {
+        "menge": 4.0,
+        "einheit": "EL",
+        "anzeige": "4 EL (ca. 55 g)",
+        "name": "Olivenöl",
+        "gramm": 55.2,
+        "db_id": 591,
+        "naehrwerte_vollstaendig": true,
+        "original": "4 EL Olivenöl"
+      }
+    ],
+    "ausserdem": [
+      "Salz",
+      "Weisser Pfeffer",
+      "1/2 Bund frischer Oregano",
+      "Salz",
+      "Pfeffer"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Kartoffeln waschen und ungeschält ca. 20 Minuten kochen.",
+        "dauer_min": 20
+      },
+      {
+        "nr": 2,
+        "text": "Tomaten mit heissem Wasser überbrühen, häuten und das Fruchtfleisch würfeln.",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Zwiebel und Knoblauch schälen und in feine Würfel schneiden.",
+        "dauer_min": null
+      },
+      {
+        "nr": 4,
+        "text": "Zwiebeln und Knoblauch im heissen Öl glasig dünsten. Tomaten hinzufügen und ca. 15 Minuten köcheln lassen.",
+        "dauer_min": 15
+      },
+      {
+        "nr": 5,
+        "text": "Kartoffeln kalt abschrecken und schälen.",
+        "dauer_min": null
+      },
+      {
+        "nr": 6,
+        "text": "Noch heiss durch eine Kartoffelpresse drücken. Nun etwas abkühlen lassen.",
+        "dauer_min": null
+      },
+      {
+        "nr": 7,
+        "text": "Mehl nach und nach unter die Kartoffeln kneten. Mit Salz und Pfeffer würzen.",
+        "dauer_min": null
+      },
+      {
+        "nr": 8,
+        "text": "Kartoffelteig auf bemehlter Arbeitsfläche zu einer Rolle formen, in ca. 1-2 cm dicke Stücke schneiden und mit einer Gabel eindrücken, so dass Rillen entstehen.",
+        "dauer_min": null
+      },
+      {
+        "nr": 9,
+        "text": "Gnocchi portionsweise in reichlich siedendem Salzwasser 3-5 Minuten garen. Die Gnocchi sind gar, wenn sie an die Oberfläche steigen. Gut abtropfen lassen.",
+        "dauer_min": 5
+      },
+      {
+        "nr": 10,
+        "text": "Oregano waschen, trockenschütteln und hacken. Oregano unter den Tomaten-Sugo heben. Den Sugo mit Salz und Pfeffer würzig abschmecken.",
+        "dauer_min": null
+      },
+      {
+        "nr": 11,
+        "text": "Gnocchi und Tomaten-Sugo gemeinsam anrichten.",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 399.0,
+      "protein_g": 8.8,
+      "kohlenhydrate_g": 54.0,
+      "zucker_g": 8.2,
+      "fett_g": 15.0,
+      "gesaettigte_fettsaeuren_g": 2.0,
+      "ballaststoffe_g": 6.6,
+      "salz_g": 0.0,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "9 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "1,7 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 1 mittelgroße Zwiebel, 1 Knoblauchzehe"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Gnocchi_in_Tomaten-Sugo",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Gnocchi_in_Tomaten-Sugo?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "guacamole",
+    "titel": "Guacamole",
+    "tags": [
+      "Snack",
+      "vegetarisch",
+      "vegan"
+    ],
+    "portionen": 2,
+    "zutaten": [
+      {
+        "menge": 2.0,
+        "einheit": "Stück",
+        "anzeige": "2 Stück (ca. 300 g)",
+        "name": "Avocado, roh",
+        "gramm": 300.0,
+        "db_id": 380,
+        "naehrwerte_vollstaendig": true,
+        "original": "2 reife Avocado"
+      },
+      {
+        "menge": 2.0,
+        "einheit": "Stück",
+        "anzeige": "2 Stück (ca. 240 g)",
+        "name": "Tomate, roh",
+        "gramm": 240.0,
+        "db_id": 348,
+        "naehrwerte_vollstaendig": true,
+        "original": "2 Tomaten"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 160 g)",
+        "name": "Peperoni, grün, roh",
+        "gramm": 160.0,
+        "db_id": 359,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 grüne (gelbe) Paprika"
+      },
+      {
+        "menge": 0.5,
+        "einheit": "Stück",
+        "anzeige": "0,5 Stück (ca. 50 g)",
+        "name": "Zwiebel, roh",
+        "gramm": 50.0,
+        "db_id": 368,
+        "naehrwerte_vollstaendig": true,
+        "original": "½ Zwiebel (alternativ auch 1-2 Blatt Bärlauch)"
+      }
+    ],
+    "ausserdem": [
+      "1-2 grüne Chili oder Pepperoni (je nach gewünschtem Schärfegrad)",
+      "½ TL gemahlene Korianderkörner (alternativ 1 EL fein gehacktes Koriandergrün)",
+      "Salz",
+      "Pfeffer",
+      "Wasser"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Avocado halbieren und den Stein entfernen, mit einem Löffel das Fruchtfleisch herauslösen",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "eine halbe Paprika, eine Tomate, Chili und Zwiebel in grobe Stücke schneiden",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Avocado, die halbe Paprika, Tomate, Chili und Zwiebel im Mixer (unter mehrfacher Zugabe von Wasser in kleinen Mengen) zu einer glatten, dickflüssigen Paste mixen.",
+        "dauer_min": null
+      },
+      {
+        "nr": 4,
+        "text": "Koriander zugeben und einrühren",
+        "dauer_min": null
+      },
+      {
+        "nr": 5,
+        "text": "mit Salz und Pfeffer abschmecken",
+        "dauer_min": null
+      },
+      {
+        "nr": 6,
+        "text": "die verbleibende Tomate und Paprikahälfte fein würfeln und unterheben",
+        "dauer_min": null
+      },
+      {
+        "nr": 7,
+        "text": "Guacamole vor dem Servieren einige Zeit (mindestens 3 Stunden) kühl gelagert durchziehen lassen",
+        "dauer_min": 180
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 290.0,
+      "protein_g": 4.5,
+      "kohlenhydrate_g": 9.7,
+      "zucker_g": 8.8,
+      "fett_g": 23.0,
+      "gesaettigte_fettsaeuren_g": 4.5,
+      "ballaststoffe_g": 12.0,
+      "salz_g": 0.0,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "6 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": true,
+        "wert": "4,1 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 2 reife Avocado, 2 Tomaten, 1 grüne (gelbe) Paprika, ½ Zwiebel (alternativ auch 1-2 Blatt Bärlauch)"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Guacamole",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Guacamole?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "schwedischer-gurkensalat",
+    "titel": "schwedischer Gurkensalat",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "Salat",
+      "vegetarisch",
+      "vegan"
+    ],
+    "portionen": 4,
+    "zutaten": [
+      {
+        "menge": 2.0,
+        "einheit": "Stück",
+        "anzeige": "2 Stück (ca. 800 g)",
+        "name": "Gurke, roh",
+        "gramm": 800.0,
+        "db_id": 354,
+        "naehrwerte_vollstaendig": true,
+        "original": "2 Salatgurken"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "TL",
+        "anzeige": "1 TL (ca. 6 g)",
+        "name": "Kochsalz mit Jod",
+        "gramm": 6.0,
+        "db_id": 762,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 TL Salz"
+      },
+      {
+        "menge": 3.0,
+        "einheit": "EL",
+        "anzeige": "3 EL (ca. 38 g)",
+        "name": "Zucker, weiss",
+        "gramm": 38.2,
+        "db_id": 470,
+        "naehrwerte_vollstaendig": true,
+        "original": "3 EL Zucker"
+      },
+      {
+        "menge": 3.0,
+        "einheit": "EL",
+        "anzeige": "3 EL (ca. 45 g)",
+        "name": "Essig",
+        "gramm": 45.5,
+        "db_id": 1693,
+        "naehrwerte_vollstaendig": true,
+        "original": "3 EL Essigessenz"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "EL",
+        "anzeige": "1 EL (ca. 15 g)",
+        "name": "Petersilie, roh",
+        "gramm": 15.0,
+        "db_id": 373,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 EL Petersilie"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "TL",
+        "anzeige": "1 TL (ca. 6 g)",
+        "name": "Kochsalz mit Jod",
+        "gramm": 6.0,
+        "db_id": 762,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 TL Salz"
+      }
+    ],
+    "ausserdem": [
+      "1-2 TL weisser Pfeffer"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Die Gurken werden so dünn wie möglich in Scheiben geschnitten und gesalzen. Dann werden sie in einer Schüssel ausgelegt und etwa eine halbe Stunde lang beschwert (z.B. mit einem schweren Gegenstand auf einem Teller). Danach wird die noch vorhandene Flüssigkeit so gut es geht aus den Gurken herausgepresst.",
+        "dauer_min": null
+      },
+      {
+        "nr": 2,
+        "text": "In der Zwischenzeit werden die Zutaten für das Dressing zusammengegeben und über die ausgepressten Gurken gegeben.",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Der Salat soll in der Marinade noch eine Stunde im Kühlschrank ruhen.",
+        "dauer_min": null
+      },
+      {
+        "nr": 4,
+        "text": "Schwedischer Gurkensalat Schwedischer Gurkensalat Schwedischer Gurkensalat",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 67.0,
+      "protein_g": 1.6,
+      "kohlenhydrate_g": 14.0,
+      "zucker_g": 13.0,
+      "fett_g": 0.0,
+      "gesaettigte_fettsaeuren_g": 0.0,
+      "ballaststoffe_g": 1.8,
+      "salz_g": 2.9,
+      "unvollstaendig": [],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "10 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "2,7 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": null
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 2 Salatgurken"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_schwedischer_Gurkensalat",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_schwedischer_Gurkensalat?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "knoblauchsuppe",
+    "titel": "Knoblauchsuppe",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "Suppe",
+      "Vorkochen",
+      "vegetarisch"
+    ],
+    "portionen": 4,
+    "zutaten": [
+      {
+        "menge": 9.0,
+        "einheit": "Stück",
+        "anzeige": "9 Stück (ca. 36 g)",
+        "name": "Knoblauch, roh",
+        "gramm": 36.0,
+        "db_id": 356,
+        "naehrwerte_vollstaendig": true,
+        "original": "8 - 10 Knoblauchzehen"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "EL",
+        "anzeige": "1 EL (ca. 15 g)",
+        "name": "Vorzugsbutter",
+        "gramm": 15.0,
+        "db_id": 49,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 EL Butter"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "EL",
+        "anzeige": "1 EL (ca. 8 g)",
+        "name": "Weizenmehl, weiss, Typ 400",
+        "gramm": 8.2,
+        "db_id": 205,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 EL Mehl"
+      },
+      {
+        "menge": 7.0,
+        "einheit": "dl",
+        "anzeige": "7 dl (ca. 707 g)",
+        "name": "Bouillon, Gemüse, zubereitet",
+        "gramm": 707.0,
+        "db_id": 664,
+        "naehrwerte_vollstaendig": false,
+        "original": "7 dl Bouillon"
+      },
+      {
+        "menge": 2.0,
+        "einheit": "EL",
+        "anzeige": "2 EL (ca. 30 g)",
+        "name": "Schnittlauch, roh",
+        "gramm": 30.0,
+        "db_id": 374,
+        "naehrwerte_vollstaendig": true,
+        "original": "2 EL Schnittlauch"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "dl",
+        "anzeige": "1 dl (ca. 100 g)",
+        "name": "Vollrahm, pasteurisiert",
+        "gramm": 100.0,
+        "db_id": 65,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 dl Crème fraîche"
+      }
+    ],
+    "ausserdem": [
+      "Pfeffer aus der Mühle"
+    ],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Knoblauch schälen und fein hacken. In der heissen Butter gut andünsten, ohne dass er braun wird. Mit dem Mehl überstäuben, kurz dünsten und mit der Bouillon ablöschen. Auf kleinem Feuer 15 Minuten kochen lassen.",
+        "dauer_min": 15
+      },
+      {
+        "nr": 2,
+        "text": "Crème fraîche dazurühren und kurz ohne zu Kochen erwärmen. Mit fein geschnittenem Schnittlauch überstreuen und sehr heiss servieren.",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Zubereitungszeit: ca. 20 Minuten",
+        "dauer_min": 20
+      },
+      {
+        "nr": 4,
+        "text": "Knoblauchsuppe mit Rahm Knoblauchsuppe Knoblauchsuppe",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 141.0,
+      "protein_g": 2.1,
+      "kohlenhydrate_g": 4.6,
+      "zucker_g": 1.3,
+      "fett_g": 13.0,
+      "gesaettigte_fettsaeuren_g": 7.3,
+      "ballaststoffe_g": 0.8,
+      "salz_g": 1.6,
+      "unvollstaendig": [
+        "ballaststoffe_g"
+      ],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "6 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "0,6 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": "Für 1 Zutat fehlt der Wert – gezählt sind nur bekannte Werte."
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 8 - 10 Knoblauchzehen"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Knoblauchsuppe",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Knoblauchsuppe?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  },
+  {
+    "id": "kartoffelsuppe-mit-zucchetti-und-gorgonzola",
+    "titel": "Kartoffelsuppe mit Zucchetti und Gorgonzola",
+    "tags": [
+      "Mittagessen",
+      "Abendessen",
+      "Suppe",
+      "Vorkochen",
+      "vegetarisch",
+      "schnell (≤ 30 Min.)"
+    ],
+    "portionen": 4,
+    "zutaten": [
+      {
+        "menge": 300.0,
+        "einheit": "ml",
+        "anzeige": "300 ml",
+        "name": "Bouillon, Gemüse, zubereitet",
+        "gramm": 303.0,
+        "db_id": 664,
+        "naehrwerte_vollstaendig": false,
+        "original": "300ml Gemüsebouillon"
+      },
+      {
+        "menge": 6.0,
+        "einheit": "Stück",
+        "anzeige": "6 Stück (ca. 900 g)",
+        "name": "Kartoffel, geschält, roh",
+        "gramm": 900.0,
+        "db_id": 813,
+        "naehrwerte_vollstaendig": true,
+        "original": "6 Kartoffeln"
+      },
+      {
+        "menge": 1.0,
+        "einheit": "Stück",
+        "anzeige": "1 Stück (ca. 250 g)",
+        "name": "Zucchetti, roh",
+        "gramm": 250.0,
+        "db_id": 367,
+        "naehrwerte_vollstaendig": true,
+        "original": "1 Zucchetti"
+      },
+      {
+        "menge": 100.0,
+        "einheit": "g",
+        "anzeige": "100 g",
+        "name": "Blauschimmelkäse (Durchschnitt)",
+        "gramm": 100.0,
+        "db_id": 1191,
+        "naehrwerte_vollstaendig": true,
+        "original": "100g Blauschimmelkäse"
+      }
+    ],
+    "ausserdem": [],
+    "schritte": [
+      {
+        "nr": 1,
+        "text": "Die Kartoffeln schälen und in Würfel schneiden. Anschliessend ca. 20 Min. in der Gemüsebouillon kochen lassen. Nach ca. 15 Min. die in Würfel geschnittene Zucchetti dazugeben. Anschliessend das Ganze mit dem Pürierstab zerkleinern. Nun den geschnittenen Käse hinzugeben und zerfliessen lassen.",
+        "dauer_min": 20
+      },
+      {
+        "nr": 2,
+        "text": "Erfasst von:",
+        "dauer_min": null
+      },
+      {
+        "nr": 3,
+        "text": "Thorsten Alge, am 29.09.2007",
+        "dauer_min": null
+      },
+      {
+        "nr": 4,
+        "text": "Kategorie:Kochbuch/ Alle Rezepte Kategorie:Kochbuch/ Suppen und Eintöpfe",
+        "dauer_min": null
+      }
+    ],
+    "naehrwerte_pro_portion": {
+      "kcal": 279.0,
+      "protein_g": 10.0,
+      "kohlenhydrate_g": 37.0,
+      "zucker_g": 2.8,
+      "fett_g": 8.9,
+      "gesaettigte_fettsaeuren_g": 5.6,
+      "ballaststoffe_g": 5.4,
+      "salz_g": 1.5,
+      "unvollstaendig": [
+        "ballaststoffe_g"
+      ],
+      "fehlende_zutaten_anzahl": 0
+    },
+    "naehrwerte_pro_100g": null,
+    "einordnung": [
+      {
+        "label": "eiweissreich",
+        "erfuellt": false,
+        "wert": "14 % der Energie aus Protein",
+        "schwelle": "mindestens 20 % der Energie aus Protein",
+        "hinweis": null
+      },
+      {
+        "label": "ballaststoffreich",
+        "erfuellt": false,
+        "wert": "1,9 g Ballaststoffe pro 100 kcal",
+        "schwelle": "mindestens 3 g Ballaststoffe pro 100 kcal",
+        "hinweis": "Für 1 Zutat fehlt der Wert – gezählt sind nur bekannte Werte."
+      }
+    ],
+    "manuelle_pruefung": [
+      "Gewicht geschätzt (Stückgewicht): 6 Kartoffeln, 1 Zucchini"
+    ],
+    "quelle": {
+      "url": "https://de.wikibooks.org/wiki/Kochbuch/_Kartoffelsuppe_mit_Zucchini_und_Gorgonzola",
+      "website": "de.wikibooks.org",
+      "lizenz": "CC BY-SA 4.0",
+      "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+      "urheber": "Wikibooks-Autorinnen und -Autoren (Versionsgeschichte: https://de.wikibooks.org/wiki/Kochbuch/_Kartoffelsuppe_mit_Zucchini_und_Gorgonzola?action=history)",
+      "bearbeitet": "Zutaten der Nährwertdatenbank zugeordnet, Nährwerte neu berechnet, Schweizer Schreibweise",
+      "abgerufen_am": "2026-12-16"
+    },
+    "naehrwert_quelle": "Schweizer Nährwertdatenbank V 7.1, Bundesamt für Lebensmittelsicherheit und Veterinärwesen BLV, naehrwertdaten.ch (gerundete Richtwerte, nicht geprüft)"
+  }
+]
