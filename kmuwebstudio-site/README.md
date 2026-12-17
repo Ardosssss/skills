@@ -1,6 +1,6 @@
 # KMU Web Studio – überarbeitetes Design
 
-Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/) als Website mit mehreren Seiten und Anfrageformular. Logo, Schriften, Hero-Video und **alle Farben** stammen unverändert von der bestehenden Seite; die Texte ebenfalls, bis auf die unter «Neue Texte» genannten.
+Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/) als Website mit mehreren Seiten und Anfrageformular. Logo, Schriften und **alle Farben** stammen unverändert von der bestehenden Seite, ebenso die Strandaufnahme im Hero (seit 17.12.2026 technisch aufbereitet, siehe «Hero-Video»); die Texte ebenfalls, bis auf die unter «Neue Texte» genannten.
 
 ## Seiten
 
@@ -88,6 +88,15 @@ Auf der Startseite stehen die Kategorie und der Name; die Seite `referenzen.html
 - **ardit.ch** koppelt die Projekte an die Scroll-Position. Für eine ruhige Ganzseitenaufnahme wurde die Seite mit reduzierter Bewegung geladen, einmal ganz durchgescrollt (damit alles eingeblendet ist) und danach die Kopplung abgeschaltet. Der Satz unter «Was ich mache» ist im gelesenen, dunklen Zustand aufgenommen. Desktop und Handy zeigen die ganze Seite bis zum Kontakt.
 - **HKBd Coach:** Die Startseite allein ist nur eine Bildschirmhöhe hoch. Darunter folgt deshalb die Seite «Leistungsziele», wie auf ardit.ch.
 - **HKBa Coach, QV-Assistent** und die drei älteren Referenzen: Startseite von oben, am Desktop bis 5400 px, am Handy bis 3800 px Höhe gekürzt.
+
+## Hero-Video
+
+- `assets/media/kws-beach-waves-20261217.mp4`: 1920 × 1080, 24 Bilder pro Sekunde, nahtlose Schleife von 4,04 s, H.264 (High, Level 4.0, BT.709), ohne Tonspur, 2,5 MB. Das Startbild `assets/media/kws-beach-hero-frame-20261217.webp` (1920 × 1080, 141 KB) ist das erste Bild des Videos. Vorabladen, `poster` und Hintergrund von `.hero__media` zeigen auf dieselbe Datei, sie wird nur einmal geladen.
+- Aufbereitet am 17.12.2026 aus dem bisherigen `kws-beach-waves.mp4` (1280 × 720, 5,3 s). Die Aufnahme schwenkte langsam nach links, deshalb sprang das Bild bei jedem Neustart zurück. Jetzt steht die Kamera still: Jedes Bild ist per Merkmalsabgleich auf das mittlere ausgerichtet, der gemeinsame Ausschnitt umfasst 89 % der Breite. Wellen und Palmen bewegen sich wie gehabt, die letzten 1,25 s blenden weich in den Anfang über.
+- Geschärft mit Real-ESRGAN (`realesr-general-x4v3`, BSD-3-Lizenz, Entrauschen 0,5): vierfach hochgerechnet, auf 1920 × 1080 verkleinert, danach eine leichte zeitliche Glättung gegen Flimmern (`hqdn3d=0:0:7:7`). Farben und Tempo sind unverändert.
+- Das linke Drittel liegt immer unter dem dunklen Verlauf (am Desktop 86–96 % Deckung, am Handy ausserhalb des Bildes). Dort ist das Bild leicht weichgezeichnet und gröber kodiert. Das spart rund 1,5 MB, ohne dass es sichtbar ist.
+- Die alten Dateien `kws-beach-waves.mp4`, `kws-beach-hero-frame.webp` und `kws-beach-hero.webp` liegen weiter auf dem Server, werden aber nicht mehr geladen.
+- Eine höher aufgelöste Originalaufnahme (z. B. 4K) liesse sich auf dieselbe Weise aufbereiten und brächte mehr echte Details als jede Hochrechnung.
 
 ## Bewegung
 
@@ -252,7 +261,7 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 
 ## Hochladen per FTP
 
-**Live-Server bei Infomaniak: alles in einem Ordner.** Auf kmuwebstudio.ch liegen alle Dateien ohne Unterordner direkt im Hauptverzeichnis. Dafür gibt es eine flache Fassung dieses Ordners: Alle Dateien liegen nebeneinander, und die Verweise zeigen ohne `assets/…` direkt auf die Dateinamen (`site.css`, `site.js`, `kws-logo-white.svg`, `kws-beach-waves.mp4`, `hkba-desktop-lang.webp` usw.; in `site.css` die Schriften und das Hero-Bild ebenso). Die Dateinamen sind dafür alle eindeutig. Die Versionsnummern `site.css?v=…` und `site.js?v=…` werden aus dem Inhalt der flachen Dateien neu berechnet. Nach einer Änderung hier die flache Fassung neu erzeugen und die geänderten Dateien hochladen.
+**Live-Server bei Infomaniak: alles in einem Ordner.** Auf kmuwebstudio.ch liegen alle Dateien ohne Unterordner direkt im Hauptverzeichnis. Dafür gibt es eine flache Fassung dieses Ordners: Alle Dateien liegen nebeneinander, und die Verweise zeigen ohne `assets/…` direkt auf die Dateinamen (`site.css`, `site.js`, `kws-logo-white.svg`, `kws-beach-waves-20261217.mp4`, `hkba-desktop-lang.webp` usw.; in `site.css` die Schriften und das Hero-Bild ebenso). Die Dateinamen sind dafür alle eindeutig. Die Versionsnummern `site.css?v=…` und `site.js?v=…` werden aus dem Inhalt der flachen Dateien neu berechnet. Nach einer Änderung hier die flache Fassung neu erzeugen und die geänderten Dateien hochladen.
 
 
 Alles in diesem Ordner gehört auf den Server, ausser `README.md`:
