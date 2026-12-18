@@ -1066,3 +1066,96 @@
   /* Direkter Aufruf über …#anfrage */
   if (window.location.hash === "#anfrage" && inlineForm) inlineForm.focus();
 })();
+
+/* ---------- Seite teilen (Fusszeile) ----------
+   Geteilt wird immer die kanonische Adresse der Seite, ohne Parameter.
+   WhatsApp und LinkedIn sind normale Links und öffnen erst beim Klick.
+   «Teilen» erscheint nur, wo der Browser ein Teilen-Menü hat. «Link kopieren»
+   nutzt die Zwischenablage, sonst den älteren Kopierbefehl; geht beides nicht,
+   steht der Link markiert in einem Feld zum Kopieren. */
+(function () {
+  var box = document.querySelector("[data-share]");
+  if (!box) return;
+  var status = box.querySelector("[data-share-status]");
+  var copyButton = box.querySelector("[data-share-copy]");
+  var nativeButton = box.querySelector("[data-share-native]");
+  if (!status || !copyButton) return;
+  var canonical = document.querySelector('link[rel="canonical"]');
+  var url = canonical && canonical.href ? canonical.href : location.origin + location.pathname;
+  var field = null;
+  var timer = 0;
+
+  /* Kurz leeren, damit Screenreader auch ein zweites «Link kopiert» ansagen. */
+  var say = function (text, keep) {
+    window.clearTimeout(timer);
+    status.textContent = "";
+    timer = window.setTimeout(function () {
+      status.textContent = text;
+      if (keep) return;
+      timer = window.setTimeout(function () {
+        status.textContent = "";
+        copyButton.classList.remove("is-done");
+      }, 3000);
+    }, 60);
+  };
+
+  var done = function () {
+    if (field) field.hidden = true;
+    copyButton.classList.add("is-done");
+    say("Link kopiert");
+  };
+
+  var oldCopy = function () {
+    var active = document.activeElement;
+    var area = document.createElement("textarea");
+    var ok = false;
+    area.value = url;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(area);
+    area.select();
+    try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+    document.body.removeChild(area);
+    if (active && active.focus) active.focus();
+    return ok;
+  };
+
+  var showField = function () {
+    if (!field) {
+      field = document.createElement("input");
+      field.type = "text";
+      field.readOnly = true;
+      field.className = "footer__share-field";
+      field.setAttribute("aria-label", "Link zu dieser Seite");
+      field.addEventListener("focus", function () { field.select(); });
+      box.appendChild(field);
+    }
+    copyButton.classList.remove("is-done");
+    field.value = url;
+    field.hidden = false;
+    field.focus();
+    field.setSelectionRange(0, url.length);
+    say("Automatisch kopieren ging nicht. Bitte den markierten Link kopieren.", true);
+  };
+
+  var copy = function () {
+    var fallback = function () { if (oldCopy()) done(); else showField(); };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else {
+      fallback();
+    }
+  };
+
+  copyButton.parentNode.hidden = false;
+  copyButton.addEventListener("click", copy);
+
+  if (nativeButton && navigator.share) {
+    nativeButton.parentNode.hidden = false;
+    nativeButton.addEventListener("click", function () {
+      navigator.share({ title: document.title, url: url }).catch(function (error) {
+        if (!error || error.name !== "AbortError") copy();
+      });
+    });
+  }
+})();

@@ -263,6 +263,16 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 - **Datenschutz:** Wird ein Formular-Dienst eingetragen oder wechselt das Hosting, die Datenschutzerklärung anpassen (siehe «Datenschutz (DSGVO und Schweizer DSG)»). UID oder MWST-Nummer ins Impressum, falls vorhanden.
 - **Live-Seite:** Dieser Ordner ist ein eigenständiger Nachbau. Er ersetzt die Live-Seite erst, wenn er veröffentlicht wird.
 
+## Seite teilen
+
+Seit dem 18.12.2026 steht in der Fusszeile jeder Seite die Zeile «Seite teilen»: Teilen (Teilen-Menü des Geräts), WhatsApp, LinkedIn und «Link kopieren». Geteilt wird immer die kanonische Adresse der Seite (`<link rel="canonical">`), ohne Parameter.
+
+- WhatsApp (`https://wa.me/?text=…`) und LinkedIn (`https://www.linkedin.com/sharing/share-offsite/?url=…`) sind normale Links im HTML, mit der Adresse der jeweiligen Seite. Sie öffnen erst beim Klick ein neues Fenster. Vorher lädt die Seite nichts von diesen Anbietern: keine Skripte, Widgets, Cookies, Pixel oder Vorabverbindungen. Gepostet wird nur, was jemand dort selbst bestätigt.
+- «Teilen» und «Link kopieren» blendet das Skript ein (Abschnitt «Seite teilen» am Ende von `assets/site.js` und `assets/site-showcase-20261207.js`). «Teilen» erscheint nur, wo der Browser ein Teilen-Menü hat (`navigator.share`, vor allem Handys und Safari). «Link kopieren» nutzt die Zwischenablage, sonst den älteren Kopierbefehl; geht beides nicht, steht der Link markiert in einem Feld. Die Bestätigung «Link kopiert» ist sichtbar und wird Screenreadern angesagt (`role="status"`).
+- Ohne JavaScript bleiben WhatsApp und LinkedIn als Links stehen.
+- Stil am Ende von `assets/site.css` («Fusszeile: Seite teilen»), Symbole `i-share`, `i-whatsapp` und `i-linkedin` im Symbol-Set jeder Seite. `index.html` und `referenzen.html` laden `site-showcase-20261207.js` seither auch mit `?v=…`, damit Browser die neue Fassung holen.
+- Ändert sich die Adresse einer Seite, in ihrer Fusszeile beide Links anpassen (die Adresse steht URL-kodiert darin).
+
 ## Hochladen per FTP
 
 **Live-Server bei Infomaniak: alles in einem Ordner.** Auf kmuwebstudio.ch liegen alle Dateien ohne Unterordner direkt im Hauptverzeichnis. Dafür gibt es eine flache Fassung dieses Ordners: Alle Dateien liegen nebeneinander, und die Verweise zeigen ohne `assets/…` direkt auf die Dateinamen (`site.css`, `site.js`, `kws-logo-white.svg`, `kws-beach-waves-20261217.mp4`, `hkba-desktop-lang.webp` usw.; in `site.css` die Schriften und das Hero-Bild ebenso). Die Dateinamen sind dafür alle eindeutig. Die Versionsnummern `site.css?v=…` und `site.js?v=…` werden aus dem Inhalt der flachen Dateien neu berechnet. Nach einer Änderung hier die flache Fassung neu erzeugen und die geänderten Dateien hochladen.
