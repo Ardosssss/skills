@@ -6248,3 +6248,83 @@ html:has(.anfrage[open]) {
     max-width: 420px;
   }
 }
+
+/* ---------- Fusszeile: Seite teilen ----------
+   Dezente Zeile über der Copyright-Zeile. WhatsApp und LinkedIn sind normale
+   Links und öffnen erst beim Klick. «Teilen» (Teilen-Menü des Geräts) und
+   «Link kopieren» blendet das Skript nur ein, wenn sie funktionieren. */
+
+.footer__share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  margin-top: 28px;
+  font-size: 14px;
+}
+
+.footer__share-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+
+.footer .footer__share-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 400;
+  color: var(--muted);
+  transition: color 200ms ease;
+}
+
+.has-mouse .footer .footer__share-item:hover {
+  color: var(--blue);
+}
+
+.footer__share :focus-visible {
+  outline-color: var(--blue);
+}
+
+.footer__share-item .icon--check {
+  color: var(--blue);
+  stroke-width: 2.25;
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(3px);
+}
+
+.footer__share-item.is-done .icon--check {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.footer__share-item.is-done .icon--copy {
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(3px);
+}
+
+.footer__share-status {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.footer__share [hidden] {
+  display: none;
+}
+
+.footer__share-field {
+  flex: 1 1 100%;
+  max-width: 420px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+}
