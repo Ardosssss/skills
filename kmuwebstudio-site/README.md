@@ -15,7 +15,7 @@ Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
 | `assets/site.css` | Gesamtes Styling, Farbwerte als Variablen in `:root` |
 | `assets/site.js` | Menü, Video, Referenzen, Konfigurator, FAQ, Anfrageformular, Bewegungen |
-| `assets/brand/`, `assets/fonts/`, `assets/media/`, `assets/refs/` | Logo, Schriften, Hero-Bild und -Video, Bildschirmfotos der Referenzen |
+| `assets/brand/`, `assets/fonts/`, `assets/media/`, `assets/refs/` | Logo, Schriften, Hero-Video, Teilen-Bild, Bildschirmfotos der Referenzen |
 
 **Adressen ohne `.html`:** Im Browser heissen die Seiten `kmuwebstudio.ch/angebot`, `/ablauf`, `/referenzen`, `/ueber-uns`, `/kontakt`, `/impressum` und `/datenschutz`. Die Dateien behalten ihre Endung; die `.htaccess` liefert `/ueber-uns` aus der Datei `ueber-uns.html` aus und leitet alte Adressen mit `.html` (oder mit `/` am Ende) in einem Schritt auf die saubere Adresse um. Alle Links, Canonicals, strukturierten Daten, die Sitemap und `llms.txt` nennen die sauberen Adressen. Ausnahme: `/impressum.html` und `/datenschutz.html` leiten nicht um, sondern zeigen die Seite direkt. Eine frühere `.htaccess` leitete `/impressum` auf `/impressum.html` um, und Browser speichern solche Weiterleitungen dauerhaft; eine Umleitung zurück ergäbe dort eine Endlosschleife. Das Canonical und ein kleines Skript auf diesen beiden Seiten zeigen trotzdem die saubere Adresse. Ohne Apache (zum Beispiel direkt geöffnet oder auf einem anderen Static-Host) funktionieren diese Links nicht; dann braucht der Host eine gleichwertige Regel. Eine neue Seite in der `.htaccess` in Regel 2 und Regel 4 ergänzen.
 
@@ -91,11 +91,15 @@ Auf der Startseite stehen die Kategorie und der Name; die Seite `referenzen.html
 
 ## Hero-Video
 
-- `assets/media/kws-beach-waves-20261217.mp4`: 1920 × 1080, 24 Bilder pro Sekunde, nahtlose Schleife von 4,04 s, H.264 (High, Level 4.0, BT.709), ohne Tonspur, 2,5 MB. Das Startbild `assets/media/kws-beach-hero-frame-20261217.webp` (1920 × 1080, 141 KB) ist das erste Bild des Videos. Vorabladen, `poster` und Hintergrund von `.hero__media` zeigen auf dieselbe Datei, sie wird nur einmal geladen.
+- Zwei Fassungen derselben Schleife, je 24 Bilder pro Sekunde, 4,04 s, H.264 (High, BT.709), ohne Tonspur:
+  - `assets/media/kws-beach-waves-20261217.mp4`: 1920 × 1080, Level 4.0, 2,5 MB. Für Handys, Bildschirme bis Full HD und langsame Verbindungen.
+  - `assets/media/kws-beach-waves-20261218-1440p.mp4`: 2560 × 1440, Level 5.0, 4,1 MB. Für grosse und hochauflösende Bildschirme (Retina-MacBook, iPad quer, Monitore ab 2560 px).
+- Welche Fassung lädt, entscheidet ein kleines Skript direkt nach dem `<video>` in `index.html`: 1440p, wenn das Fenster mindestens 900 px breit ist und das Video mehr als 2100 Bildschirmpixel Breite füllt. Sonst, und immer bei «Datensparen» oder 2G/3G, bleibt es bei 1080p. Auf dem Handy ist 1440p kaum schärfer (der dunkle Verlauf deckt viel ab), braucht aber 1,7 MB mehr.
+- **Kein Startbild** (seit 18.12.2026): kein `poster`, kein Vorabladen eines Bildes, und `.hero__media` hat `style="background-image:none"`, das überschreibt das alte Hintergrundbild aus `site.css`. Bis das Video läuft, ist der Hero dunkelblau; dann blendet das Video in 0,8 s ein (bei «Bewegung reduzieren» ohne Übergang). Blockiert der Browser das automatische Abspielen (z. B. iPhone im Stromsparmodus) oder ist «Bewegung reduzieren» eingestellt, bleibt der Hero dunkelblau, und der Knopf unten rechts startet das Video.
 - Aufbereitet am 17.12.2026 aus dem bisherigen `kws-beach-waves.mp4` (1280 × 720, 5,3 s). Die Aufnahme schwenkte langsam nach links, deshalb sprang das Bild bei jedem Neustart zurück. Jetzt steht die Kamera still: Jedes Bild ist per Merkmalsabgleich auf das mittlere ausgerichtet, der gemeinsame Ausschnitt umfasst 89 % der Breite. Wellen und Palmen bewegen sich wie gehabt, die letzten 1,25 s blenden weich in den Anfang über.
-- Geschärft mit Real-ESRGAN (`realesr-general-x4v3`, BSD-3-Lizenz, Entrauschen 0,5): vierfach hochgerechnet, auf 1920 × 1080 verkleinert, danach eine leichte zeitliche Glättung gegen Flimmern (`hqdn3d=0:0:7:7`). Farben und Tempo sind unverändert.
+- Geschärft mit Real-ESRGAN (`realesr-general-x4v3`, BSD-3-Lizenz, Entrauschen 0,5): vierfach hochgerechnet, auf 1920 × 1080 bzw. 2560 × 1440 verkleinert, danach eine leichte zeitliche Glättung gegen Flimmern (`hqdn3d=0:0:7:7`). Farben und Tempo sind unverändert.
 - Das linke Drittel liegt immer unter dem dunklen Verlauf (am Desktop 86–96 % Deckung, am Handy ausserhalb des Bildes). Dort ist das Bild leicht weichgezeichnet und gröber kodiert. Das spart rund 1,5 MB, ohne dass es sichtbar ist.
-- Die alten Dateien `kws-beach-waves.mp4`, `kws-beach-hero-frame.webp` und `kws-beach-hero.webp` liegen weiter auf dem Server, werden aber nicht mehr geladen.
+- Die alten Dateien `kws-beach-waves.mp4`, `kws-beach-hero-frame.webp` und `kws-beach-hero.webp` liegen weiter auf dem Server, werden aber nicht mehr geladen. Das Startbild `kws-beach-hero-frame-20261217.webp` vom 17.12.2026 war nie online und ist wieder entfernt.
 - Eine höher aufgelöste Originalaufnahme (z. B. 4K) liesse sich auf dieselbe Weise aufbereiten und brächte mehr echte Details als jede Hochrechnung.
 
 ## Bewegung
@@ -107,7 +111,7 @@ Angeregt von [uiverse.io](https://uiverse.io/elements) (Buttons, Tooltips, Karte
 | Wechsel zwischen den Seiten | Weiche Überblendung (View Transitions; Browser ohne Unterstützung wechseln wie gewohnt) |
 | Grosse Überschriften | Die Wörter steigen nacheinander auf, wenn die Überschrift ins Bild kommt |
 | Kopfzeile | Ein dünner Balken zeigt, wie weit man gescrollt hat |
-| Hero der Startseite | Das Bild sinkt beim Scrollen langsamer, der Text hebt sich und blendet aus, die Preiskarte schwebt mit |
+| Hero der Startseite | Das Video sinkt beim Scrollen langsamer, der Text hebt sich und blendet aus, die Preiskarte schwebt mit |
 | Buttons (Maus) | Ziehen leicht zur Maus; bei den blauen zieht ein Lichtschein durch, und der Pfeil fliegt hinaus und neu herein |
 | Karten (Maus) | Neigen sich zur Maus, mit einem Glanz an der Stelle des Zeigers |
 | Preiskarte | Ein Lichtrand läuft um die Karte, solange die Maus darauf ist oder der Fokus darin liegt; ein weicher Lichtpunkt folgt der Maus |
@@ -248,7 +252,7 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 - **Kleinigkeiten:** Open Graph (Teilen-Bild 1200 × 630) und Twitter Card auf allen Seiten, Apple-Touch-Icon (`apple-touch-icon.png`, 180 × 180), Logo als PNG für Google (`assets/brand/kws-logo-512.png`), Alt-Text bei allen Bildern, keine leeren `<b>`/`<strong>` und höchstens sechs Hervorhebungen pro Seite. Das Handy-Menü bekommt seine Links per Skript aus der Hauptnavigation, damit jeder Linktext nur einmal im HTML steht; geschlossen ist es `inert`.
 - **Lesbarer Text für Crawler:** Der Generator setzt Leerzeichen zwischen Elemente und vor jedes `<br>`. Ein Crawler liest die H1 so als «Webdesign für KMU in der Schweiz Deine Website. Professionell und fair.» statt «…SchweizDeine…», die Adresse im Impressum als «Chappelhof 2 6215 Beromünster» statt «Chappelhof 26215». Optisch ändert das nichts (Pixelvergleich aller Seiten am Computer und am Handy). «Los geht’s!» in den KWS-Knöpfen kommt aus dem Stil (`::after`), damit der Linktext nur die Beschriftung ist.
 - **Linktexte:** Im Inhalt kommt kein Linktext doppelt vor. Der Startbereich und der Abschluss der Referenzen heissen «Offerte anfragen», die Kopfzeile behält «Projekt starten». Gleich bleiben nur Navigation, Fusszeile und E-Mail-Adressen.
-- **Teilen-Bild:** `assets/media/og-kmu-web-studio.jpg`, 1200 × 630, im Stil des Startbereichs (Foto, Logo, Stichwort-Zeile, H1, Preis-Etikett, Adresse).
+- **Teilen-Bild:** `assets/media/og-kmu-web-studio-20261218.jpg`, 1200 × 630, 97 KB, im Stil des Startbereichs (Bild aus dem Hero-Video, Logo, Stichwort-Zeile, H1, Preis-Etikett, Adresse). Diese Vorschau zeigen WhatsApp, iMessage, LinkedIn usw., wenn jemand einen Link auf die Seite teilt. Der neue Dateiname sorgt dafür, dass nicht das alte Bild aus einem Zwischenspeicher erscheint. Das alte `og-kmu-web-studio.jpg` (Sandstrand-Foto vor dem Video) bleibt auf dem Server, wird aber nirgends mehr genannt.
 - **Lokale Angaben (NAP):** überall «KMU Web Studio, Chappelhof 2, 6215 Beromünster» (Fusszeile, Kontakt, Impressum, strukturierte Daten), die Region als «Kanton Luzern». Eine Telefonnummer gibt es noch nicht. Kommt eine dazu, an allen vier Stellen gleich schreiben.
 - **Startseite, strukturierte Daten:** zusätzlich das Angebot (`Offer`: Website-Paket bis 4 Seiten, CHF 500) mit demselben `@id` wie auf der Angebotsseite.
 - **Fakten** (Angaben von Ardit Selimi, 30. November 2026): Dauer in der Regel 2–3 Wochen nach Erhalt der Inhalte; Hosting und Domain zahlt der Kunde selbst, KWS richtet sie ein; Änderungen macht KWS nach Aufwand, vorher offeriert; kein Abo, keine laufenden Kosten bei KWS. Das Porträt stammt von ardit.ch.

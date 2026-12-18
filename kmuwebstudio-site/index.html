@@ -14,7 +14,7 @@
 <meta property="og:title" content="Webdesign für KMU ab CHF 500 | KMU Web Studio Luzern">
 <meta property="og:description" content="KMU Web Studio aus Beromünster, Kanton Luzern: individuelles Webdesign für KMU in der Schweiz. Bis 4 Seiten, Fixpreis CHF 500.–.">
 <meta property="og:url" content="https://kmuwebstudio.ch/">
-<meta property="og:image" content="https://kmuwebstudio.ch/assets/media/og-kmu-web-studio.jpg">
+<meta property="og:image" content="https://kmuwebstudio.ch/assets/media/og-kmu-web-studio-20261218.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,10 +22,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Webdesign für KMU ab CHF 500 | KMU Web Studio Luzern">
 <meta name="twitter:description" content="KMU Web Studio aus Beromünster, Kanton Luzern: individuelles Webdesign für KMU in der Schweiz. Bis 4 Seiten, Fixpreis CHF 500.–.">
-<meta name="twitter:image" content="https://kmuwebstudio.ch/assets/media/og-kmu-web-studio.jpg">
+<meta name="twitter:image" content="https://kmuwebstudio.ch/assets/media/og-kmu-web-studio-20261218.jpg">
 <meta name="twitter:image:alt" content="KMU Web Studio: Webdesign für KMU in der Schweiz. Deine Website. Professionell und fair. Website bis 4 Seiten für CHF 500.–">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="assets/media/kws-beach-hero-frame-20261217.webp" as="image" fetchpriority="high">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -58,7 +57,7 @@
     "height": 512,
     "caption": "KMU Web Studio Logo"
    },
-   "image": "https://kmuwebstudio.ch/assets/media/og-kmu-web-studio.jpg",
+   "image": "https://kmuwebstudio.ch/assets/media/og-kmu-web-studio-20261218.jpg",
    "description": "KMU Web Studio aus Beromünster im Kanton Luzern bietet professionelles Webdesign für KMU in der Schweiz: persönlich, fair und zum Fixpreis von CHF 500.–.",
    "slogan": "Deine Website. Professionell und fair.",
    "email": "hallo@kmuwebstudio.ch",
@@ -194,7 +193,7 @@
    ],
    "primaryImageOfPage": {
     "@type": "ImageObject",
-    "url": "https://kmuwebstudio.ch/assets/media/og-kmu-web-studio.jpg",
+    "url": "https://kmuwebstudio.ch/assets/media/og-kmu-web-studio-20261218.jpg",
     "width": 1200,
     "height": 630
    }
@@ -330,8 +329,25 @@
 
   <!-- Hero -->
   <section class="hero on-dark" id="start">
-    <div class="hero__media" style="background-image:url(assets/media/kws-beach-hero-frame-20261217.webp)" aria-hidden="true">
-      <video muted loop playsinline preload="none" poster="assets/media/kws-beach-hero-frame-20261217.webp" tabindex="-1" data-src="assets/media/kws-beach-waves-20261217.mp4"></video>
+    <div class="hero__media" style="background-image:none" aria-hidden="true">
+      <video muted loop playsinline preload="none" tabindex="-1" data-src="assets/media/kws-beach-waves-20261217.mp4" data-src-hd="assets/media/kws-beach-waves-20261218-1440p.mp4"></video>
+      <script>
+        /* Kein Startbild: Der Hero bleibt dunkelblau, bis das Video läuft, dann blendet es weich ein.
+           Grosse und hochauflösende Bildschirme bekommen die schärfere 1440p-Fassung, Handys die leichtere 1080p-Fassung. */
+        (function (v) {
+          if (!v) return;
+          var net = navigator.connection || {};
+          var px = Math.max(innerWidth, Math.max(innerHeight, 700) * 16 / 9) * (window.devicePixelRatio || 1);
+          if (innerWidth >= 900 && px > 2100 && !net.saveData && !/2g|3g/.test(net.effectiveType || "")) {
+            v.setAttribute("data-src", v.getAttribute("data-src-hd"));
+          }
+          v.style.opacity = "0";
+          v.addEventListener("playing", function () {
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.style.transition = "opacity .8s ease";
+            v.style.opacity = "1";
+          });
+        })(document.querySelector(".hero__media video"));
+      </script>
     </div>
     <div class="hero__veil" aria-hidden="true"></div>
 
