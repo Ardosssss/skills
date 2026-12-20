@@ -7,9 +7,10 @@ Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | Startseite: Hero, Warum, Angebot in Kürze, Für wen und wo, Referenzen auf MacBook und iPhone, Manifest, häufige Fragen (8), Abschluss mit rundem Anfrage-Button |
-| `angebot.html` | Website-Paket mit Fixpreis, «Im Paket» mit vier bewegten Erklärbildern, «Was inklusive ist und was nicht» mit Zeitrahmen, Hosting und Kosten nach dem Start, Konfigurator |
+| `angebot.html` | «Website erstellen lassen für Schweizer KMU»: Website-Paket mit Fixpreis, «Im Paket» mit vier bewegten Erklärbildern, «Was inklusive ist und was nicht» mit Zeitrahmen, Hosting und Kosten nach dem Start, «Ablauf in Kürze», drei echte Referenzen mit Aufgabe und Beitrag, Konfigurator, Abschluss «Jetzt Offerte anfragen» |
+| `webdesign-zentralschweiz.html` | Regionalseite «Webdesign Luzern & Zentralschweiz»: Standort Beromünster, Region (Michelsamt, Sursee, Luzern, ganze Zentralschweiz), Website-Beratung für KMU aus der ganzen Deutschschweiz, drei Referenzen, häufige Fragen (5), Abschluss «Jetzt Offerte anfragen» |
 | `ablauf.html` | Vier Schritte, «Gut vorbereitet» und «Nach dem Start», häufige Fragen (7) |
-| `referenzen.html` | Sieben Referenzen in zwei Spalten: links vier Websites, rechts drei Lern-Apps, alle gleich gross, je mit Branche, Ziel und Ergebnis |
+| `referenzen.html` | Sieben Referenzen in zwei Spalten: links vier Websites, rechts drei Lern-Apps, alle gleich gross, je mit Branche, Aufgabe, Beitrag von KWS und Ergebnis; bei den drei Kunden-Websites «Website wie «…» anfragen»; Fallstudie Swiss Carpoint |
 | `ueber-uns.html` | Ardit Selimi mit Porträt, Hintergrund und Erfahrung, warum KMU Web Studio |
 | `kontakt.html` | Anfrageformular, E-Mail-Adresse, Anschrift |
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
@@ -17,7 +18,7 @@ Statische, überarbeitete Fassung von [kmuwebstudio.ch](https://kmuwebstudio.ch/
 | `assets/site.js` | Menü, Video, Referenzen, Konfigurator, FAQ, Anfrageformular, Bewegungen |
 | `assets/brand/`, `assets/fonts/`, `assets/media/`, `assets/refs/` | Logo, Schriften, Hero-Video, Teilen-Bild, Bildschirmfotos der Referenzen |
 
-**Adressen ohne `.html`:** Im Browser heissen die Seiten `kmuwebstudio.ch/angebot`, `/ablauf`, `/referenzen`, `/ueber-uns`, `/kontakt`, `/impressum` und `/datenschutz`. Die Dateien behalten ihre Endung; die `.htaccess` liefert `/ueber-uns` aus der Datei `ueber-uns.html` aus und leitet alte Adressen mit `.html` (oder mit `/` am Ende) in einem Schritt auf die saubere Adresse um. Alle Links, Canonicals, strukturierten Daten, die Sitemap und `llms.txt` nennen die sauberen Adressen. Ausnahme: `/impressum.html` und `/datenschutz.html` leiten nicht um, sondern zeigen die Seite direkt. Eine frühere `.htaccess` leitete `/impressum` auf `/impressum.html` um, und Browser speichern solche Weiterleitungen dauerhaft; eine Umleitung zurück ergäbe dort eine Endlosschleife. Das Canonical und ein kleines Skript auf diesen beiden Seiten zeigen trotzdem die saubere Adresse. Ohne Apache (zum Beispiel direkt geöffnet oder auf einem anderen Static-Host) funktionieren diese Links nicht; dann braucht der Host eine gleichwertige Regel. Eine neue Seite in der `.htaccess` in Regel 2 und Regel 4 ergänzen.
+**Adressen ohne `.html`:** Im Browser heissen die Seiten `kmuwebstudio.ch/angebot`, `/ablauf`, `/referenzen`, `/ueber-uns`, `/kontakt`, `/webdesign-zentralschweiz`, `/impressum` und `/datenschutz`. Die Dateien behalten ihre Endung; die `.htaccess` liefert `/ueber-uns` aus der Datei `ueber-uns.html` aus und leitet alte Adressen mit `.html` (oder mit `/` am Ende) in einem Schritt auf die saubere Adresse um. Alle Links, Canonicals, strukturierten Daten, die Sitemap und `llms.txt` nennen die sauberen Adressen. Ausnahme: `/impressum.html` und `/datenschutz.html` leiten nicht um, sondern zeigen die Seite direkt. Eine frühere `.htaccess` leitete `/impressum` auf `/impressum.html` um, und Browser speichern solche Weiterleitungen dauerhaft; eine Umleitung zurück ergäbe dort eine Endlosschleife. Das Canonical und ein kleines Skript auf diesen beiden Seiten zeigen trotzdem die saubere Adresse. Ohne Apache (zum Beispiel direkt geöffnet oder auf einem anderen Static-Host) funktionieren diese Links nicht; dann braucht der Host eine gleichwertige Regel. Eine neue Seite in der `.htaccess` in Regel 2 und Regel 4 ergänzen.
 
 Keine Build-Tools nötig: Ordner auf einen Apache-Server legen, zum Beispiel Infomaniak (siehe «Hochladen per FTP»). Lokal ansehen, mit Adressen ohne `.html` wie auf dem Server:
 
@@ -36,9 +37,9 @@ PY
 
 Danach `http://localhost:8000/` öffnen.
 
-Kopfzeile, Fusszeile und Symbole stehen in jeder HTML-Datei. Wer dort etwas ändert, ändert es in allen acht Dateien.
+Kopfzeile, Fusszeile und Symbole stehen in jeder HTML-Datei. Wer dort etwas ändert, ändert es in allen neun Dateien.
 
-`assets/site.css` und `assets/site.js` sind mit einer Versionsnummer eingebunden (`site.css?v=…`). Nach einer Änderung an einer der beiden Dateien die Nummer in allen acht Seiten durch einen neuen Wert ersetzen; sonst zeigen Browser, die die Seite schon kennen, noch die alte Fassung.
+`assets/site.css` und `assets/site.js` sind mit einer Versionsnummer eingebunden (`site.css?v=…`). Nach einer Änderung an einer der beiden Dateien die Nummer in allen neun Seiten durch einen neuen Wert ersetzen; sonst zeigen Browser, die die Seite schon kennen, noch die alte Fassung.
 
 ## Referenzen: MacBook und iPhone
 
@@ -62,7 +63,7 @@ Startseite und Seite Referenzen verhalten sich gleich. Wie man durch eine Websit
 | HKBd Coach | hkbd.live | Lern-App · Ruhig, schlicht, fokussiert |
 | QV-Assistent | qv-assistent.ch | QV-Vorbereitung · Warm, farbig, motivierend |
 
-Auf der Startseite stehen die Kategorie und der Name; die Seite `referenzen.html` zeigt zusätzlich die Bezeichnung mit dem Stil.
+Auf der Startseite stehen die Kategorie und der Name; die Seite `referenzen.html` zeigt zusätzlich die Bezeichnung mit dem Stil und darunter Aufgabe, Beitrag von KWS und Ergebnis (`dl.ref-facts`). Sprungmarken: `#ref-swiss-carpoint`, `#ref-logistikexperte`, `#ref-sadri-selimi`, `#ardit-selimi`, `#ref-hkba-coach`, `#ref-hkbd-coach`, `#ref-qv-assistent` und `#fallstudie-swiss-carpoint`.
 
 ### Mit Maus
 
@@ -123,7 +124,7 @@ Angeregt von [uiverse.io](https://uiverse.io/elements) (Buttons, Tooltips, Karte
 | «Kopieren», Formular | Symbol blendet zum Häkchen über; drehender Ring beim Senden, Fehlerhinweise gleiten ein, Häkchen beim Erfolg |
 | «Projekt starten» (Kopfzeile, Startseite, Referenzen) | Nach dem letzten Button auf ardit.ch: Der Text gleitet hinaus, das KWS-Zeichen fährt herein, dazu «Los geht’s!» (in der Kopfzeile nur das Zeichen) |
 | «Frage stellen» (Ablauf) | Aus dem Pfeil wird eine Chat-Blase mit drei tippenden Punkten |
-| Anfrage-Buttons («Unverbindlich anfragen», «Idee an KWS senden», Formular) | Ein Papierflieger hebt ab und kommt wieder |
+| Anfrage-Buttons («Offerte anfragen» auf der Preiskarte, «Idee an KWS senden», Formular) | Ein Papierflieger hebt ab und kommt wieder |
 | Tooltips | «Angebot ansehen»: «CHF 500.– Fixpreis»; «So arbeiten wir»: «In 4 Schritten online»; Referenz-Links: «Öffnet in neuem Tab»; «Kopieren»: «In die Zwischenablage» |
 | Navigation in der Kopfzeile | Eine Kapsel gleitet zum Link unter der Maus und zurück zur aktuellen Seite |
 | «Das ist dabei» (Startseite) | Ein Lichtrand läuft um den Glas-Button |
@@ -133,7 +134,9 @@ Bei «Bewegung reduzieren» entfallen diese Bewegungen: Überschriften, Bilder u
 
 ## Anfrageformular
 
-Jeder Button «Projekt starten», «Anfrage senden» oder «Unverbindlich anfragen» öffnet das Anfragefenster (am Handy als Blatt von unten). Auf der Kontaktseite steht dasselbe Formular direkt auf der Seite. Der Konfigurator übergibt die Auswahl als Text in die Nachricht.
+Jeder Button «Projekt starten», «Anfrage senden», «Offerte anfragen» oder «Jetzt Offerte anfragen» öffnet das Anfragefenster (am Handy als Blatt von unten). Auf der Kontaktseite steht dasselbe Formular direkt auf der Seite. Der Konfigurator übergibt die Auswahl als Text in die Nachricht.
+
+Die Links «Website wie «…» anfragen» auf der Seite Referenzen geben mit `data-anfrage-text` einen kurzen Satz vor, zum Beispiel «Ich interessiere mich für eine ähnliche Website wie die Referenz «Swiss Carpoint».». Ein Vorschlag ersetzt nur ein leeres Nachrichtenfeld oder einen noch unveränderten früheren Vorschlag; was jemand selbst geschrieben hat, bleibt stehen. So steht in jeder Anfrage-E-Mail, welche Referenz den Anstoss gab, ohne Tracking.
 
 ### Versand per E-Mail einrichten
 
@@ -180,6 +183,7 @@ Diese Sätze gab es auf der bisherigen Seite nicht:
 - Angebot: «Animationen anhalten» / «Animationen abspielen». Externe Links: «(öffnet in neuem Tab)» für Screenreader.
 - Buttons und Tooltips: «Los geht’s!», «CHF 500.– Fixpreis», «In 4 Schritten online», «Öffnet in neuem Tab», «In die Zwischenablage».
 - Links zwischen den Seiten: «Angebot ansehen», «Anfrage senden».
+- SEO- und Anfrage-Update vom 20.12.2026: alle Texte der Seite «Webdesign Zentralschweiz»; auf dem Angebot die Überzeile «Website erstellen lassen für Schweizer KMU», «Ablauf in Kürze» mit den vier Schritten, «Echte Referenzen» mit den Karten und «Bereit für Deine neue Website?»; auf den Referenzen die Angaben «Aufgabe», «Beitrag von KWS» und «Ergebnis» (Aufgabe und Ergebnis aus den bisherigen Texten) und «Website wie «…» anfragen»; auf der Startseite die Links «Webdesign für KMU in der Zentralschweiz» und «Alle Referenzen mit Aufgabe und Beitrag»; in der Fusszeile «Webdesign Zentralschweiz».
 
 ## Was sich gegenüber der Live-Seite geändert hat
 
@@ -245,23 +249,40 @@ Vorher prüfen, wo der Dienst seinen Sitz hat und wo er die Daten bearbeitet, un
 
 - **Weiterleitungen:** `.htaccess` leitet `http://`, `http://www.`, `https://www.`, `/index.html` und alte Adressen mit `.html` in einem einzigen Schritt (301) auf `https://kmuwebstudio.ch/…` weiter, nie über Zwischenschritte (zum Beispiel `http://www.kmuwebstudio.ch/ueber-uns.html` direkt auf `https://kmuwebstudio.ch/ueber-uns`). Sie sendet `Content-Type: text/html; charset=utf-8`.
 - **Titel und Beschreibungen:** jede Seite eigener Titel mit Stichwort (unter 580 px) und eigene Beschreibung (unter 920 px). Die kleine Zeile über der grossen Überschrift gehört zur H1 (Klasse `.title`), zum Beispiel «Webdesign für KMU in der Schweiz».
-- **Strukturierte Daten (JSON-LD):** auf allen Seiten `WebSite`, `Organization`/`ProfessionalService` (Adresse, Gebiet, Preisrahmen, Logo, Inhaber) und `BreadcrumbList` auf den Unterseiten; Startseite und Ablauf zusätzlich `FAQPage`, Ablauf `HowTo`, Angebot `Service` mit `Offer`, Referenzen `ItemList`, Über uns `AboutPage` mit `Person`. Alle Texte darin stehen wörtlich auf der Seite. Prüfen: [Schema Markup Validator](https://validator.schema.org/) und [Rich Results Test](https://search.google.com/test/rich-results).
+- **Strukturierte Daten (JSON-LD):** auf allen Seiten `WebSite`, `Organization`/`ProfessionalService` (Adresse, Gebiet, Preisrahmen, Logo, Inhaber) und `BreadcrumbList` auf den Unterseiten; Startseite und Ablauf zusätzlich `FAQPage`, Ablauf `HowTo`, Angebot `Service` mit `Offer`, Referenzen `ItemList`, Über uns `AboutPage` mit `Person`, Webdesign Zentralschweiz `WebPage` (die häufigen Fragen dort ohne `FAQPage`). Alle Texte darin stehen wörtlich auf der Seite. Prüfen: [Schema Markup Validator](https://validator.schema.org/) und [Rich Results Test](https://search.google.com/test/rich-results).
 - **`llms.txt`:** Zusammenfassung für KI-Assistenten (Angebot, Preis, Ablauf, Region, Kontakt, alle Seiten, Referenzen, häufige Fragen).
 - **`robots.txt`:** erlaubt ausdrücklich GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Google-Extended, Bingbot und weitere KI-Crawler; nennt die Sitemap.
-- **`sitemap.xml`:** alle acht Seiten mit `lastmod`.
+- **`sitemap.xml`:** alle neun Seiten mit `lastmod`.
 - **Kleinigkeiten:** Open Graph (Teilen-Bild 1200 × 630) und Twitter Card auf allen Seiten, Apple-Touch-Icon (`apple-touch-icon.png`, 180 × 180), Logo als PNG für Google (`assets/brand/kws-logo-512.png`), Alt-Text bei allen Bildern, keine leeren `<b>`/`<strong>` und höchstens sechs Hervorhebungen pro Seite. Das Handy-Menü bekommt seine Links per Skript aus der Hauptnavigation, damit jeder Linktext nur einmal im HTML steht; geschlossen ist es `inert`.
 - **Lesbarer Text für Crawler:** Der Generator setzt Leerzeichen zwischen Elemente und vor jedes `<br>`. Ein Crawler liest die H1 so als «Webdesign für KMU in der Schweiz Deine Website. Professionell und fair.» statt «…SchweizDeine…», die Adresse im Impressum als «Chappelhof 2 6215 Beromünster» statt «Chappelhof 26215». Optisch ändert das nichts (Pixelvergleich aller Seiten am Computer und am Handy). «Los geht’s!» in den KWS-Knöpfen kommt aus dem Stil (`::after`), damit der Linktext nur die Beschriftung ist.
-- **Linktexte:** Im Inhalt kommt kein Linktext doppelt vor. Der Startbereich und der Abschluss der Referenzen heissen «Offerte anfragen», die Kopfzeile behält «Projekt starten». Gleich bleiben nur Navigation, Fusszeile und E-Mail-Adressen.
+- **Linktexte:** Im Inhalt kommt kein Linktext doppelt vor. Der Startbereich und der Abschluss der Referenzen heissen «Offerte anfragen», die Kopfzeile behält «Projekt starten». Gleich bleiben nur Navigation, Fusszeile und E-Mail-Adressen. Auf Angebot und Webdesign Zentralschweiz heisst der Abschluss «Jetzt Offerte anfragen», weil weiter oben schon «Offerte anfragen» steht; die Referenzkarten heissen «Swiss Carpoint ansehen» usw.
 - **Teilen-Bild:** `assets/media/og-kmu-web-studio-20261218.jpg`, 1200 × 630, 97 KB, im Stil des Startbereichs (Bild aus dem Hero-Video, Logo, Stichwort-Zeile, H1, Preis-Etikett, Adresse). Diese Vorschau zeigen WhatsApp, iMessage, LinkedIn usw., wenn jemand einen Link auf die Seite teilt. Der neue Dateiname sorgt dafür, dass nicht das alte Bild aus einem Zwischenspeicher erscheint. Das alte `og-kmu-web-studio.jpg` (Sandstrand-Foto vor dem Video) bleibt auf dem Server, wird aber nirgends mehr genannt.
 - **Lokale Angaben (NAP):** überall «KMU Web Studio, Chappelhof 2, 6215 Beromünster» (Fusszeile, Kontakt, Impressum, strukturierte Daten), die Region als «Kanton Luzern». Eine Telefonnummer gibt es noch nicht. Kommt eine dazu, an allen vier Stellen gleich schreiben.
 - **Startseite, strukturierte Daten:** zusätzlich das Angebot (`Offer`: Website-Paket bis 4 Seiten, CHF 500) mit demselben `@id` wie auf der Angebotsseite.
 - **Fakten** (Angaben von Ardit Selimi, 30. November 2026): Dauer in der Regel 2–3 Wochen nach Erhalt der Inhalte; Hosting und Domain zahlt der Kunde selbst, KWS richtet sie ein; Änderungen macht KWS nach Aufwand, vorher offeriert; kein Abo, keine laufenden Kosten bei KWS. Das Porträt stammt von ardit.ch.
+
+## SEO- und Anfrage-Update (20.12.2026)
+
+Ziel: mehr passende Offertanfragen, zuerst aus der Zentralschweiz, daneben aus der ganzen Deutschschweiz. Ausgangslage laut Search Console (25.11.–18.12.2026, Web, Schweiz): 491 Impressionen, 5 Klicks, Ø Position 78,9; «webdesign kmu», «kmu website», «website für kmu», «webdesign für kmu» und «website beratung kmu» ohne Klick. Preise und Paketumfang sind unverändert.
+
+- **Angebot** (`/angebot`) bleibt die einzige Leistungsseite: Titel «Website erstellen lassen für Schweizer KMU: Fixpreis CHF 500.–» (577 px), dieselbe Überzeile in der H1. Neu: «Ablauf in Kürze» (vier Schritte, Link auf den Ablauf), «Echte Referenzen» (drei Karten mit Aufgabe und Beitrag, Link zur Fallstudie) und ein Abschluss mit «Jetzt Offerte anfragen» und Link zur Regionalseite. Der Button der Preiskarte heisst «Offerte anfragen». Der einzeilige Abschnitt «Praxisbeispiel» entfällt, die Referenzen ersetzen ihn.
+- **Regionalseite** (`/webdesign-zentralschweiz`): eine Seite für die Region statt Ortskopien, nur mit bestätigten Angaben (Standort Beromünster, Leistungen, Fixpreis, Dauer, belegte Referenzen). Keine erfundenen Kunden, Bewertungen oder Filialen. Symbol `i-pin` nur im Symbol-Set dieser Seite.
+- **Referenzen:** Aufgabe, Beitrag von KWS und Ergebnis zu jedem Projekt, Fallstudie Swiss Carpoint als ruhige Karte, Weg zur Anfrage mit Vorschlagstext (siehe «Anfrageformular»).
+- **Startseite:** bleibt die Marken- und Übersichtsseite; nur zwei Textlinks zur Regionalseite und zu den Referenzen.
+- **Fusszeile:** Link «Webdesign Zentralschweiz» auf allen Seiten (ab Desktop rechtsbündig in einer zweiten Zeile, damit die Textspalte gleich breit bleibt).
+- **`.htaccess`:** `webdesign-zentralschweiz` in Regel 2 (Weiterleitung von `.html` und `/` am Ende) und Regel 4 (Auslieferung ohne `.html`). Die Regel für http und www ist unverändert.
+- **Stil:** am Ende von `assets/site.css` ab «Angebot, Regionalseite, Referenzen: echte Referenzen mit Aufgabe und Beitrag», ohne neue Farben. Skript: Vorschlagstext `data-anfrage-text` in `assets/site.js` und `assets/site-showcase-20261207.js`.
+- **Bilder:** `assets/refs/<name>-karte-20261220.webp` (800 × 500) für die Referenzkarten, Ausschnitt oben links (1200 × 750) aus dem langen Desktop-Bildschirmfoto.
+- **`/referenzen` und `/referenzen.html`** (ebenso `/ablauf` und `/ablauf.html`) sind dieselbe Datei. Gewünscht ist die Adresse ohne `.html`: Links, Canonicals, Sitemap und `llms.txt` nennen nur sie, `.html` und `/` am Ende leiten in einem Schritt (301) dorthin weiter.
+- **Nach dem Hochladen in der Search Console:** `https://kmuwebstudio.ch/referenzen`, `https://kmuwebstudio.ch/webdesign-zentralschweiz` und `https://kmuwebstudio.ch/angebot` mit der URL-Prüfung prüfen und die Indexierung beantragen, danach `https://kmuwebstudio.ch/sitemap.xml` erneut einreichen.
+- **Anfragen auswerten (Vorschlag, nicht umgesetzt):** ohne Tracking im Postfach. Jede Anfrage bekommt ein Label (zum Beispiel «Anfrage 2027»), dazu einmal im Monat eine Strichliste mit Region (aus der Anfrage oder dem Gespräch), Anstoss (Referenz-Vorschlagstext in der Nachricht, «Google», «Empfehlung», auf Nachfrage) und Ergebnis (Offerte, Auftrag). Suchdaten liefert die Search Console. Keine personenbezogenen Daten über die Anfrage hinaus.
 
 ## Offene Punkte
 
 - **Versand:** Ohne eingetragenen Formular-Dienst geht keine Anfrage direkt per E-Mail ein (siehe oben).
 - **Datenschutz:** Wird ein Formular-Dienst eingetragen oder wechselt das Hosting, die Datenschutzerklärung anpassen (siehe «Datenschutz (DSGVO und Schweizer DSG)»). UID oder MWST-Nummer ins Impressum, falls vorhanden.
 - **Live-Seite:** Dieser Ordner ist ein eigenständiger Nachbau. Er ersetzt die Live-Seite erst, wenn er veröffentlicht wird.
+- **Referenzen:** Die Angaben «Beitrag von KWS» für Logistikexperte, Sadri Selimi, ardit.ch und die drei Lern-Apps von Ardit Selimi bestätigen lassen; für Swiss Carpoint (Fallstudie) das Einverständnis zur Nennung klären.
 
 ## Seite teilen
 
@@ -280,7 +301,7 @@ Seit dem 18.12.2026 steht in der Fusszeile jeder Seite die Zeile «Seite teilen�
 
 Alles in diesem Ordner gehört auf den Server, ausser `README.md`:
 
-- die acht Seiten (`index.html`, `angebot.html`, `ablauf.html`, `referenzen.html`, `ueber-uns.html`, `kontakt.html`, `impressum.html`, `datenschutz.html`),
+- die neun Seiten (`index.html`, `angebot.html`, `webdesign-zentralschweiz.html`, `ablauf.html`, `referenzen.html`, `ueber-uns.html`, `kontakt.html`, `impressum.html`, `datenschutz.html`),
 - der Ordner `assets/` mit Stil, Skript, Schriften, Logo, Bildern und Video,
 - `.htaccess`, `robots.txt`, `sitemap.xml`, `llms.txt` und `apple-touch-icon.png`.
 
@@ -288,5 +309,5 @@ Die Dateien kommen direkt in das Hauptverzeichnis der Domain (je nach Anbieter `
 
 `.htaccess` (nur auf Apache-Servern wirksam, andere ignorieren sie) leitet http, www und `/index.html` in einem Schritt auf `https://kmuwebstudio.ch/` um, liefert die Seiten unter Adressen ohne `.html` aus (`/ueber-uns`), leitet alte Adressen mit `.html` oder mit `/` am Ende (`/ueber-uns.html`, `/impressum/`) in einem Schritt dorthin weiter, setzt die Dateitypen für Schriften, Bilder und Video und regelt das Zwischenspeichern im Browser über `mod_headers` (Infomaniak hat kein `mod_expires`): Seiten fragen jedes Mal beim Server nach, Stil und Skript bleiben dank Versionsnummer ein Jahr, Bilder, Schriften und Video einen Monat, Weiterleitungen eine Stunde. Nach dem Hochladen prüfen: `http://kmuwebstudio.ch` muss auf `https://` wechseln, und ein SSL-Zertifikat muss beim Anbieter aktiv sein.
 
-`sitemap.xml` listet die acht Seiten für Suchmaschinen; sie lässt sich in der Google Search Console einreichen. Jede Seite nennt ihre eigene Adresse als Canonical (`https://kmuwebstudio.ch/angebot` usw.).
-- **Referenzbilder:** Momentaufnahmen (Swiss Carpoint, Logistikexperte, Sadri Selimi vom 16. November 2026; ardit.ch, HKBa Coach, HKBd Coach, QV-Assistent vom 26. November 2026). Ändert sich eine Referenzseite, die Bilder in `assets/refs/` ersetzen.
+`sitemap.xml` listet die neun Seiten für Suchmaschinen; sie lässt sich in der Google Search Console einreichen. Jede Seite nennt ihre eigene Adresse als Canonical (`https://kmuwebstudio.ch/angebot` usw.).
+- **Referenzbilder:** Momentaufnahmen (Swiss Carpoint, Logistikexperte, Sadri Selimi vom 16. November 2026; ardit.ch, HKBa Coach, HKBd Coach, QV-Assistent vom 26. November 2026). Ändert sich eine Referenzseite, die Bilder in `assets/refs/` ersetzen. Die Kartenbilder `*-karte-20261220.webp` (20. Dezember 2026) sind Ausschnitte aus den Desktop-Aufnahmen.

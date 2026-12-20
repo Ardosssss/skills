@@ -997,10 +997,16 @@
         .then(function () { window.clearTimeout(timeout); });
     });
 
+    var lastPrefill = "";
+
     return {
       prefill: function (text) {
         var message = $("textarea", form);
-        if (text && !message.value.trim()) message.value = text;
+        /* Ein Vorschlag ersetzt nur ein leeres Feld oder einen noch unveränderten Vorschlag. */
+        if (text && (!message.value.trim() || message.value === lastPrefill)) {
+          message.value = text;
+          lastPrefill = text;
+        }
       },
       focus: function () {
         if (!form.hidden) required[0].focus({ preventScroll: true });
@@ -1069,7 +1075,8 @@
   document.addEventListener("click", function (event) {
     var trigger = event.target.closest("[data-anfrage]");
     if (!trigger) return;
-    var text = trigger.hasAttribute("data-config-send") ? configSummary : "";
+    /* Konfigurator: Zusammenfassung. Referenz-Links: kurzer Satz aus data-anfrage-text. */
+    var text = trigger.hasAttribute("data-config-send") ? configSummary : (trigger.getAttribute("data-anfrage-text") || "");
     if (openAnfrage(trigger, text)) event.preventDefault();
   });
 

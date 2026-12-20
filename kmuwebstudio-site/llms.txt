@@ -47,6 +47,7 @@ Beromünster, Kanton Luzern, Zentralschweiz und die ganze Schweiz.
 - [Referenzen](https://kmuwebstudio.ch/referenzen): Sieben Projekte mit Branche, Ziel und Ergebnis: vier Websites und drei Lern-Apps, jede auf MacBook und iPhone.
 - [Über uns](https://kmuwebstudio.ch/ueber-uns): Ardit Selimi, Inhaber von KMU Web Studio: Hintergrund, Erfahrung und warum KMU Web Studio so arbeitet.
 - [Kontakt](https://kmuwebstudio.ch/kontakt): Anfrageformular, E-Mail-Adresse und Anschrift für ein unverbindliches Erstgespräch.
+- [Webdesign Zentralschweiz](https://kmuwebstudio.ch/webdesign-zentralschweiz): Webdesign für KMU in Beromünster, Sursee, Luzern und der Zentralschweiz, Website-Beratung für KMU aus der ganzen Deutschschweiz, Referenzen und häufige Fragen.
 - [Impressum](https://kmuwebstudio.ch/impressum): Angaben zum Betreiber: KMU Web Studio, Inhaber Ardit Selimi, Chappelhof 2, 6215 Beromünster.
 - [Datenschutz](https://kmuwebstudio.ch/datenschutz): Welche Personendaten beim Besuch der Website und bei einer Anfrage bearbeitet werden.
 
