@@ -525,7 +525,8 @@ h2.display {
 
 .hero__media {
   z-index: -2;
-  background: var(--navy) url("media/kws-beach-hero.webp") center / cover no-repeat;
+  /* Kein Startbild: Bis das Video läuft, bleibt der Startbereich dunkelblau. */
+  background: var(--navy);
 }
 
 .hero__media video {
