@@ -4165,6 +4165,11 @@ html:not(.js) .mark__hint {
 
 /* ---------- Telefon und WhatsApp (sobald eingetragen) ---------- */
 
+/* Eine Nummer bricht nie mitten in den Ziffern um */
+[data-kontakt-nummer] {
+  white-space: nowrap;
+}
+
 /* Kopfzeile: Telefon erst ab 1024 px, darunter fehlt der Platz */
 .site-links__tel {
   display: none;
