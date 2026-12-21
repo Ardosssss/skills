@@ -1,6 +1,8 @@
 # T&G ConcretoSwiss – Website
 
-Statische, für Mobilgeräte optimierte Website für T&G ConcretoSwiss mit den Leistungen Rückbau, Diamanttechnik und Betonkosmetik, dazu Montage und Renovation. Sie hat vier Inhaltsseiten (Start, Dienstleistungen, Referenzen, Wer wir sind) sowie Impressum und Datenschutzerklärung und besteht nur aus HTML, CSS und JavaScript. Hauptadresse ist `https://concretoswiss.ch`. Es gibt keine Abhängigkeiten, keinen Build-Schritt und keine externen Dienste. Jeder Webspace für statische Dateien genügt.
+Statische, für Mobilgeräte optimierte Website für T&G ConcretoSwiss mit den Leistungen Rückbau, Diamanttechnik und Betonkosmetik, dazu Montage und Renovation. Sie hat vier Inhaltsseiten (Start, Dienstleistungen, Referenzen, Wer wir sind), Impressum, Datenschutzerklärung und eine Fehlerseite. Die Seiten bestehen nur aus HTML, CSS und JavaScript. Hauptadresse ist `https://concretoswiss.ch`. Es gibt keine Abhängigkeiten, keinen Build-Schritt, keine externen Dienste und keine Cookies. Jeder Webspace für statische Dateien genügt. Nur der Versand des Anfrageformulars über die Website braucht zusätzlich PHP (`anfrage.php`). Er ist ausgeschaltet, bis er eingerichtet wird; bis dahin öffnet das Formular einen E-Mail-Entwurf.
+
+Was vor und beim Livegang zu tun ist, steht in [`docs/LIVEGANG.md`](docs/LIVEGANG.md). Was der Betrieb noch liefern muss, steht dort und unten unter «Offene Punkte vor der Veröffentlichung».
 
 ## Lokal ansehen
 
@@ -23,13 +25,17 @@ referenzen.html          Seite Referenzen
 wer-wir-sind.html        Seite Wer wir sind
 impressum.html           Impressum
 datenschutz.html         Datenschutzerklärung
+404.html                 Fehlerseite «Diese Seite gibt es nicht.», zeigt der Server bei unbekannten Adressen
 robots.txt, sitemap.xml  Angaben für Suchmaschinen (Domain concretoswiss.ch)
+.htaccess                Einstellungen für den Webserver (Apache): Fehlerseite, Weiterleitungen, Schutz, Cache
+anfrage.php              Versand des Anfrageformulars über die Website (PHP, ausgeschaltet bis zur Einrichtung)
 assets/css/styles.css    Farben, Layout, Zustände der Animationen, Bildmasken des Logos (alle Seiten)
-assets/js/main.js        Menü, Logoanimation, Leistungswahl, Materialansicht, Anfrage, Referenzen (alle Seiten)
+assets/js/main.js        Menü, Logoanimation, Leistungswahl, Materialansicht, Anfrage, Referenzen, Platzhalter (alle Seiten)
 assets/img/              Emblem, Beton- und Wandtexturen, Vorschaubild für geteilte Links (og-image.jpg)
 assets/icons/            Favicon und App-Icons
+docs/                    Livegang-Checkliste und Vorlage für die Einstellungen von anfrage.php (nicht hochladen)
 logo/                    freigestelltes Emblem als transparentes PNG (1216 × 1216 px), ohne und mit Flagge
-tools/                   Skripte, mit denen Emblem, Masken, Beton- und Wandtexturen und das Vorschaubild entstanden sind
+tools/                   Skripte für Emblem, Masken, Texturen und Vorschaubild, Werkzeuge für Fotos, zum Prüfen und Eintragen (siehe «Werkzeuge»)
 ```
 
 ## Seiten und Navigation
@@ -42,8 +48,11 @@ tools/                   Skripte, mit denen Emblem, Masken, Beton- und Wandtextu
 | Wer wir sind (`wer-wir-sind.html`) | Steckbrief mit den bestätigten Angaben, «Worauf wir achten» im Wortlaut des Flyers, das Zeichen mit Drehung beim Darüberfahren und Antippen, Anfrage |
 | Impressum (`impressum.html`) | Anbieter mit Adresse, Kontakt, Rechtsform, Haftung, Urheberrecht |
 | Datenschutzerklärung (`datenschutz.html`) | 15 Abschnitte nach DSG und DSGVO mit Inhaltsverzeichnis |
+| Fehlerseite (`404.html`) | «Diese Seite gibt es nicht.» mit Links zu den Inhaltsseiten und zur Anfrage. Erscheint nur über den Server (siehe «Fehlerseite und Servereinstellungen») |
 
 - **Kopfzeile:** Links stehen das Emblem, das Zeichen G/T und «ConcretoSwiss». G/T ist wie im Logo gesetzt, untereinander wie ein Bruch: G oben links, T unten rechts, dazwischen ein schräger Strich im Silber des Emblems. Screenreader lesen weiterhin «T&G ConcretoSwiss, Startseite».
+- **Telefon und WhatsApp:** In Kopfzeile (Telefon, ab 1024 px), Menü, Fusszeile, bei der Anfrage und in der Leiste am Handy sind Plätze vorbereitet. Sie bleiben auf concretoswiss.ch verborgen, bis die Nummern eingetragen sind (siehe «Platzhalter und Entwurfsansicht»).
+- **Anfrage-Leiste am Handy (unter 720 px):** Unten erscheint eine Leiste mit «Projekt anfragen», sobald der Einstieg weggescrollt ist. Sie verschwindet beim Anfrageformular, bei offenem Menü und solange ein Eingabefeld den Fokus hat (Bildschirmtastatur). Die Fusszeile bekommt unten zusätzlichen Abstand, damit die Leiste am Seitenende nichts verdeckt. Ist eine Telefonnummer eingetragen, steht daneben «Anrufen».
 - **Menü am Handy (unter 720 px):** Oben rechts steht ein Knopf mit drei Strichen. Er öffnet das Menü unter der Kopfzeile und wird dabei zum X, mit dem es wieder schliesst. Das Menü enthält Start, Dienstleistungen, Referenzen, Wer wir sind, den roten Button «Projekt anfragen» und die E-Mail-Adresse. Es schliesst auch per Escape (Fokus zurück auf den Knopf), Tippen auf die abgedunkelte Seite, Wahl eines Links, Wegtabben und breiteres Fenster. Ab 720 px stehen Dienstleistungen, Referenzen, Wer wir sind und «Anfrage» direkt in der Kopfzeile, bis 959 px etwas enger gesetzt, damit alle vier neben der Marke Platz haben; zur Startseite führt das Logo. Die aktuelle Seite ist markiert.
 - **Menü ohne Skript:** Das Menü ist ein HTML-Element `details`, der Knopf dessen `summary`. Es öffnet und schliesst deshalb auch, wenn `main.js` nicht lädt; Escape und die Wahl eines Links schliessen es dann über das kleine Skript im Kopf der Seite. Nur Abdunkelung und Ausblenden beim Schliessen fehlen. Ganz ohne JavaScript bedient man es über den Knopf.
 - **Fusszeile** auf allen Seiten: Seiten, Leistungen (Sprung zum jeweiligen Abschnitt der Seite Dienstleistungen) und Kontakt; darunter © T&G ConcretoSwiss und die Links «Impressum» und «Datenschutz». Impressum und Datenschutzerklärung erscheinen nur in der Fusszeile, nicht in Kopfzeile und Menü.
@@ -65,9 +74,14 @@ tools/                   Skripte, mit denen Emblem, Masken, Beton- und Wandtextu
 3. **Montage & Renovation:** kurzer Abschnitt nach «Was braucht Ihr Projekt?» mit der Überschrift «Ausserdem». Ein Satz, die sechs Arbeiten aus der rechten Spalte des Flyers mit eigenen Symbolen und Kurzbeschreibungen, ein Materialbeispiel und der Button «Montage & Renovation anfragen», der die Leistung in die Anfrage übernimmt.
    - Materialbeispiel: eine alte Innenwand. Löcher und Riss werden gespachtelt, die Farbrolle streicht die Wand von links frisch, danach erscheinen Regal und Bild. Die Szene spielt einmal, sobald sie gut zur Hälfte sichtbar ist; der Knopf unten rechts spielt sie erneut. Bei «Bewegung reduzieren» und ohne JavaScript steht direkt das fertige Bild.
    - Am Desktop steht das Materialbeispiel links und bleibt beim Scrollen stehen, Text und Arbeiten (zwei Spalten) stehen rechts.
-4. **Anfrage:** Leistung (Mehrfachauswahl), Projektort und kurze Beschreibung. «Anfrage im E-Mail-Programm öffnen» erstellt einen vorausgefüllten Entwurf an concretoswiss@gmail.com. Die Website überträgt keine Daten: Der Entwurf entsteht im E-Mail-Programm der Besucherin oder des Besuchers. Falls sich kein Programm öffnet, lässt sich der Entwurf erneut öffnen oder als Text kopieren. Die Adresse steht zusätzlich sichtbar daneben und lässt sich kopieren.
-5. **Ohne JavaScript** lassen sich die Leistungen im Einstieg trotzdem aufklappen (HTML-Element `details`), alle drei Leistungsbeschreibungen sind sichtbar, das Logo erscheint fertig und das Formular nutzt den einfachen Mailto-Versand des Browsers. Die drei Leistungsbereiche stehen dann untereinander, jeder mit Nummer und Namen beschriftet.
-6. **Wenn nur `main.js` fehlt:** Manche Vorschau-Umgebungen führen Skripte im Kopf der Seite aus, sperren aber die Datei `main.js`. Ein kleines Skript im Kopf jeder Seite prüft deshalb beim Laden, ob `main.js` gestartet ist (Klasse `js-ready`). Fehlt sie, zeigt die Seite die Fassung ohne JavaScript, statt halb aufgebaut stehen zu bleiben. `main.js` startet ausserdem jeden Teil (Menü, Einstieg, Leistungen, Anfrage, Szenen, Referenzen) einzeln: Ein Fehler in einem Teil hält die anderen nicht auf.
+4. **Vorbereitet, noch verborgen:** «Aus der Praxis.» mit drei Plätzen für echte Fotos (Rückbau, Diamanttechnik, Betonkosmetik) nach Montage & Renovation und «Von der Anfrage bis zur Ausführung.» mit drei Schritten als Entwurf. Beide erscheinen nur in der Entwurfsansicht (siehe «Platzhalter und Entwurfsansicht»).
+5. **Anfrage:** Leistung (Mehrfachauswahl), Projektort (Beispiel im Feld: «z. B. 6210 Sursee»), kurze Beschreibung, Name sowie Telefon oder E-Mail (eines von beiden genügt). Fehler stehen direkt beim Feld und sind mit ihm verknüpft (`aria-describedby`, `aria-invalid`); beim Absenden springt der Fokus zum ersten fehlerhaften Feld. Das Formular kennt zwei Wege:
+   - **E-Mail-Entwurf (Standard):** «Anfrage im E-Mail-Programm öffnen» erstellt einen vorausgefüllten Entwurf an concretoswiss@gmail.com, den die Besucherin oder der Besucher selbst sendet. Die Website überträgt dabei nichts. Falls sich kein Programm öffnet, lässt sich der Entwurf erneut öffnen oder als Text kopieren. Die Adresse steht zusätzlich sichtbar daneben und lässt sich kopieren.
+   - **Versand über die Website (vorbereitet, ausgeschaltet):** Ist `anfrage.php` eingerichtet und eingeschaltet, gehen die Angaben direkt an concretoswiss@gmail.com, auf Wunsch mit bis zu 5 Fotos (je höchstens 8 MB, zusammen 15 MB). Der Browser verkleinert die Fotos vorher (längste Seite 2000 px, JPEG) und lässt dabei Zusatzdaten wie den Aufnahmeort weg. Kann er ein Foto nicht lesen (etwa HEIC in manchen Browsern), geht das Original mit, sofern es die Grenzen einhält. Klappt der Versand nicht, bietet das Formular den E-Mail-Entwurf als Ersatzweg an. Einrichtung: `docs/LIVEGANG.md`, «Formular-Versand über die Website einschalten».
+   - **Welcher Weg gilt,** entscheidet die Seite beim Laden: Das Formular nennt sein Skript im Attribut `data-anfrage="anfrage.php"` und fragt dort nach (`anfrage.php?status=1`). Nur wenn die Antwort «aktiv» lautet, erscheinen das Foto-Feld und «Anfrage senden». Ohne das Attribut fragt die Seite gar nicht erst nach, etwa auf einem Webspace ohne PHP. Direkt vom Computer geöffnet (`file://`) gilt immer der E-Mail-Entwurf.
+   - Ein für Menschen unsichtbares Feld (`#website`) hält einfache Spam-Programme ab.
+6. **Ohne JavaScript** lassen sich die Leistungen im Einstieg trotzdem aufklappen (HTML-Element `details`), alle drei Leistungsbeschreibungen sind sichtbar, das Logo erscheint fertig und das Formular nutzt den einfachen Mailto-Versand des Browsers. Die drei Leistungsbereiche stehen dann untereinander, jeder mit Nummer und Namen beschriftet.
+7. **Wenn nur `main.js` fehlt:** Manche Vorschau-Umgebungen führen Skripte im Kopf der Seite aus, sperren aber die Datei `main.js`. Ein kleines Skript im Kopf jeder Seite prüft deshalb beim Laden, ob `main.js` gestartet ist (Klasse `js-ready`). Fehlt sie, zeigt die Seite die Fassung ohne JavaScript, statt halb aufgebaut stehen zu bleiben. `main.js` startet ausserdem jeden Teil (Menü, Einstieg, Leistungen, Anfrage, Szenen, Referenzen, Platzhalter) einzeln: Ein Fehler in einem Teil hält die anderen nicht auf.
 
 ### Leistungen und Unterkategorien
 
@@ -94,33 +108,58 @@ Die Zuordnung zu den drei Leistungen steht an drei Stellen: in `index.html` in d
 
 ## Seite Dienstleistungen
 
-- **Oben:** «Präzision am Beton.» (Leitsatz des Flyers), kurze Einleitung und eine Übersicht der vier Leistungen mit Sprung zum jeweiligen Abschnitt.
+- **Oben:** «Präzision am Beton.» (Leitsatz des Flyers), kurze Einleitung und eine Übersicht mit Sprung zum jeweiligen Abschnitt: die drei Kernleistungen mit 01 bis 03, Montage & Renovation mit «+» als Ergänzung. Im Abschnitt selbst steht über Montage & Renovation «Ausserdem».
 - **Je Leistung ein Abschnitt** (`#rueckbau`, `#diamanttechnik`, `#betonkosmetik`, `#montage`): Titel, Materialbeispiel, «Passt, wenn …», die Unterkategorien mit eigenen Symbolen und den Kurzbeschreibungen aus dem Flyer, «Hilfreich für Ihre Anfrage» und der Button «… anfragen», der die Anfrage auf der Startseite mit vorgewählter Leistung öffnet.
 - **Materialbeispiele:** dieselben Szenen wie auf der Startseite, für Montage & Renovation die Wand aus dem Abschnitt der Startseite. Jede spielt einmal, sobald sie gut zur Hälfte sichtbar ist; der Knopf unten rechts spielt sie erneut. Bei «Bewegung reduzieren» steht direkt der Endzustand.
 - Am Desktop stehen Text und Materialbeispiel nebeneinander, abwechselnd links und rechts; das Materialbeispiel bleibt beim Scrollen stehen.
+- **Vorbereitet, noch verborgen:** Im Abschnitt Rückbau ein Hinweis zu Gebäuden mit Baujahr vor 1990 (mögliche Schadstoffe wie Asbest, Bitte um das Baujahr in der Anfrage). Er ist ein Vorschlag und erscheint erst, wenn der Betrieb ihn bestätigt (siehe «Platzhalter und Entwurfsansicht»). Er nennt bewusst keine Zertifikate, Logos oder Zusicherungen.
 - **Unten:** «Wenige Angaben genügen.» mit dem Button zur Anfrage und der E-Mail-Adresse zum Kopieren.
 
 ## Seite Referenzen
 
-Die Seite enthält bewusst noch keine Projekte, weil keine bestätigten vorliegen. Sie zeigt stattdessen «Projektbeispiele folgen.» und einen Link zur Seite Dienstleistungen. Sobald das erste Projekt eingetragen ist, verschwindet dieser Hinweis von selbst.
+Die Seite enthält bewusst noch keine Projekte, weil keine bestätigten vorliegen. Sie zeigt stattdessen «Projektbeispiele folgen.» und einen Link zur Seite Dienstleistungen. Sobald das erste Projekt eingetragen ist, verschwindet dieser Hinweis von selbst, ebenso der Satz «Die ersten Beispiele folgen.» in der Einleitung.
+
+In der Entwurfsansicht stehen zusätzlich zwei Musterkarten, eine mit Foto und eine mit Vorher-Nachher-Regler. Sie zeigen, wie ein Projekt erscheint. Sie stehen in einem `<template>` und kommen auf concretoswiss.ch gar nicht ins Dokument.
 
 - Die Zahl der Projekte pro Leistung zählt das Skript selbst. Der Filter erscheint, sobald mindestens zwei Leistungen vertreten sind.
 - Ein Klick auf ein Bild öffnet die Bildansicht: alle Bilder des Projekts, blättern mit Pfeilen, Pfeiltasten oder Wischen, schliessen mit Escape, dem Knopf oder Tippen neben das Bild.
 
 ### Referenzen ergänzen
 
-Nur echte, ausgeführte Projekte eintragen, mit Einverständnis der Auftraggeberin oder des Auftraggebers für Bilder und Ortsangabe. Bilder nach `assets/img/referenzen/` legen, im Format 4:3: eine Vorschau mit 800 × 600 px und ein grosses Bild mit 1600 × 1200 px, jeweils als WebP. Jedes Projekt ist ein Eintrag in der Liste `<ul class="refs__grid" data-refs-grid>` in `referenzen.html`:
+Nur echte, ausgeführte Projekte eintragen, mit Einverständnis der Auftraggeberin oder des Auftraggebers für Bilder und Ortsangabe. Jedes Projekt hat einen eigenen Bildordner mit einem kurzen Namen aus Kleinbuchstaben, Ziffern und Bindestrichen. Alle Bilder sind 4:3 und WebP, je in zwei Grössen:
+
+| Datei | Inhalt |
+| --- | --- |
+| `assets/img/referenzen/<projekt>/01-800.webp`, `01-1600.webp` | erstes Bild, 800 × 600 und 1600 × 1200 px; weitere Bilder `02-…`, `03-…` |
+| `assets/img/referenzen/<projekt>/vorher-800.webp`, `nachher-800.webp` (und `-1600`) | Vorher-Nachher-Vergleich, zwei Fotos mit gleichem Ausschnitt |
+
+Am einfachsten erledigt das `tools/08_referenzbilder.py`: Es dreht die Fotos nach der Kameralage, schneidet sie auf 4:3 zu, entfernt alle Metadaten (auch den Aufnahmeort), speichert beide Grössen und gibt die fertige Karte aus. Vorhandene Bilder ersetzt es nur mit `--ueberschreiben`. Beispiel mit zwei Fotos:
+
+```bash
+python3 tools/08_referenzbilder.py --projekt kernbohrung-decke --titel "Titel des Projekts" --ort "Ort" --leistung diamanttechnik --alt "Was Bild 1 zeigt" --alt "Was Bild 2 zeigt" foto-1.jpg foto-2.jpg
+```
+
+Vorher-Nachher-Vergleich:
+
+```bash
+python3 tools/08_referenzbilder.py --projekt betonflaeche-ausbesserung --titel "Titel des Projekts" --ort "Ort" --leistung betonkosmetik --alt "Was beide Bilder zeigen" --vorher vorher.jpg --nachher nachher.jpg
+```
+
+Weitere Angaben: `--jahr` (nur wenn bekannt), `--text` (ein bis zwei Sätze), `--kein-zuschnitt` (ganzes Foto auf dunklem Grund). Das Werkzeug braucht Pillow (`python3 -m pip install Pillow`). Die ausgegebene Karte kommt in die Liste `<ul class="refs__grid" data-refs-grid>` in `referenzen.html`, vor das `<template>` mit den Mustern. Von Hand sieht eine Karte so aus:
 
 ```html
 <li class="ref" data-leistung="diamanttechnik">
   <article class="ref__card">
-    <a class="ref__media" href="assets/img/referenzen/projekt-1-gross.webp" data-ref-bild>
-      <img src="assets/img/referenzen/projekt-1.webp" width="800" height="600" alt="Kernbohrung durch eine Betondecke" loading="lazy" decoding="async">
+    <a class="ref__media" href="assets/img/referenzen/kernbohrung-decke/01-1600.webp" data-ref-bild>
+      <img src="assets/img/referenzen/kernbohrung-decke/01-800.webp"
+           srcset="assets/img/referenzen/kernbohrung-decke/01-800.webp 800w, assets/img/referenzen/kernbohrung-decke/01-1600.webp 1600w"
+           sizes="(min-width: 1100px) 360px, (min-width: 720px) 50vw, 100vw"
+           width="800" height="600" alt="Kernbohrung durch eine Betondecke" loading="lazy" decoding="async">
       <span class="ref__more">3 Bilder</span>
       <span class="ref__zoom" aria-hidden="true"><svg><use href="#i-zoom"/></svg></span>
     </a>
-    <a href="assets/img/referenzen/projekt-1-b-gross.webp" data-ref-bild data-bildtext="Bohrkern nach dem Ausbau" hidden></a>
-    <a href="assets/img/referenzen/projekt-1-c-gross.webp" data-ref-bild data-bildtext="Fertige Öffnung" hidden></a>
+    <a href="assets/img/referenzen/kernbohrung-decke/02-1600.webp" data-ref-bild data-bildtext="Bohrkern nach dem Ausbau" hidden></a>
+    <a href="assets/img/referenzen/kernbohrung-decke/03-1600.webp" data-ref-bild data-bildtext="Fertige Öffnung" hidden></a>
     <div class="ref__body">
       <p class="ref__tags"><span class="ref__tag">Diamanttechnik</span> <span class="ref__sub">Kernbohrungen</span></p>
       <h3 class="ref__title">Kurzer Titel des Projekts</h3>
@@ -134,10 +173,12 @@ Nur echte, ausgeführte Projekte eintragen, mit Einverständnis der Auftraggeber
 - `data-leistung`: `rueckbau`, `diamanttechnik`, `betonkosmetik` oder `montage`; mehrere mit Leerzeichen getrennt, zum Beispiel `"diamanttechnik betonkosmetik"`.
 - `alt` beschreibt, was auf dem Bild zu sehen ist. Weitere Bilder sind die verborgenen Links darunter, `data-bildtext` ist ihre Bildunterschrift. Ohne weitere Bilder entfallen diese Links und «3 Bilder».
 - Am Handy steht eine Spalte, ab 720 px zwei, ab 1100 px drei.
+- Eine Vorher-Nachher-Karte nutzt denselben Regler wie die Materialansicht der Startseite (Ziehen, Tippen, Pfeiltasten, Pos1, Ende). Ihr Aufbau steht in der zweiten Musterkarte im `<template>` von `referenzen.html`; `tools/08_referenzbilder.py` gibt sie fertig aus.
+- Beim ersten Projekt den Satz «Erste Projektbeispiele folgen.» aus `description` und `og:description` im Kopf von `referenzen.html` streichen.
 
 ## Seite Wer wir sind
 
-Die Seite verwendet nur bestätigte Angaben. Der Standort (6222 Gunzwil) stammt aus der Adresse für das Impressum. Wofür T und G stehen, seit wann es die Firma gibt und in welcher Region sie arbeitet, ist nicht bestätigt und deshalb nicht angegeben.
+Die Seite verwendet nur bestätigte Angaben. Der Standort (6222 Gunzwil) stammt aus der Adresse für das Impressum. Wofür T und G stehen, seit wann es die Firma gibt und in welcher Region sie arbeitet, ist nicht bestätigt und deshalb nicht angegeben. Für das Einsatzgebiet (Zeile im Steckbrief) und für drei Fotos «Bei der Arbeit.» (Team, Gerät, Baustelle) sind verborgene Plätze vorbereitet.
 
 - **Oben:** «Präzision im Handwerk.» aus der Bio, ein Satz zu den Arbeiten aus Bio und Flyer und ein Steckbrief: Firma, Standort, Leitsatz «Beton ist unser Element.», Arbeiten (Links zu den vier Leistungen auf der Seite Dienstleistungen), E-Mail und Instagram.
 - **Worauf wir achten:** vier Karten, deren Sätze die Kurzbeschreibungen des Flyers wörtlich aufnehmen: Kernbohrungen «präzise, sauber und massgenau», Rückbau & Demontage «kontrolliert, sicher und effizient», Betontrennen «erschütterungsarm», Schleifen & Bearbeiten «ebene, saubere und strapazierfähige Oberflächen». Unter jeder Karte steht die Leistung, aus der der Satz stammt. Am Handy eine Spalte, ab 640 px zwei, ab 1100 px vier.
@@ -157,20 +198,98 @@ Sobald weitere Angaben bestätigt sind, kommen sie als Zeilen in den Steckbrief 
 
 Für ein Team mit Namen, Rollen und Fotos eignet sich ein eigener Abschnitt nach «Worauf wir achten». Fotos nur mit Einverständnis der abgebildeten Personen verwenden.
 
+## Platzhalter und Entwurfsansicht
+
+Was der Betrieb noch liefern oder bestätigen muss, ist im Quelltext schon vorbereitet, aber verborgen: als Element mit `data-platzhalter="…"` und `hidden`. Auf concretoswiss.ch (und concretoswiss.com, auch mit www) bleibt alles verborgen; Besucherinnen und Besucher sehen keine leeren Stellen.
+
+**Entwurfsansicht:** Lokal (`localhost` oder direkt vom Computer geöffnet) und auf jeder anderen Adresse erscheinen die Platzhalter gestrichelt umrandet und beschriftet, zum Beispiel «Platzhalter: Telefonnummer». Mit `?platzhalter` in der Adresse erscheinen sie auch auf concretoswiss.ch, mit `?platzhalter=0` sind sie überall aus. So lässt sich lokal die Ansicht der Live-Website prüfen, zum Beispiel `http://localhost:8000/?platzhalter=0`.
+
+| `data-platzhalter` | Wo | Beschriftung | Freischalten |
+| --- | --- | --- | --- |
+| `telefon` | Kopfzeile, Menü, Anfrage, Leiste am Handy, Fusszeile, Steckbrief, Impressum, Datenschutz Abschnitt 5, Fehlerseite | Platzhalter: Telefonnummer | `tools/kontakt_eintragen.py` |
+| `whatsapp` | wie Telefon, dazu Impressum und Datenschutz Abschnitt 9 | Platzhalter: WhatsApp (optional) | `tools/kontakt_eintragen.py` |
+| `einsatzgebiet` | Startseite bei der Anfrage, Steckbrief Wer wir sind | Platzhalter: Einsatzgebiet | von Hand, siehe unten |
+| `ablauf` | Startseite, «Von der Anfrage bis zur Ausführung.» | Entwurf: vom Inhaber bestätigen | Text prüfen, dann freischalten |
+| `foto` | Startseite «Aus der Praxis.», Wer wir sind «Bei der Arbeit.» | Platzhalter: echtes Foto | siehe «Echte Fotos einsetzen» |
+| `referenz-muster` | Referenzen, zwei Musterkarten | Muster: so erscheint ein Projekt | nie: nur Vorlage, siehe «Referenzen ergänzen» |
+| `schadstoff-hinweis` | Dienstleistungen, Rückbau | Vorschlag: vom Inhaber bestätigen | bestätigen und freischalten oder Block löschen |
+
+**Freischalten** heisst: Inhalt eintragen und beim Element `data-platzhalter="…"` und `hidden` entfernen. `python3 tools/pruefen.py` listet alle Plätze, die noch offen sind.
+
+### Telefon und WhatsApp eintragen
+
+`tools/kontakt_eintragen.py` trägt die Nummern auf allen Seiten ein: Links (`tel:` und `https://wa.me/…`, WhatsApp-Links wie die Instagram-Links mit `rel="noreferrer"`), sichtbarer Text, Freischalten der Plätze und `telephone` in den Firmendaten (JSON-LD) der Startseite. Ohne `--schreiben` zeigt es nur, was es ändern würde. Zuerst als Probelauf:
+
+```bash
+python3 tools/kontakt_eintragen.py --telefon "NUMMER" --ohne-whatsapp
+```
+
+Stimmt die Vorschau, denselben Befehl mit `--schreiben` wiederholen. Für WhatsApp statt `--ohne-whatsapp` entweder `--whatsapp "NUMMER"` oder `--whatsapp-wie-telefon` angeben. Mit WhatsApp erscheinen auch die Sätze dazu in Impressum und Datenschutzerklärung, dort mit einem roten Prüfvermerk (Abschnitt 9). Er muss vor dem Hochladen von einer Fachperson ergänzt werden.
+
+### Einsatzgebiet, Ablauf und Hinweis zu älteren Gebäuden
+
+- **Einsatzgebiet:** In `index.html` (bei der Anfrage, `p.request__gebiet`) und in `wer-wir-sind.html` (Steckbrief) den Text im Element mit `data-einsatzgebiet` ersetzen («Orte und Regionen folgen»), dann freischalten. In den Firmendaten der Startseite `areaServed` ergänzen; der Kommentar über dem JSON-LD-Block zeigt, wo.
+- **Ablauf:** Die drei Schritte (Anfrage, Abklärung und Offerte, Ausführung) sind ein Entwurf. Texte mit dem Betrieb abgleichen, dann freischalten.
+- **Hinweis zu älteren Gebäuden:** in `dienstleistungen.html` im Abschnitt Rückbau (`div.svc-hinweis`). Bestätigen und freischalten oder den Block löschen.
+
+### Echte Fotos einsetzen
+
+Plätze für echte Fotos gibt es auf der Startseite («Aus der Praxis.»: Rückbau, Diamanttechnik, Betonkosmetik) und auf der Seite Wer wir sind («Bei der Arbeit.»: Team, Gerät, Baustelle). Jeder Platz nennt seinen Dateipfad, zum Beispiel `assets/img/fotos/rueckbau-800.webp`. Fotos von Personen nur mit deren Einverständnis verwenden, Fotos von Baustellen nur mit dem der Auftraggeber.
+
+1. Je Foto die zwei WebP-Dateien im Format 4:3 erstellen: `<name>-800.webp` (800 × 600 px) und `<name>-1600.webp` (1600 × 1200 px), ohne Metadaten. Das erledigt `tools/09_fotoplatz.py` (braucht Pillow) mit derselben Bildbearbeitung wie bei den Referenzen. Als Name gilt der Name im Pfad des Platzes (`rueckbau`, `diamanttechnik`, `betonkosmetik`, `team`, `geraet`, `baustelle`); der ganze Pfad geht auch:
+
+   ```bash
+   python3 tools/09_fotoplatz.py rueckbau foto.jpg --alt "Was auf dem Foto zu sehen ist"
+   ```
+
+   Das Werkzeug nennt die Seite und die Zeile des Platzes und gibt das fertige `<img>` aus. Vorhandene Bilder ersetzt es nur mit `--ueberschreiben`; mit `--kein-zuschnitt` bleibt das ganze Foto sichtbar, auf dunklem Grund.
+2. Im Platz den Rahmen `<div class="fotoplatz__rahmen">…</div>` durch das Bild ersetzen und die Bildunterschrift (`figcaption`) anpassen. So sieht das `<img>` aus:
+
+   ```html
+   <img src="assets/img/fotos/rueckbau-800.webp"
+        srcset="assets/img/fotos/rueckbau-800.webp 800w, assets/img/fotos/rueckbau-1600.webp 1600w"
+        sizes="(min-width: 1280px) 386px, (min-width: 720px) 31vw, 100vw"
+        width="800" height="600" alt="Was auf dem Foto zu sehen ist" loading="lazy" decoding="async">
+   ```
+
+3. Sind die Fotos eines Abschnitts eingesetzt, beim Abschnitt (`section` mit `data-platzhalter="foto"`) `data-platzhalter` und `hidden` entfernen. Plätze ohne Foto vorher löschen (das ganze `li`).
+
 ## Impressum und Datenschutzerklärung
 
 Beide Seiten haben Kopfzeile, Menü und Fusszeile wie die anderen Unterseiten. In der Fusszeile ist die jeweils aktuelle Seite markiert.
 
-- **Impressum** (`impressum.html`): Anbieter (T&G ConcretoSwiss, Inhaber Gennaro Esposito, Hauptstrasse 3, 6222 Gunzwil, Schweiz), Kontakt (E-Mail und Instagram), Rechtsform (Einzelunternehmen), Haftung für Inhalte, Links auf andere Websites, Urheberrecht und Bilder, Verweis auf die Datenschutzerklärung.
+- **Impressum** (`impressum.html`): Anbieter (T&G ConcretoSwiss, Inhaber Gennaro Esposito, Hauptstrasse 3, 6222 Gunzwil, Schweiz), Kontakt (E-Mail und Instagram; Telefon und WhatsApp vorbereitet), Rechtsform (Einzelunternehmen), Haftung für Inhalte, Links auf andere Websites, Urheberrecht und Bilder, Verweis auf die Datenschutzerklärung.
 - **Datenschutzerklärung** (`datenschutz.html`): oben «Kurz gesagt» und ein Inhaltsverzeichnis, darunter 15 nummerierte Abschnitte: Verantwortlicher, Geltendes Recht, Besuch der Website, Speicher im Browser (keine Cookies), Anfrage per Formular, E-Mail oder Instagram, E-Mail-Dienst von Google, Links zu Instagram, Empfänger, Bekanntgabe ins Ausland, Datensicherheit, keine automatisierten Entscheidungen, Ihre Rechte, Widerspruchsrecht (hervorgehoben), Beschwerde bei einer Aufsichtsbehörde, Änderungen mit Stand.
 - **Rechtsgrundlagen:** Geschrieben nach dem Schweizer Datenschutzgesetz (DSG, SR 235.1) und der Datenschutzverordnung (DSV, SR 235.11) sowie, weil die Website auch Besucherinnen und Besucher in der EU erreicht, nach der EU-Datenschutz-Grundverordnung (DSGVO, Art. 3 Abs. 2). Die Informationspflichten nach Art. 19 DSG und Art. 13 DSGVO sind abgedeckt: Verantwortlicher und Kontakt, Zwecke, Rechtsgrundlagen, Empfänger, Bekanntgabe ins Ausland mit Garantien, Speicherdauer, Rechte, Beschwerderecht, Pflicht zur Angabe von Daten und automatisierte Entscheidungen. Das Impressum folgt Art. 3 Abs. 1 lit. s UWG (Name, Adresse, E-Mail).
-- **Was die Website speichert:** keine Cookies und keine Ressourcen von fremden Servern. Nur der Merker `cs-intro-played` im `sessionStorage` hält fest, dass die Logoanimation in dieser Browsersitzung schon lief; er verschwindet mit dem Schliessen des Tabs. Das Formular überträgt nichts, es öffnet einen Entwurf im E-Mail-Programm. Der Hinweis unter dem Formular verlinkt den Abschnitt «Anfrage» der Datenschutzerklärung. Instagram-Links tragen `rel="noreferrer"`.
-- **Zwei Platzhalter** sind rot gestrichelt umrandet (Klasse `legal-todo`) und müssen vor der Veröffentlichung ersetzt werden: Name, Sitz und Serverstandort des Hosting-Anbieters (Abschnitt 3) und, falls dessen Server ausserhalb der Schweiz stehen, Land und Garantie (Abschnitt 9). Danach die Klasse `legal-todo` entfernen und das Datum bei «Stand» anpassen.
+- **Was die Website speichert:** keine Cookies und keine Ressourcen von fremden Servern. Nur der Merker `cs-intro-played` im `sessionStorage` hält fest, dass die Logoanimation in dieser Browsersitzung schon lief; er verschwindet mit dem Schliessen des Tabs. Solange der Versand über die Website ausgeschaltet ist, überträgt das Formular nichts; es öffnet einen Entwurf im E-Mail-Programm. Ist er eingeschaltet, gehen die Angaben an `anfrage.php` und von dort per E-Mail an concretoswiss@gmail.com. Für die Begrenzung der Anfragen speichert `anfrage.php` dann einen mit einem geheimen Schlüssel gebildeten Prüfwert der IP-Adresse mit dem Zeitpunkt, nicht die Adresse selbst; Einträge, die älter als eine Stunde sind, löscht die nächste Anfrage. Beides beschreibt Abschnitt 5 der Datenschutzerklärung. Der Hinweis unter dem Formular verlinkt diesen Abschnitt. Instagram-Links tragen `rel="noreferrer"`.
+- **Zwei Platzhalter** sind rot gestrichelt umrandet (Klasse `legal-todo`) und müssen vor der Veröffentlichung ersetzt werden: Name, Sitz und Serverstandort des Hosting-Anbieters (Abschnitt 3) und, falls dessen Server ausserhalb der Schweiz stehen, Land und Garantie (Abschnitt 9). Vorbereitete Texte für den Fall, dass das Hosting bei Infomaniak in der Schweiz liegt, stehen in `docs/LIVEGANG.md`. Danach die Klasse `legal-todo` entfernen und das Datum bei «Stand» anpassen. Ein dritter Vermerk (Abschnitt 9, WhatsApp) ist verborgen und erscheint erst, wenn WhatsApp eingetragen wird.
 - **Bei Änderungen** an Datenbearbeitungen (zum Beispiel Statistik, eingebettete Karten oder Videos, ein anderer E-Mail-Dienst) die Datenschutzerklärung vorher ergänzen und den Stand nachführen.
 
 ### Domain und Vorschaubild
 
-`concretoswiss.ch` ist als Hauptadresse gesetzt: kanonische Adresse (`link rel="canonical"`) und `og:url` auf jeder Seite, `robots.txt` mit Verweis auf `sitemap.xml`, die alle sechs Seiten aufführt. Geteilte Links zeigen das Vorschaubild `assets/img/og-image.jpg` (1200 × 630 px, Emblem und «Beton ist unser Element.», erzeugt mit `tools/07_vorschaubild.py`). `concretoswiss.com` sollte beim Anbieter dauerhaft (301) auf `concretoswiss.ch` weiterleiten, damit Suchmaschinen nur eine Adresse führen. Ändert sich die Hauptadresse, sind die Angaben im Kopf aller sechs Seiten, `robots.txt` und `sitemap.xml` anzupassen.
+`concretoswiss.ch` ist als Hauptadresse gesetzt: kanonische Adresse (`link rel="canonical"`) und `og:url` auf jeder Seite, `robots.txt` mit Verweis auf `sitemap.xml`, die alle sechs Seiten aufführt. Geteilte Links zeigen das Vorschaubild `assets/img/og-image.jpg` (1200 × 630 px, Emblem und «Beton ist unser Element.», erzeugt mit `tools/07_vorschaubild.py`). `concretoswiss.com` sollte beim Anbieter dauerhaft (301) auf `concretoswiss.ch` weiterleiten, damit Suchmaschinen nur eine Adresse führen. Ändert sich die Hauptadresse, sind die Angaben im Kopf aller sechs Seiten, `robots.txt`, `sitemap.xml` und die Firmendaten (JSON-LD) der Startseite anzupassen.
+
+- **Links auf die Startseite** zeigen auf `index.html`, damit die Seiten auch direkt vom Computer funktionieren. Die kanonische Adresse der Startseite ist trotzdem `https://concretoswiss.ch/`, und `.htaccess` leitet `/index.html` dauerhaft (301) auf `/` um. So führen Suchmaschinen nur eine Adresse; der Umweg kostet beim Klick auf das Logo eine Weiterleitung.
+- **Firmendaten für Suchmaschinen:** Die Startseite enthält einen JSON-LD-Block (`HomeAndConstructionBusiness`) mit Name, Adresse, E-Mail, Logo, Vorschaubild, Leitsatz, Instagram und den vier Leistungen. Ein Kommentar direkt davor nennt die Felder, die noch fehlen (Telefon, Einsatzgebiet, Öffnungszeiten, Koordinaten, Preisrahmen). Sie bleiben leer, bis sie bestätigt sind.
+
+## Fehlerseite und Servereinstellungen
+
+- **Fehlerseite:** `404.html` zeigt der Server bei jeder unbekannten Adresse (`ErrorDocument 404 /404.html` in `.htaccess`). Weil die Adresse dabei beliebig tief sein kann, zum Beispiel `/a/b/c`, verwenden Links, Bilder und Stile dieser Seite Pfade ab der Wurzel (`/assets/…`). Lokal funktioniert sie deshalb nur über einen Server: `http://localhost:8000/404.html`. Sie ist für Suchmaschinen gesperrt (`noindex`) und steht nicht in der Sitemap.
+- **`.htaccess`** gilt für Apache-Server (zum Beispiel Webhosting von Infomaniak): Fehlerseite, Weiterleitung von `/index.html` auf `/`, 404 für Dateien, die nicht öffentlich sind, Sicherheits-Header, Komprimierung und Cache-Regeln. Die Weiterleitung auf https und auf die Hauptadresse (Block 3a) und eine Content-Security-Policy sind vorbereitet, aber auskommentiert. Wann und wie man sie einschaltet, steht in der Datei und in `docs/LIVEGANG.md`. Erscheint nach dem Hochladen «Internal Server Error», die Datei sofort wieder entfernen und den Kopf der Datei lesen.
+- **Was hochgeladen wird** und was nie auf den Server gehört (unter anderem `docs/`, `tools/`, `logo/`, alle `*.md`, die Einzeldatei-Demo), steht als Tabelle in `docs/LIVEGANG.md`.
+
+## Werkzeuge
+
+Alle Werkzeuge laufen mit Python 3 im Ordner der Website. Die Schritte `01` bis `07` in `tools/` haben Emblem, Masken, Texturen und Vorschaubild erzeugt; für den Betrieb braucht es sie nicht.
+
+| Werkzeug | Zweck |
+| --- | --- |
+| `tools/pruefen.py` | Prüft die Website vor dem Hochladen: Dateigrössen, Links und Sprungziele, Kontaktangaben, Kopfdaten und kanonische Adressen, `robots.txt` und Sitemap, Firmendaten (JSON-LD), offene Platzhalter und Rechtstexte, Schreibweise und unzulässige Angaben, Bilder (alt, Masse, lazy loading), Dateien, die nicht auf den Server gehören. Liest nur, ändert nichts, braucht nur Python. Mit `--livegang` gelten offene Punkte, die den Livegang blockieren, als Fehler. |
+| `tools/kontakt_eintragen.py` | Trägt Telefon und WhatsApp auf allen Seiten ein, siehe «Telefon und WhatsApp eintragen». Probelauf ohne `--schreiben`. |
+| `tools/08_referenzbilder.py` | Bereitet Fotos für die Referenzen auf und gibt die Karte für `referenzen.html` aus, siehe «Referenzen ergänzen». Braucht Pillow. |
+| `tools/09_fotoplatz.py` | Bereitet ein Foto für einen Fotoplatz auf der Startseite oder der Seite Wer wir sind auf und gibt das `<img>` aus, siehe «Echte Fotos einsetzen». Braucht Pillow. |
+
+Jedes Werkzeug zeigt mit `--help` alle Angaben.
 
 ## Logoanimation
 
@@ -238,7 +357,7 @@ Schrift ist durchgehend Arial; als Ersatz dienen Liberation Sans, Arimo und Helv
 
 ## Inhalte
 
-Verwendet sind nur Angaben aus der Instagram-Bio und dem Flyer; die Seite Wer wir sind fasst sie zusammen, die Beschreibung des Zeichens folgt dem Logo selbst. Aus der Bio stammen Name, «Beton ist unser Element.», die drei Leistungen, «Präzision im Handwerk» (in der Bio «Präzision in Handwerk»; die korrigierte Form ist bestätigt), die E-Mail-Adresse und der Instagram-Name. Inhaber, Adresse und Rechtsform stammen aus den Angaben für das Impressum; der Standort steht auch im Steckbrief der Seite Wer wir sind. Aus dem Flyer stammen die sieben Unterkategorien mit ihren Kurzbeschreibungen (linke Spalte), die sechs Arbeiten von «Montage & Renovation» mit ihren Kurzbeschreibungen (rechte Spalte) und der Leitsatz «Präzision am Beton.» auf der Seite Dienstleistungen. Alle Bilder ausser dem Logo und den daraus abgeleiteten Icons sind eigens erstellt (siehe `tools/`), auch die dreizehn Symbole der Unterkategorien und Arbeiten und die Wand im Materialbeispiel Montage & Renovation. Telefonnummer, Gründungsjahr, weitere Namen, Referenzen, Preise oder Fristen sind nicht angegeben, weil sie nicht bestätigt sind. Die Seite Referenzen enthält deshalb noch keine Projekte.
+Verwendet sind nur Angaben aus der Instagram-Bio und dem Flyer; die Seite Wer wir sind fasst sie zusammen, die Beschreibung des Zeichens folgt dem Logo selbst. Aus der Bio stammen Name, «Beton ist unser Element.», die drei Leistungen, «Präzision im Handwerk» (in der Bio «Präzision in Handwerk»; die korrigierte Form ist bestätigt), die E-Mail-Adresse und der Instagram-Name. Inhaber, Adresse und Rechtsform stammen aus den Angaben für das Impressum; der Standort steht auch im Steckbrief der Seite Wer wir sind. Aus dem Flyer stammen die sieben Unterkategorien mit ihren Kurzbeschreibungen (linke Spalte), die sechs Arbeiten von «Montage & Renovation» mit ihren Kurzbeschreibungen (rechte Spalte) und der Leitsatz «Präzision am Beton.» auf der Seite Dienstleistungen. Alle Bilder ausser dem Logo und den daraus abgeleiteten Icons sind eigens erstellt (siehe `tools/`), auch die dreizehn Symbole der Unterkategorien und Arbeiten und die Wand im Materialbeispiel Montage & Renovation. Telefonnummer, Gründungsjahr, weitere Namen, Referenzen, Preise oder Fristen sind nicht angegeben, weil sie nicht bestätigt sind. Die Seite Referenzen enthält deshalb noch keine Projekte. Für Telefon, WhatsApp, Einsatzgebiet, Ablauf und echte Fotos sind verborgene Plätze vorbereitet (siehe «Platzhalter und Entwurfsansicht»). UID-Nummer, Betriebshaftpflicht und SUVA sind bewusst nirgends erwähnt, auch nicht als Platzhalter.
 
 ## Durchgeführte Prüfungen
 
@@ -275,7 +394,14 @@ Nicht geprüft: echte Geräte (iPhone mit Safari, Android mit Chrome), Firefox u
 
 ## Offene Punkte vor der Veröffentlichung
 
-- **Hosting-Anbieter:** In der Datenschutzerklärung die zwei rot umrandeten Platzhalter ersetzen (Name, Sitz und Serverstandort des Anbieters; bei Servern ausserhalb der Schweiz Land und Garantie). Beim Anbieter klären, wie lange er Server-Logdateien aufbewahrt und ob er selbst Cookies setzt, und HTTPS (TLS-Zertifikat) einschalten; das Kopieren in die Zwischenablage nutzt dort die moderne Schnittstelle, ohne HTTPS greift ein Ersatzweg. Die Domains verwenden Nameserver von Infomaniak; ob die Website auch dort liegt, ist nicht bestätigt.
+Die Reihenfolge der Schritte bis zum Livegang steht in `docs/LIVEGANG.md`.
+
+- **Hosting-Anbieter:** In der Datenschutzerklärung die zwei rot umrandeten Platzhalter ersetzen (Name, Sitz und Serverstandort des Anbieters; bei Servern ausserhalb der Schweiz Land und Garantie). Beim Anbieter klären, wie lange er Server-Logdateien aufbewahrt und ob er selbst Cookies setzt, und HTTPS (TLS-Zertifikat) einschalten; das Kopieren in die Zwischenablage nutzt dort die moderne Schnittstelle, ohne HTTPS greift ein Ersatzweg. Die Domains verwenden Nameserver von Infomaniak; ob die Website auch dort liegt, ist nicht bestätigt. Unter concretoswiss.ch steht zurzeit eine Platzhalterseite des Hostings mit einem selbst ausgestellten Zertifikat.
+- **Telefon und WhatsApp:** Nummer bestätigen, ebenso ob WhatsApp genutzt wird. Eintragen mit `tools/kontakt_eintragen.py`.
+- **Einsatzgebiet:** Orte und Regionen bestätigen, dann auf Startseite, Seite Wer wir sind und in den Firmendaten eintragen.
+- **Ablauf und Hinweis zu älteren Gebäuden:** die vorbereiteten Texte bestätigen oder anpassen (Startseite, Seite Dienstleistungen).
+- **Formular-Versand über die Website:** bei Bedarf einrichten (`docs/LIVEGANG.md`). Bis dahin öffnet das Formular einen E-Mail-Entwurf.
+- **Echte Fotos:** für «Aus der Praxis.», «Bei der Arbeit.» und die Referenzen (siehe «Echte Fotos einsetzen» und «Referenzen ergänzen»; Werkzeuge `tools/09_fotoplatz.py` und `tools/08_referenzbilder.py`).
 - **Inhaber:** Das Impressum nennt «Inhaber: Gennaro Esposito», abgeleitet aus der Adresse «Gennaro Esposito, Hauptstrasse 3, 6222 Gunzwil». Bitte bestätigen.
 - **Firmenname:** Die Firma eines Einzelunternehmens muss den Familiennamen des Inhabers enthalten, und Zusätze dürfen kein Gesellschaftsverhältnis andeuten (Art. 945 OR); «T&G» kann auf mehrere Beteiligte hindeuten. Bitte bei Gelegenheit mit dem Handelsregisteramt des Kantons Luzern klären.
 - **concretoswiss.com:** beim Anbieter dauerhaft (301) auf `https://concretoswiss.ch` weiterleiten.
@@ -285,5 +411,5 @@ Nicht geprüft: echte Geräte (iPhone mit Safari, Android mit Chrome), Firefox u
 - **Wer wir sind:** Die Seite zeigt nur bestätigte Angaben. Für eine persönlichere Seite fehlen: Personen mit Rollen und allenfalls Fotos, wofür T und G stehen, seit wann es die Firma gibt und in welcher Region sie arbeitet. Bitte ausserdem bestätigen, dass die Beschreibung des Zeichens (Diamantbohrkrone mit G und T) so stimmt.
 - **Leistungstexte:** Die Einleitungen «Passt, wenn …» beschreiben allgemein, wofür die Leistung passt. Bitte prüfen, ob sie zum tatsächlichen Angebot passen.
 - **Leitsatz:** Der Flyer schliesst mit «Präzision am Beton.». Er steht jetzt als Titel der Seite Dienstleistungen; die Startseite zeigt weiterhin «Präzision im Handwerk» aus der Bio. Bitte bestätigen.
-- **Referenzen:** Für die Seite Referenzen braucht es echte Projekte mit Bildern, Ort, Leistung und kurzem Text sowie das Einverständnis der Auftraggeber. Bis dahin steht dort «Projektbeispiele folgen.» (Vorlage oben unter «Referenzen ergänzen»).
+- **Referenzen:** Für die Seite Referenzen braucht es echte Projekte mit Bildern, Ort, Leistung und kurzem Text sowie das Einverständnis der Auftraggeber. Bis dahin steht dort «Projektbeispiele folgen.» (Anleitung oben unter «Referenzen ergänzen»).
 - **Rot** markiert den Button «Projekt anfragen» im Einstieg und den Button, der den Mailentwurf öffnet. Beide gehören zur Hauptaktion Projektanfrage. Soll Rot nur einmal vorkommen, lässt sich der zweite Button auf Stahlsilber umstellen.
