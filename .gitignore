@@ -1,1 +1,6 @@
 .DS_Store
+
+# Zugangsdaten des Anfrageformulars gehören nie ins Repository
+# (Vorlage ohne Passwort: concretoswiss-website/docs/anfrage-konfig.beispiel.php)
+anfrage-konfig.php
+anfrage-konfig.php.*
