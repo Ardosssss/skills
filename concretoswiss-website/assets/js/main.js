@@ -9,6 +9,7 @@
    4. Projektanfrage als E-Mail-Entwurf
    5. Einzelne Materialbeispiele (Dienstleistungen, Montage & Renovation)
    6. Seite Referenzen: Filter und Bildansicht
+   7. Platzhalter (Entwurfsansicht) und Anfrage-Leiste am Handy
    Jeder Teil prüft zuerst, ob seine Elemente auf der Seite
    vorhanden sind, und tut sonst nichts.
    ========================================================= */
@@ -1814,6 +1815,104 @@
   }
 
   /* -------------------------------------------------------
+     7. Platzhalter und Anfrage-Leiste
+     Platzhalter sind Inhalte, die der Inhaber noch liefert
+     (Telefon, WhatsApp, Einsatzgebiet, Fotos …). Sie stehen mit
+     hidden und data-platzhalter im Quelltext. Auf concretoswiss.ch
+     bleiben sie verborgen. Lokal, in einer Vorschau oder mit
+     ?platzhalter in der Adresse erscheinen sie markiert;
+     ?platzhalter=0 blendet sie überall aus.
+     ------------------------------------------------------- */
+  const LIVE_HOST = /(^|\.)concretoswiss\.(ch|com)$/i;
+  const PLATZHALTER_TEXT = {
+    telefon: 'Platzhalter: Telefonnummer',
+    whatsapp: 'Platzhalter: WhatsApp (optional)',
+    einsatzgebiet: 'Platzhalter: Einsatzgebiet',
+    ablauf: 'Entwurf: vom Inhaber bestätigen',
+    foto: 'Platzhalter: echtes Foto',
+    'referenz-muster': 'Muster: so erscheint ein Projekt',
+    'schadstoff-hinweis': 'Vorschlag: vom Inhaber bestätigen',
+  };
+
+  const draftView = () => {
+    const flag = urlParam('platzhalter');
+    if (flag !== null) return flag !== '0';
+    return !LIVE_HOST.test(window.location.hostname);
+  };
+
+  function initPlaceholders() {
+    if (!draftView()) return;
+    root.classList.add('is-entwurf');
+    $$('[data-platzhalter]').forEach((el) => {
+      el.hidden = false;
+      el.classList.add('is-platzhalter');
+      const mark = document.createElement('span');
+      mark.className = 'platzhalter-marke';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = PLATZHALTER_TEXT[el.dataset.platzhalter] || 'Platzhalter';
+      el.prepend(mark);
+    });
+  }
+
+  /* Anfrage-Leiste unter 720 px: erscheint nach dem Einstieg und
+     verschwindet beim Anfrageformular, bei offenem Menü und solange
+     ein Eingabefeld den Fokus hat (Bildschirmtastatur). */
+  function initCtaBar() {
+    const bar = $('[data-cta-leiste]');
+    if (!bar) return;
+    const narrow = window.matchMedia('(max-width: 719px)');
+    const header = $('.site-header');
+    const request = $('#anfrage');
+    let requestInView = false;
+    let typing = false;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const menuOpen = Boolean(header && header.classList.contains('is-menu-open'));
+      const past = window.scrollY > window.innerHeight * 0.6;
+      bar.classList.toggle('is-sichtbar', narrow.matches && past && !requestInView && !typing && !menuOpen);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    bar.hidden = false;
+    root.classList.add('has-cta-leiste');
+
+    if (request && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        requestInView = entries.some((entry) => entry.isIntersecting);
+        schedule();
+      }).observe(request);
+    }
+
+    const isTextField = (el) => el instanceof HTMLElement
+      && el.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select');
+    document.addEventListener('focusin', (event) => {
+      if (isTextField(event.target)) {
+        typing = true;
+        schedule();
+      }
+    });
+    document.addEventListener('focusout', () => {
+      window.setTimeout(() => {
+        typing = isTextField(document.activeElement);
+        schedule();
+      }, 0);
+    });
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const menu = header && $('[data-nav]', header);
+    if (menu) menu.addEventListener('toggle', schedule);
+    if (header && 'MutationObserver' in window) {
+      new MutationObserver(schedule).observe(header, { attributes: true, attributeFilter: ['class'] });
+    }
+    update();
+  }
+
+  /* -------------------------------------------------------
      Start
      «js-ready» zeigt dem kleinen Skript im Kopf der Seite, dass
      dieses Skript läuft. Fehlt die Klasse, zeigt die Seite die
@@ -1822,8 +1921,8 @@
   function start() {
     const year = $('[data-year]');
     if (year) year.textContent = String(new Date().getFullYear());
-    [initNav, initIntro, initEmblemSpin, initHeroServices, initServices,
-      initRequest, initContact, initSoloScenes, initReferences].forEach((init) => {
+    [initPlaceholders, initNav, initIntro, initEmblemSpin, initHeroServices, initServices,
+      initRequest, initContact, initSoloScenes, initReferences, initCtaBar].forEach((init) => {
       try {
         init();
       } catch (error) {
