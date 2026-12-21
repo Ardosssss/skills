@@ -1900,7 +1900,8 @@
   function initReferences() {
     const section = $('[data-refs]');
     if (!section) return;
-    const items = $$('.ref', section);
+    // Muster aus der Entwurfsansicht (data-platzhalter) zählen nicht als Projekt
+    const items = $$('.ref:not([data-platzhalter])', section);
     const empty = $('[data-refs-empty]', section);
     if (empty) empty.hidden = items.length > 0;
     if (!items.length) return;
@@ -2147,6 +2148,11 @@
   function initPlaceholders() {
     if (!draftView()) return;
     root.classList.add('is-entwurf');
+    // Muster, die nur hier erscheinen (Referenzkarten), stehen in <template> und
+    // werden erst jetzt eingesetzt, damit sie auf der Live-Seite nie im Dokument sind.
+    $$('template[data-platzhalter-vorlage]').forEach((template) => {
+      template.replaceWith(template.content.cloneNode(true));
+    });
     $$('[data-platzhalter]').forEach((el) => {
       el.hidden = false;
       el.classList.add('is-platzhalter');

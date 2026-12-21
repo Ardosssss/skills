@@ -517,6 +517,81 @@
       </div>
     </section>
 
+    <!-- Aus der Praxis: Plätze für echte Arbeitsfotos. Bleibt verborgen, bis die Fotos
+         eingesetzt sind; Anleitung in README.md, «Echte Fotos einsetzen». -->
+    <section class="section praxis" id="praxis" aria-labelledby="praxis-title" data-platzhalter="foto" hidden>
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Einblicke</p>
+          <h2 class="section-title" id="praxis-title">Aus der Praxis.</h2>
+          <p class="section-lead">Ausgeführte Arbeiten von T&amp;G ConcretoSwiss in Bildern.</p>
+        </header>
+        <ul class="fotoplaetze">
+          <li>
+            <figure class="fotoplatz">
+              <div class="fotoplatz__rahmen">
+                <span class="fotoplatz__titel">Foto folgt</span>
+                <span class="fotoplatz__pfad">assets/img/fotos/rueckbau-800.webp</span>
+              </div>
+              <figcaption class="fotoplatz__text">Rückbau, zum Beispiel eine Öffnung in einer Betonwand</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="fotoplatz">
+              <div class="fotoplatz__rahmen">
+                <span class="fotoplatz__titel">Foto folgt</span>
+                <span class="fotoplatz__pfad">assets/img/fotos/diamanttechnik-800.webp</span>
+              </div>
+              <figcaption class="fotoplatz__text">Diamanttechnik, zum Beispiel eine Kernbohrung oder ein Wandschnitt</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="fotoplatz">
+              <div class="fotoplatz__rahmen">
+                <span class="fotoplatz__titel">Foto folgt</span>
+                <span class="fotoplatz__pfad">assets/img/fotos/betonkosmetik-800.webp</span>
+              </div>
+              <figcaption class="fotoplatz__text">Betonkosmetik, zum Beispiel eine ausgebesserte Betonfläche</figcaption>
+            </figure>
+          </li>
+        </ul>
+        <p class="praxis__mehr">
+          <a class="text-link" href="referenzen.html">
+            Alle Referenzen
+            <svg class="text-link__icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Ablauf: Entwurf, vom Inhaber zu bestätigen. Bleibt verborgen, bis data-platzhalter
+         und hidden entfernt sind; Schritte 2 und 3 vorher prüfen und anpassen. -->
+    <section class="section ablauf" id="ablauf" aria-labelledby="ablauf-title" data-platzhalter="ablauf" hidden>
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Ablauf</p>
+          <h2 class="section-title" id="ablauf-title">Von der Anfrage bis zur Ausführung.</h2>
+        </header>
+        <ol class="ablauf__schritte">
+          <li class="ablauf__schritt">
+            <span class="ablauf__nr" aria-hidden="true">1</span>
+            <h3 class="ablauf__titel">Anfrage</h3>
+            <p class="ablauf__text">Sie beschreiben Leistung, Projektort und Vorhaben, gern mit Fotos: über das Formular oder per E-Mail.</p>
+          </li>
+          <li class="ablauf__schritt">
+            <span class="ablauf__nr" aria-hidden="true">2</span>
+            <h3 class="ablauf__titel">Abklärung und Offerte</h3>
+            <p class="ablauf__text">Wir klären offene Fragen, sehen uns die Stelle bei Bedarf vor Ort an und erstellen eine Offerte.</p>
+          </li>
+          <li class="ablauf__schritt">
+            <span class="ablauf__nr" aria-hidden="true">3</span>
+            <h3 class="ablauf__titel">Ausführung</h3>
+            <p class="ablauf__text">Nach Ihrer Zusage vereinbaren wir den Termin und führen die Arbeiten aus.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <!-- Anfrage -->
     <section class="section request" id="anfrage" aria-labelledby="request-title">
       <div class="wrap request__grid">
@@ -524,6 +599,7 @@
           <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Anfrage</p>
           <h2 class="section-title" id="request-title" tabindex="-1">Projekt anfragen</h2>
           <p class="section-lead">Wenige Angaben genügen: Leistung, Projektort, eine kurze Beschreibung und wie wir Sie erreichen. <span data-modus="mail">Daraus entsteht ein E-Mail-Entwurf an T&amp;G ConcretoSwiss, den Sie vor dem Senden prüfen und mit Fotos ergänzen können.</span><span data-modus="server" hidden>Die Anfrage geht direkt an T&amp;G ConcretoSwiss, Fotos können Sie mitschicken.</span></p>
+          <p class="request__gebiet" data-platzhalter="einsatzgebiet" hidden>Einsatzgebiet: <span data-einsatzgebiet>Orte und Regionen folgen</span></p>
         </div>
 
         <form class="request-form" action="mailto:concretoswiss@gmail.com" method="post" enctype="text/plain" data-request-form data-anfrage="anfrage.php">
