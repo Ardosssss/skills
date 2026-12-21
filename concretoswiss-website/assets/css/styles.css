@@ -1365,7 +1365,7 @@ html:not(.js) .tabs {
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--c-steel-dim);
+  color: var(--c-steel);
 }
 
 .tab__text {
@@ -2330,7 +2330,7 @@ html:not(.js) [data-copy-draft] {
   font-weight: 700;
   color: var(--c-text-muted);
   background: var(--c-bg-deep);
-  border: 1px solid var(--c-line-strong);
+  border: 1px solid var(--c-steel-dim);
   -webkit-user-select: none;
   user-select: none;
   pointer-events: none;
@@ -2401,7 +2401,7 @@ fieldset[aria-invalid="true"] .chip__body {
   line-height: 1.45;
   color: var(--c-text);
   background: var(--c-bg-deep);
-  border: 1px solid var(--c-line-strong);
+  border: 1px solid var(--c-steel-dim);
   border-radius: 0;
   -webkit-appearance: none;
   appearance: none;
@@ -2823,7 +2823,7 @@ fieldset[aria-invalid="true"] .chip__body {
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--c-steel-dim);
+  color: var(--c-steel);
 }
 
 .svc-index__name {

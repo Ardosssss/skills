@@ -81,10 +81,10 @@
 
   <header class="site-header">
     <div class="site-header__inner wrap">
-      <a class="brand" href="index.html" aria-label="T&amp;G ConcretoSwiss, Startseite">
+      <a class="brand" href="index.html" >
         <img class="brand__mark" src="assets/img/emblem-192.webp" width="38" height="38" alt="">
         <span class="brand__gt" aria-hidden="true"><span class="brand__g">G</span><span class="brand__t">T</span></span>
-        <span class="brand__name">ConcretoSwiss</span>
+        <span class="sr-only">T&amp;G </span><span class="brand__name">ConcretoSwiss</span><span class="sr-only">, Startseite</span>
       </a>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <ul class="site-links">
@@ -140,7 +140,7 @@
             <h2 class="legal-card__title" id="kurz">Kurz gesagt</h2>
             <ul>
               <li>Unsere Seiten setzen keine Cookies und nutzen keine Analyse-, Werbe- oder Trackingdienste. Sie laden keine Inhalte anderer Anbieter, also keine Schriften, Karten, Videos oder Social-Media-Plugins.</li>
-              <li>Das Anfrageformular überträgt nichts über diese Website. Es öffnet einen E-Mail-Entwurf, den Sie selbst absenden.</li>
+              <li>Das Anfrageformular öffnet einen E-Mail-Entwurf, den Sie selbst absenden. Ist der Versand über die Website eingeschaltet, schickt es Ihre Angaben stattdessen direkt an uns (<a href="#anfrage">Abschnitt 5</a>).</li>
               <li>E-Mails an uns empfangen wir über Gmail von Google.</li>
               <li>Beim Aufruf der Website speichert der Hosting-Anbieter technische Angaben wie die IP-Adresse (Server-Logfiles).</li>
               <li>Sie können jederzeit Auskunft über Ihre Daten verlangen und haben weitere Rechte (<a href="#rechte">Abschnitt 12</a>).</li>
@@ -219,14 +219,22 @@
           <p>Sie können das ablehnen, indem Sie in Ihrem Browser das Speichern von Websitedaten für diese Website blockieren (Art.&nbsp;45c FMG). Die Website funktioniert dann genauso; nur läuft die Animation bei jedem Aufruf der Startseite.</p>
 
           <h2 id="anfrage">5. Anfrage per Formular, E-Mail oder Instagram</h2>
-          <p>Das Anfrageformular auf der Startseite überträgt keine Daten über diese Website. Es stellt aus Ihren Angaben (gewünschte Leistungen, Projektort, Beschreibung) einen E-Mail-Entwurf an concretoswiss@gmail.com zusammen und öffnet ihn in Ihrem E-Mail-Programm. Sie können den Entwurf prüfen, ändern und Fotos anhängen. Erst wenn Sie ihn selbst absenden, erhalten wir Ihre Nachricht.</p>
+          <p>Das Anfrageformular auf der Startseite arbeitet auf eine von zwei Arten. Welche gerade gilt, steht im Formular direkt unter dem Knopf zum Absenden.</p>
+          <ul>
+            <li><strong>E-Mail-Entwurf:</strong> Das Formular stellt aus Ihren Angaben einen E-Mail-Entwurf an concretoswiss@gmail.com zusammen und öffnet ihn in Ihrem E-Mail-Programm. Dabei werden keine Daten über diese Website übertragen. Sie können den Entwurf prüfen, ändern und Fotos anhängen. Erst wenn Sie ihn selbst absenden, erhalten wir Ihre Nachricht.</li>
+            <li><strong>Versand über die Website:</strong> Das Formular sendet Ihre Angaben und allfällige Fotos an den Server dieser Website. Ein Programm auf dem Server leitet sie als E-Mail über unser Gmail-Konto an concretoswiss@gmail.com weiter (<a href="#gmail">Abschnitt 6</a>) und legt sie auf dem Server nicht ab. Fotos, die Ihr Browser lesen kann, verkleinert er vor dem Senden; dabei fallen Zusatzdaten wie Aufnahmeort und Kameramodell weg. Andere Fotos, etwa im Format HEIC, gehen unverändert mit.</li>
+          </ul>
+          <p>Beim Versand über die Website begrenzt der Server zum Schutz vor Missbrauch die Zahl der Anfragen pro Stunde. Dafür speichert er einen Prüfwert, den er mit einem geheimen Schlüssel aus Ihrer IP-Adresse bildet (Hashwert), und die Zeitpunkte Ihrer Anfragen, nicht aber die IP-Adresse selbst oder Ihre Angaben. Einträge, die älter als eine Stunde sind, löscht er bei der nächsten Anfrage. Rechtsgrundlage nach DSGVO ist unser berechtigtes Interesse an einem sicheren Formular (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO).</p>
           <p>Wenn Sie uns schreiben, ob über das Formular, per E-Mail oder als Nachricht auf Instagram, bearbeiten wir:</p>
           <ul>
-            <li>Ihren Namen und Ihre E-Mail-Adresse oder Ihren Instagram-Namen,</li>
+            <li>Ihren Namen und Ihre Kontaktangaben, etwa E-Mail-Adresse, Telefonnummer oder Instagram-Namen,</li>
             <li>den Inhalt Ihrer Nachricht, etwa Leistung, Projektort und Beschreibung,</li>
             <li>Anhänge wie Fotos oder Pläne,</li>
-            <li>weitere Angaben, die Sie uns freiwillig geben, zum Beispiel Ihre Telefonnummer.</li>
+            <li>weitere Angaben, die Sie uns freiwillig geben.</li>
           </ul>
+          <!-- Erscheinen erst, wenn Telefon oder WhatsApp eingetragen sind (tools/kontakt_eintragen.py) -->
+          <p data-platzhalter="telefon" hidden>Rufen Sie uns an, bearbeiten wir Ihre Telefonnummer und das, was wir uns zu Ihrer Anfrage notieren.</p>
+          <p data-platzhalter="whatsapp" hidden>Schreiben Sie uns über WhatsApp, bearbeiten wir Ihre Telefonnummer, Ihren Profilnamen und den Inhalt Ihrer Nachrichten. Unsere Links zu WhatsApp sind gewöhnliche Links: Solange Sie keinen davon anklicken, erhält WhatsApp keine Daten von dieser Website, und Ihr Browser teilt WhatsApp nicht mit, von welcher unserer Seiten Sie kommen. WhatsApp wird von einem anderen Unternehmen betrieben; dort gelten dessen Nutzungsbedingungen und Datenschutzbestimmungen.</p>
           <dl class="legal-facts">
             <div>
               <dt>Zweck</dt>
@@ -248,7 +256,7 @@
           <p>E-Mails sind in der Regel nicht durchgehend verschlüsselt. Senden Sie uns deshalb nur Angaben, die für Ihre Anfrage nötig sind.</p>
 
           <h2 id="gmail">6. E-Mail-Dienst von Google</h2>
-          <p>Wir empfangen und senden E-Mails über Gmail. Anbieter dieses Dienstes ist für Nutzerinnen und Nutzer in der Schweiz und im EWR die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Ihre E-Mails an uns und unsere Antworten werden bei Google gespeichert. Google bearbeitet dabei auch selbst Daten, nach seiner eigenen Datenschutzerklärung: <a href="https://policies.google.com/privacy?hl=de" rel="noreferrer">policies.google.com/privacy</a>.</p>
+          <p>Wir empfangen und senden E-Mails über Gmail; auch Anfragen, die über die Website gesendet werden, kommen über unser Gmail-Konto bei uns an. Anbieter dieses Dienstes ist für Nutzerinnen und Nutzer in der Schweiz und im EWR die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Ihre E-Mails an uns und unsere Antworten werden bei Google gespeichert. Google bearbeitet dabei auch selbst Daten, nach seiner eigenen Datenschutzerklärung: <a href="https://policies.google.com/privacy?hl=de" rel="noreferrer">policies.google.com/privacy</a>.</p>
           <p>Google kann Daten in die USA und in weitere Länder übermitteln, in denen Google oder seine Dienstleister Daten bearbeiten. Die Grundlagen dafür stehen in <a href="#ausland">Abschnitt 9</a>.</p>
 
           <h2 id="instagram">7. Links zu Instagram</h2>
@@ -272,6 +280,8 @@
             <li><strong>USA:</strong> Die Google LLC ist nach dem Swiss-U.S. Data Privacy Framework und dem EU-U.S. Data Privacy Framework zertifiziert. Für zertifizierte Unternehmen gilt der Datenschutz in den USA als angemessen, nach Anhang&nbsp;1 DSV und nach dem Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023.</li>
             <li><strong>Weitere Länder,</strong> in denen Google oder seine Dienstleister Daten bearbeiten: Wo kein angemessener Schutz festgestellt ist, stützt sich Google auf Standardvertragsklauseln der EU-Kommission, die auch der EDÖB anerkannt hat (Art.&nbsp;16 Abs.&nbsp;2 lit.&nbsp;d DSG, Art.&nbsp;46 Abs.&nbsp;2 lit.&nbsp;c DSGVO). Mehr dazu bei Google: <a href="https://policies.google.com/privacy/frameworks?hl=de" rel="noreferrer">policies.google.com/privacy/frameworks</a>.</li>
           </ul>
+          <!-- Erscheint erst, wenn WhatsApp eingetragen ist: dann vor dem Livegang ergänzen lassen -->
+          <p data-platzhalter="whatsapp" hidden><span class="legal-todo">[Wird WhatsApp genutzt: Betreiber, Länder und Garantien ergänzen und von einer Fachperson prüfen lassen.]</span></p>
           <p><span class="legal-todo">[Liegen die Server des Hosting-Anbieters ausserhalb der Schweiz, hier Land und Garantie ergänzen.]</span></p>
 
           <h2 id="sicherheit">10. Datensicherheit</h2>
@@ -305,7 +315,7 @@
 
           <h2 id="aenderungen">15. Änderungen</h2>
           <p>Wir passen diese Datenschutzerklärung an, wenn sich die Website, unsere Dienstleister oder das Recht ändern. Es gilt die jeweils hier veröffentlichte Fassung.</p>
-          <p class="legal-meta">Stand: 16. Dezember 2026</p>
+          <p class="legal-meta">Stand: 21. Dezember 2026</p>
         </div>
       </div>
     </div>
