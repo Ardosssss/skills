@@ -1,0 +1,385 @@
+# ============================================================================
+#  .htaccess für concretoswiss.ch
+#  Apache 2.4, Webhosting von Infomaniak
+# ============================================================================
+#
+#  Die Datei gehört in den Stammordner der Website, neben index.html
+#  (Infomaniak-FAQ 2210). Änderungen am VirtualHost erlaubt Infomaniak nicht;
+#  alles Nötige steht deshalb hier (FAQ 456).
+#
+#  Inhalt
+#    1. Grundeinstellungen
+#    2. Fehlerseite
+#    3. Weiterleitungen und gesperrte Dateien (mod_rewrite)
+#         3a. Eine Hauptadresse mit https ............ AUSGESCHALTET
+#         3b. /index.html auf /
+#         3c. Nicht öffentliche Dateien: 404
+#    4. Sicherheits-Header (mit CSP-Beispiel ......... AUSGESCHALTET)
+#    5. Komprimierung
+#    6. Zwischenspeichern im Browser (Cache)
+#
+#  Sofort aktiv ist alles ausser Abschnitt 3a und dem CSP-Beispiel in
+#  Abschnitt 4. Beides ist auskommentiert; dort steht, wann es eingeschaltet
+#  werden darf. Alles Aktive funktioniert auch ohne Zertifikat (nur http).
+#
+#  Nach jedem Hochladen prüfen
+#    - Startseite und eine Unterseite im Browser öffnen. Erscheint «Internal
+#      Server Error» (Fehler 500), akzeptiert der Server eine Anweisung dieser
+#      Datei nicht. Dann die Datei sofort wieder entfernen und die Zeile
+#      suchen. Am ehesten sind es Anweisungen, die der Anbieter in .htaccess
+#      nicht zulässt. Diese einzeln in dieser Reihenfolge weglassen und nach
+#      jedem Schritt neu prüfen: «Options -MultiViews», «Options -Indexes»,
+#      den Block mit «DirectoryIndex» (Abschnitt 1), zuletzt den Block
+#      <IfModule mod_expires.c> (Abschnitt 6).
+#    - Im Terminal, zum Beispiel:
+#        curl -I http://concretoswiss.ch/index.html   (erwartet: 301 auf /)
+#        curl -I http://concretoswiss.ch/README.md    (erwartet: 404)
+#        curl -I -H 'Accept-Encoding: gzip' http://concretoswiss.ch/assets/css/styles.css
+#      (mit https statt http, sobald das Zertifikat installiert ist)
+#
+#  Module
+#    mod_rewrite ist bei Infomaniak auf allen Infrastrukturen eingeschaltet
+#    (FAQ 456) und steht deshalb bewusst nicht in <IfModule>: Fehlte es, käme
+#    Fehler 500, statt dass gesperrte Dateien sichtbar würden.
+#    Die übrigen Module (mod_dir, mod_mime, mod_headers, mod_deflate,
+#    mod_expires) sind nicht bestätigt und stehen in <IfModule>. Fehlt eines,
+#    entfällt nur sein Teil.
+#
+#  Quellen: Infomaniak-FAQ, faq.infomaniak.com/<Nummer>, gelesen im Dezember 2026
+#    456   URL-Umschreibung mit mod_rewrite über .htaccess
+#    1961  Weiterleitung auf HTTPS über .htaccess erzwingen
+#    2130  Kostenloses Let's-Encrypt-Zertifikat installieren
+#    2133  HSTS ausschalten oder anpassen
+#    2210  Dateien .htaccess und .user.ini anlegen
+#
+#  Wichtig: Apache erlaubt Kommentare nur auf eigenen Zeilen, die mit «#»
+#  beginnen, nie hinter einer Anweisung.
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+# 1. Grundeinstellungen
+# ----------------------------------------------------------------------------
+
+# Keine Dateiliste für Ordner ohne index.html (zum Beispiel /assets/img/).
+Options -Indexes
+
+# Keine «MultiViews»: Der Server soll zu Adressen ohne Endung nicht selbst
+# eine passende Datei suchen (/impressum für impressum.html, /README für
+# README.md). Das gäbe doppelte Adressen, und bei gesperrten Dateien nennte
+# die Antwort trotz 404 den Dateinamen (Header Content-Location).
+Options -MultiViews
+
+# Startdatei eines Ordners. DirectoryIndex gehört zu mod_dir. Fehlte das
+# Modul, fiele so nur die Adresse «/» aus, statt dass jede Seite Fehler 500
+# zeigte.
+<IfModule mod_dir.c>
+  DirectoryIndex index.html
+</IfModule>
+
+# Keine Zusätze hinter einem Dateinamen: /impressum.html/abc oder
+# /README.md/x ergeben 404. Manche Server liefern bei solchen Adressen sonst
+# die Datei vor dem Zusatz aus, auch eine gesperrte (Abschnitt 3c).
+AcceptPathInfo Off
+
+# Zeichensatz UTF-8. AddDefaultCharset wirkt nur bei HTML und reinem Text;
+# AddCharset ergänzt CSS, JavaScript, JSON, XML und SVG.
+AddDefaultCharset utf-8
+
+# Dateitypen, die nicht jeder Server kennt oder die er unterschiedlich
+# benennt. Wichtig wegen «nosniff» (Abschnitt 4): Der Browser verwendet eine
+# Datei nur, wenn ihr Typ stimmt.
+<IfModule mod_mime.c>
+  AddType text/javascript   .js
+  AddType image/webp        .webp
+  AddType image/avif        .avif
+  AddType image/svg+xml     .svg
+  AddType application/xml   .xml
+  AddType application/json  .json
+  AddCharset utf-8 .css .js .json .xml .svg
+</IfModule>
+
+
+# ----------------------------------------------------------------------------
+# 2. Fehlerseite
+# ----------------------------------------------------------------------------
+# Unbekannte Adressen und gesperrte Dateien (Abschnitt 3c) zeigen 404.html,
+# der Statuscode bleibt 404. Der Server liefert die Seite unter beliebigen
+# Pfaden aus (etwa /gibt/es/nicht). Verweise in 404.html müssen deshalb mit
+# «/» beginnen (/assets/css/styles.css, /index.html), sonst fehlen dort
+# Gestaltung und Bilder.
+ErrorDocument 404 /404.html
+
+
+# ----------------------------------------------------------------------------
+# 3. Weiterleitungen und gesperrte Dateien (mod_rewrite)
+# ----------------------------------------------------------------------------
+# Muster ohne «/» am Anfang schreiben (in .htaccess fehlt der führende
+# Schrägstrich), RewriteBase / direkt nach RewriteEngine On (beides laut
+# FAQ 456).
+RewriteEngine On
+RewriteBase /
+
+# --- 3a. Eine Hauptadresse: https://concretoswiss.ch ---- AUSGESCHALTET -----
+#
+# Der Block leitet dauerhaft (301) auf https://concretoswiss.ch/ um, mit
+# demselben Pfad und denselben Parametern:
+#   - alle Aufrufe über http,
+#   - alle Aufrufe über www.concretoswiss.ch, concretoswiss.com oder
+#     www.concretoswiss.com.
+#   Beispiel: http://www.concretoswiss.com/referenzen.html?x=1
+#             wird zu https://concretoswiss.ch/referenzen.html?x=1
+# Andere Adressen (etwa eine Vorschauadresse des Anbieters) bleiben
+# unberührt. Prüfanfragen von Let's Encrypt (/.well-known/acme-challenge/)
+# leitet er nie um, damit Zertifikate ausgestellt und erneuert werden können.
+#
+# Erst einschalten, wenn
+#   1. das Let's-Encrypt-Zertifikat für concretoswiss.ch installiert ist und
+#      https://concretoswiss.ch/ im Browser ohne Warnung lädt. Vorher würde
+#      der Block alle Besucher auf eine Adresse schicken, die nicht
+#      funktioniert. (Mit Zertifikat antwortet die Website auf http und https,
+#      FAQ 2130; ein gültiges Zertifikat setzt FAQ 1961 voraus.)
+#   2. concretoswiss.com und www.concretoswiss.com auf dasselbe Hosting zeigen
+#      wie concretoswiss.ch. Sonst erreichen Aufrufe an .com diese Datei gar
+#      nicht. Damit https://concretoswiss.com ohne Warnung weiterleitet, muss
+#      das Zertifikat auch die .com-Adressen abdecken: Der Browser prüft das
+#      Zertifikat, bevor er die Weiterleitung überhaupt sieht.
+#   3. geprüft ist, ob Infomaniak schon selbst weiterleitet. Laut FAQ 1961
+#      geschieht die Weiterleitung auf https bei einer Standardeinrichtung im
+#      Prinzip automatisch. Test: http://concretoswiss.ch/,
+#      http://www.concretoswiss.ch/ und http://www.concretoswiss.com/ in einem
+#      privaten Browserfenster öffnen. Landen alle schon auf
+#      https://concretoswiss.ch/, braucht es den Block nicht.
+#
+# Einschalten: bei den fünf Zeilen zwischen «Anfang» und «Ende» das «# » am
+# Zeilenanfang entfernen, dann die Adressen aus Punkt 3 mit http und https
+# testen.
+#
+# Lesart der fünf Zeilen: Wenn der Pfad keine Zertifikatsprüfung ist UND die
+# Adresse eine der vier eigenen ist UND (die Verbindung kein https ist ODER
+# die Adresse nicht genau concretoswiss.ch lautet), dann umleiten.
+#
+# --- Anfang Block Hauptadresse ---
+# RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+# RewriteCond %{HTTP_HOST} ^(www\.)?concretoswiss\.(ch|com)$ [NC]
+# RewriteCond %{HTTPS} off [OR]
+# RewriteCond %{HTTP_HOST} !^concretoswiss\.ch$ [NC]
+# RewriteRule (.*) https://concretoswiss.ch/$1 [R=301,L]
+# --- Ende Block Hauptadresse ---
+#
+# Endlosschleife («Zu viele Weiterleitungen») nach dem Einschalten? Dann
+# meldet der Server https nicht über %{HTTPS}, sondern nur über den Header
+# X-Forwarded-Proto. Für diesen Fall nennt Infomaniak (FAQ 1961) folgende
+# Variante: im Block die Zeile
+#     RewriteCond %{HTTPS} off [OR]
+# ersetzen durch
+#     RewriteCond %{HTTP:X-Forwarded-Proto} !https [OR]
+# Nie beide Zeilen zugleich verwenden.
+#
+# Keinen eigenen HSTS-Header (Strict-Transport-Security) ergänzen:
+# Infomaniak setzt ihn nach dem Einschalten von SSL selbst, mit
+# max-age=16000000 und includeSubDomains (FAQ 2133).
+
+# --- 3b. /index.html auf / ---------------------------------------------------
+# Die Startseite hat eine Adresse: «/». Aufrufe von /index.html (Links der
+# Seiten, alte Lesezeichen) leitet der Server dauerhaft (301) auf / um. Die
+# Parameter bleiben erhalten (/index.html?leistung=rueckbau wird zu
+# /?leistung=rueckbau), der Browser behält auch #anfrage. Die Seiten
+# verlinken index.html, damit sie auch direkt vom Computer geöffnet
+# funktionieren. Online kostet ein Klick auf einen solchen Link daher eine
+# kurze zusätzliche Anfrage (der Browser fragt bei Weiterleitungen jedes Mal
+# neu, Abschnitt 6).
+# THE_REQUEST ist die Anfragezeile des Browsers. Die Bedingung verhindert eine
+# Schleife: DirectoryIndex liefert «/» intern als index.html aus, und das
+# darf nicht erneut umgeleitet werden. «/+» erfasst auch //index.html.
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+index\.html[?\s] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+
+# --- 3c. Nicht öffentliche Dateien: 404 --------------------------------------
+# Was nicht zur Website gehört, liefert der Server nie aus, auch wenn es
+# versehentlich hochgeladen wurde. Die Antwort ist immer 404 wie bei einer
+# Adresse, die es nicht gibt; so verrät der Server nicht, ob eine Datei
+# existiert. Am besten werden diese Dateien gar nicht erst hochgeladen; die
+# Regeln sind die zweite Sicherung.
+# Öffentlich bleiben die HTML-Seiten, 404.html, anfrage.php, robots.txt,
+# sitemap.xml, alles unter assets/ und /.well-known/.
+
+# Versteckte Dateien und Ordner, deren Name mit einem Punkt beginnt (.git/,
+# .env, .user.ini, .DS_Store …), ausser /.well-known/ (Zertifikate,
+# security.txt). Dateien wie .htaccess sperrt meist schon der Server selbst;
+# dann lautet die Antwort 403.
+RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
+
+# Arbeitsordner des Projekts
+RewriteRule ^(tools|docs|logo)(/|$) - [NC,R=404,L]
+
+# Notizen, Skripte, Sicherungs-, Protokoll- und Konfigurationsdateien, auch
+# mit einem Zusatz hinter dem Namen (/README.md/x)
+RewriteRule \.(md|py|sh|bak|log|ini|lock|orig|swp)(/|$) - [NC,R=404,L]
+
+# Zugangsdaten des Anfrageformulars, auch Kopien wie anfrage-konfig.php.alt
+# und Adressen mit Zusatz (/anfrage-konfig.php/x). Besser liegt die Datei
+# ausserhalb des Web-Ordners.
+RewriteRule (^|/)anfrage-konfig - [NC,R=404,L]
+
+# Ordner ohne index.html (etwa /assets/): 404 statt 403, gleiche Antwort wie
+# oben
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/index.html !-f
+RewriteRule ^ - [R=404,L]
+
+
+# ----------------------------------------------------------------------------
+# 4. Sicherheits-Header
+# ----------------------------------------------------------------------------
+# «always» setzt die Header auch bei Fehlerseiten und Weiterleitungen.
+<IfModule mod_headers.c>
+  # Der Browser hält sich an den angegebenen Dateityp und rät nicht selbst.
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Fremde Websites erfahren nicht, von welcher unserer Seiten jemand kommt;
+  # das sagt die Datenschutzerklärung zu (Abschnitt 7, Links zu Instagram).
+  # Innerhalb der eigenen Website bleibt die Angabe erhalten.
+  Header always set Referrer-Policy "same-origin"
+
+  # Die Seiten dürfen nur auf concretoswiss.ch selbst in einem Rahmen
+  # (iframe) erscheinen, nicht auf fremden Seiten (Schutz vor Klick-Fallen).
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  # Browserfunktionen, die die Website nicht braucht, sind abgeschaltet:
+  # Standort, Mikrofon, Kamera, Bezahlfunktion, USB und interest-cohort
+  # (Interessengruppen für Werbung, «FLoC» von Chrome). Die Fotoauswahl im
+  # Anfrageformular ist ein gewöhnliches Dateifeld und davon nicht
+  # betroffen; die Sperre «camera» gilt nur für den direkten Kamerazugriff
+  # einer Seite.
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+
+  # 404.html direkt aufgerufen (Status 200) nicht in Suchmaschinen aufnehmen
+  <Files "404.html">
+    Header set X-Robots-Tag "noindex"
+  </Files>
+
+  # Content-Security-Policy (CSP): Beispiel, NICHT aktiv.
+  # Eine CSP legt fest, woher eine Seite Skripte, Bilder und Daten laden
+  # darf. Sie ist ausgeschaltet, weil jede Seite ein kleines Skript direkt im
+  # <head> hat (Einstiegsanimation, Menü). Eine CSP ohne 'unsafe-inline'
+  # blockiert solche Skripte; erlauben lassen sie sich nur über ihren Hash
+  # ('sha256-…'). Der Hash ändert sich bei jeder noch so kleinen Änderung am
+  # Skript, und ein veralteter Hash schaltet das Skript ohne sichtbare
+  # Meldung ab. Zurzeit braucht es zwei Hashes: einen für index.html, einen
+  # für die übrigen Seiten (dort ist das Skript gleich).
+  # Erst einschalten, wenn
+  #   - die Hashes eingesetzt sind: Mit den Platzhaltern unten nennt Chrome
+  #     (Entwicklerwerkzeuge, Konsole) für jedes blockierte Skript den
+  #     passenden Hash;
+  #   - die Zeile zuerst als «Content-Security-Policy-Report-Only» lief (meldet
+  #     nur, blockiert nichts) und alle Seiten ohne Meldung funktionieren,
+  #     auch das Anfrageformular.
+  # Hinweise: 'unsafe-inline' bei style-src wegen style="…" im Symbolsatz der
+  # Seiten; data: bei img-src für die in styles.css eingebetteten Logo-Masken;
+  # mailto: bei form-action für das Anfrageformular ohne JavaScript.
+  # Die CSP gilt nur für die HTML-Seiten (auch für 404.html bei unbekannten
+  # Adressen). anfrage.php sendet für seine Antwortseiten eine eigene,
+  # strengere CSP; diese bleibt so unverändert.
+  <FilesMatch "\.html$">
+    # Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-HASH-INDEX' 'sha256-HASH-UNTERSEITEN'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self' mailto:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+  </FilesMatch>
+</IfModule>
+
+
+# ----------------------------------------------------------------------------
+# 5. Komprimierung (gzip)
+# ----------------------------------------------------------------------------
+# Textdateien gehen komprimiert über die Leitung, wenn der Browser das
+# anbietet. Bilder wie WebP, PNG und JPEG sind schon komprimiert und bleiben
+# aussen vor. AddOutputFilterByType gehört in Apache 2.4 zu mod_filter. Dieses
+# Modul wendet den Filter von sich aus nur bei Status 200 an; die Variable
+# filter-errordocs nimmt auch die Fehlerseite (404) mit.
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css
+    AddOutputFilterByType DEFLATE text/javascript application/javascript
+    AddOutputFilterByType DEFLATE image/svg+xml application/json
+    AddOutputFilterByType DEFLATE application/xml text/xml
+  </IfModule>
+  <IfModule mod_env.c>
+    SetEnv filter-errordocs 1
+  </IfModule>
+</IfModule>
+
+
+# ----------------------------------------------------------------------------
+# 6. Zwischenspeichern im Browser (Cache)
+# ----------------------------------------------------------------------------
+#   HTML-Seiten               Bei jedem Aufruf beim Server nachfragen
+#                             (no-cache). Ist die Seite unverändert, antwortet
+#                             der Server nur kurz (304); sonst kommt sofort
+#                             der neue Stand.
+#   CSS und JavaScript        Höchstens 1 Tag. Die Dateinamen enthalten keine
+#                             Version (styles.css, main.js); eine längere
+#                             Frist würde Änderungen entsprechend lange
+#                             verbergen. Nach einer Änderung können
+#                             wiederkehrende Besucher bis zu einem Tag lang
+#                             neue Seiten mit der alten CSS- oder JS-Datei
+#                             sehen. Sofort wirkt eine Änderung, wenn der
+#                             Verweis in allen Seiten mitwechselt (etwa
+#                             styles.css?v=2).
+#   Bilder und Icons          30 Tage. Ein geändertes Bild unter neuem
+#                             Dateinamen hochladen, sonst sehen manche
+#                             Besucher bis zu 30 Tage das alte.
+#   robots.txt, sitemap.xml   1 Tag
+# mod_headers setzt Cache-Control und ist massgebend. mod_expires setzt
+# dieselben Fristen und zusätzlich «Expires»; fehlt eines der beiden Module,
+# wirkt das andere allein. Antworten von anfrage.php erhalten hier keine
+# Frist; das Skript sendet selbst «Cache-Control: no-store».
+#
+# Weiterleitungen (Abschnitt 3) sind für den Server kleine HTML-Seiten und
+# erhalten von mod_expires deshalb ebenfalls max-age=0. Der Browser verwendet
+# sie nicht aus dem Speicher, sondern fragt jedes Mal neu. So lässt sich eine
+# Weiterleitung jederzeit ändern oder zurücknehmen, ohne dass sie in Browsern
+# hängen bleibt. Fehlt mod_expires, dürfen Browser eine dauerhafte
+# Weiterleitung (301) unbegrenzt speichern.
+#
+# Keine ETags: Bei komprimierten Antworten hängt Apache «-gzip» an das ETag
+# an und erkennt es bei der Nachfrage des Browsers nicht wieder. Dann käme
+# jedes Mal die ganze Datei statt der kurzen Antwort 304. Ohne ETag fragt der
+# Browser mit dem Änderungsdatum (Last-Modified) nach, und das funktioniert.
+FileETag None
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+  <FilesMatch "\.(webp|avif|png|jpe?g|svg|ico)$">
+    Header set Cache-Control "max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "^(robots\.txt|sitemap\.xml)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html                 "access plus 0 seconds"
+  ExpiresByType text/css                  "access plus 1 day"
+  ExpiresByType text/javascript           "access plus 1 day"
+  ExpiresByType application/javascript    "access plus 1 day"
+  ExpiresByType image/webp                "access plus 30 days"
+  ExpiresByType image/avif                "access plus 30 days"
+  ExpiresByType image/png                 "access plus 30 days"
+  ExpiresByType image/jpeg                "access plus 30 days"
+  ExpiresByType image/svg+xml             "access plus 30 days"
+  ExpiresByType image/x-icon              "access plus 30 days"
+  ExpiresByType image/vnd.microsoft.icon  "access plus 30 days"
+  ExpiresByType text/plain                "access plus 1 day"
+  ExpiresByType application/xml           "access plus 1 day"
+  ExpiresByType text/xml                  "access plus 1 day"
+  # Ohne diese Ausnahme erhielten die HTML-Antworten von anfrage.php neben
+  # «no-store» ein zweites Cache-Control (max-age=0) und Expires.
+  <Files "anfrage.php">
+    ExpiresActive Off
+  </Files>
+</IfModule>
