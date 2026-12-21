@@ -4469,6 +4469,16 @@ html:not(.js) .mark__hint {
   overflow-wrap: anywhere;
 }
 
+/* Echtes Foto an Stelle des Rahmens (README «Echte Fotos einsetzen») */
+.fotoplatz > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--c-bg-deep);
+}
+
 .fotoplatz__text {
   margin-top: 10px;
   font-size: 0.9375rem;
@@ -4590,6 +4600,23 @@ html:not(.js) .mark__hint {
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--c-text-muted);
+}
+
+/* Fehlerseite 404: Wege zurück zur Website */
+.legal ul.seite-fehlt__links {
+  gap: 14px;
+}
+
+.legal ul.seite-fehlt__links > li {
+  padding-left: 0;
+}
+
+.legal ul.seite-fehlt__links > li::before {
+  content: none;
+}
+
+.seite-fehlt__aktion {
+  margin: 30px 0 18px;
 }
 
 /* ---------- Bewegungsreduktion ---------- */
