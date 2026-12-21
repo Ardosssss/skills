@@ -4292,6 +4292,143 @@ html:not(.js) .mark__hint {
   }
 }
 
+/* ---------- Anfrageformular: Kontaktangaben, Fotos, Versandart ----------
+   data-modus="mail": E-Mail-Entwurf (Standard, auch ohne Skript).
+   data-modus="server": Versand über anfrage.php, sobald der Inhaber ihn
+   eingeschaltet hat. Das Skript blendet den passenden Teil ein. */
+[data-modus][hidden] {
+  display: none !important;
+}
+
+.field__optional {
+  margin-left: 6px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+
+.field-gruppe {
+  display: grid;
+  gap: 18px;
+}
+
+/* Die Legende steht ausserhalb des Rasters; der Hinweis folgt ihr direkt */
+.field-gruppe > .field__label {
+  margin-bottom: 6px;
+}
+
+.field-gruppe > .field__hint {
+  margin: 0;
+}
+
+.field-gruppe > .field__error {
+  margin-top: -6px;
+}
+
+.field__label--klein {
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 560px) {
+  .field-gruppe {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .field-gruppe > .field__label,
+  .field-gruppe > .field__hint,
+  .field-gruppe > .field__error,
+  .field-gruppe__feld:first-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+.input--file {
+  min-height: 0;
+  padding: 12px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.input--file::file-selector-button {
+  margin-right: 12px;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--c-text);
+  background: var(--c-surface-2);
+  border: 0;
+  cursor: pointer;
+}
+
+.foto-liste {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  color: var(--c-text-muted);
+}
+
+.foto-liste li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--c-bg-deep);
+  border: 1px solid var(--c-line);
+}
+
+.foto-liste__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-text);
+}
+
+.foto-liste__groesse {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.foto-leeren {
+  margin-top: 10px;
+}
+
+.foto-liste[hidden],
+.foto-leeren[hidden] {
+  display: none;
+}
+
+/* Falle für Formular-Roboter: für Menschen unsichtbar und nicht erreichbar */
+.feld-falle {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.request-form[aria-busy="true"] [data-submit] {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.form-result--ok {
+  border-left-color: var(--c-silver);
+}
+
+.form-result--ok:focus {
+  outline: none;
+}
+
+.form-result--fehler {
+  border-left-color: var(--c-error);
+}
+
 /* ---------- Bewegungsreduktion ---------- */
 
 @media (prefers-reduced-motion: reduce) {

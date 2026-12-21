@@ -6,7 +6,7 @@
       Aufklappbare Leistungen im Einstieg (Unterkategorien)
    2. Leistungswahl mit Materialansicht
    3. Vorher-Nachher-Regler (Betonkosmetik)
-   4. Projektanfrage als E-Mail-Entwurf
+   4. Projektanfrage (E-Mail-Entwurf oder Versand über die Website)
    5. Einzelne Materialbeispiele (Dienstleistungen, Montage & Renovation)
    6. Seite Referenzen: Filter und Bildansicht
    7. Platzhalter (Entwurfsansicht) und Anfrage-Leiste am Handy
@@ -1350,11 +1350,25 @@
 
   /* -------------------------------------------------------
      4. Projektanfrage
+     Zwei Wege, dasselbe Formular:
+     - E-Mail-Entwurf (Standard): Das Skript baut aus den Angaben
+       einen Entwurf an concretoswiss@gmail.com, den der Besucher in
+       seinem E-Mail-Programm prüft und selbst sendet.
+     - Versand über die Website: Das Formular nennt in data-anfrage
+       sein Skript (anfrage.php). Antwortet es auf ?status=1 mit
+       «aktiv», gehen Angaben und Fotos direkt an den Betrieb.
+       Klappt das nicht, bleibt der E-Mail-Entwurf als Ersatzweg
+       (Entwurf öffnen oder Text kopieren). Ohne data-anfrage fragt
+       die Seite gar nicht erst nach (Betrieb ohne PHP).
      ------------------------------------------------------- */
+  const PHOTO_MAX_EDGE = 2000;
+  const PHOTO_SOURCE_LIMIT_MB = 30;
+
   function initRequest() {
     const form = $('[data-request-form]');
     if (!form) return null;
     form.noValidate = true;
+    const backend = (form.getAttribute('data-anfrage') || '').trim();
 
     const section = $('#anfrage');
     const heading = $('#request-title');
@@ -1363,49 +1377,109 @@
     const place = $('#projektort', form);
     const description = $('#beschreibung', form);
     const counter = $('#beschreibung-count', form);
+    const nameInput = $('#name', form);
+    const phoneInput = $('#telefon', form);
+    const mailInput = $('#email', form);
+    const contactGroup = $('#kontakt-field', form);
+    const photoField = $('[data-foto-feld]', form);
+    const photoInput = $('#fotos', form);
+    const photoList = $('[data-foto-liste]', form);
+    const photoClear = $('[data-fotos-leeren]', form);
+    const trap = $('#website', form);
+    const submit = $('[data-submit]', form);
     const notice = $('[data-service-notice]', form);
     const result = $('[data-form-result]', form);
+    const resultTitle = $('[data-result-title]', form);
+    const resultText = $('[data-result-text]', form);
+    const sent = $('[data-form-sent]', form);
     const mailLink = $('[data-mailto-link]', form);
+    const mailLabel = $('[data-mailto-label]', form);
     let attempted = false;
     let lastDraft = '';
+    let mode = 'mail';
+    let limits = { maxDateien: 5, maxDateiMb: 8, maxGesamtMb: 15 };
+    const startedAt = Date.now();
 
+    // Feld, Fehlermeldung und die Elemente, die als ungültig gelten
     const fields = {
-      leistung: { target: fieldset, error: $('#leistung-error', form) },
-      projektort: { target: place, error: $('#projektort-error', form) },
-      beschreibung: { target: description, error: $('#beschreibung-error', form) },
+      leistung: { targets: [fieldset], error: $('#leistung-error', form) },
+      projektort: { targets: [place], error: $('#projektort-error', form) },
+      beschreibung: { targets: [description], error: $('#beschreibung-error', form) },
+      fotos: { targets: [photoInput], error: $('#fotos-error', form) },
+      name: { targets: [nameInput], error: $('#name-error', form) },
+      telefon: { targets: [phoneInput], error: $('#telefon-error', form) },
+      email: { targets: [mailInput], error: $('#email-error', form) },
+      kontakt: { targets: [phoneInput, mailInput], error: $('#kontakt-error', form) },
     };
 
-    const setError = (key, on) => {
-      const { target, error } = fields[key];
-      error.hidden = !on;
-      if (on) target.setAttribute('aria-invalid', 'true');
-      else target.removeAttribute('aria-invalid');
-      const ids = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== error.id);
-      if (on) ids.push(error.id);
-      if (ids.length) target.setAttribute('aria-describedby', ids.join(' '));
-      else target.removeAttribute('aria-describedby');
+    const setError = (key, on, message) => {
+      const entry = fields[key];
+      if (!entry || !entry.error) return;
+      if (message) entry.error.textContent = message;
+      entry.error.hidden = !on;
+      entry.targets.forEach((target) => {
+        if (!target) return;
+        const ids = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== entry.error.id);
+        if (on) ids.push(entry.error.id);
+        if (ids.length) target.setAttribute('aria-describedby', ids.join(' '));
+        else target.removeAttribute('aria-describedby');
+        const invalid = Object.keys(fields).some((other) => fields[other].targets.includes(target)
+          && fields[other].error && !fields[other].error.hidden);
+        if (invalid) target.setAttribute('aria-invalid', 'true');
+        else target.removeAttribute('aria-invalid');
+      });
     };
 
     const values = () => ({
       services: boxes.filter((box) => box.checked).map((box) => box.value),
       place: place.value.trim(),
       text: description.value.trim(),
+      name: nameInput.value.trim(),
+      phone: phoneInput.value.trim(),
+      mail: mailInput.value.trim(),
+      photos: mode === 'server' && photoInput.files ? Array.from(photoInput.files) : [],
     });
 
+    const PHONE_OK = /^[0-9 +()/.-]{6,40}$/;
+    const MAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const digits = (value) => value.replace(/\D/g, '').length;
+
+    const photoProblem = (files) => {
+      if (files.length > limits.maxDateien) return `Bitte wählen Sie höchstens ${limits.maxDateien} Fotos.`;
+      if (files.some((file) => file.type && !/^image\//.test(file.type))) {
+        return 'Bitte laden Sie nur Fotos im Format JPEG, PNG, WebP oder HEIC hoch.';
+      }
+      if (files.some((file) => file.size > PHOTO_SOURCE_LIMIT_MB * 1024 * 1024)) {
+        return `Ein Foto ist zu gross. Erlaubt sind höchstens ${limits.maxDateiMb} MB pro Foto und ${limits.maxGesamtMb} MB insgesamt.`;
+      }
+      return '';
+    };
+
+    // Prüft alle Felder; gibt die Elemente in der Reihenfolge des Formulars zurück
     const validate = (data) => {
       const invalid = [];
-      setError('leistung', data.services.length === 0);
-      if (!data.services.length) invalid.push(boxes[0]);
-      setError('projektort', !data.place);
-      if (!data.place) invalid.push(place);
-      setError('beschreibung', !data.text);
-      if (!data.text) invalid.push(description);
+      const check = (key, bad, target, message) => {
+        setError(key, bad, message);
+        if (bad) invalid.push(target);
+      };
+      check('leistung', data.services.length === 0, boxes[0]);
+      check('projektort', !data.place, place);
+      check('beschreibung', !data.text, description);
+      const photoMessage = mode === 'server' ? photoProblem(data.photos) : '';
+      check('fotos', Boolean(photoMessage), photoInput, photoMessage);
+      check('name', !data.name, nameInput);
+      check('telefon', Boolean(data.phone) && (!PHONE_OK.test(data.phone) || digits(data.phone) < 6), phoneInput);
+      check('email', Boolean(data.mail) && !MAIL_OK.test(data.mail), mailInput);
+      check('kontakt', !data.phone && !data.mail, phoneInput);
       return invalid;
     };
 
     const buildDraft = (data) => {
       const list = data.services.join(', ');
       const subject = `Projektanfrage: ${list} – ${data.place}`;
+      const contact = [`Name: ${data.name}`];
+      if (data.phone) contact.push(`Telefon: ${data.phone}`);
+      if (data.mail) contact.push(`E-Mail: ${data.mail}`);
       const body = [
         'Guten Tag',
         '',
@@ -1416,7 +1490,10 @@
         'Beschreibung:',
         data.text.replace(/\r?\n/g, '\r\n'),
         '',
+        ...contact,
+        '',
         'Freundliche Grüsse',
+        data.name,
         '',
       ].join('\r\n');
       return {
@@ -1424,6 +1501,29 @@
         body,
         url: `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
       };
+    };
+
+    const prepareDraft = (data) => {
+      const draft = buildDraft(data);
+      lastDraft = `An: ${EMAIL}\r\nBetreff: ${draft.subject}\r\n\r\n${draft.body}`;
+      mailLink.href = draft.url;
+      return draft;
+    };
+
+    // Rückmeldung unter dem Formular: Entwurf vorbereitet oder Versand gescheitert
+    const showResult = (kind, message) => {
+      sent.hidden = true;
+      result.hidden = false;
+      result.classList.toggle('form-result--fehler', kind === 'fehler');
+      if (kind === 'fehler') {
+        resultTitle.textContent = 'Die Anfrage konnte gerade nicht gesendet werden.';
+        resultText.textContent = `${message ? `${message} ` : ''}Sie können sie stattdessen per E-Mail senden: Entwurf öffnen oder Text kopieren und an ${EMAIL} senden. Fotos hängen Sie im E-Mail-Programm an.`;
+        mailLabel.textContent = 'Entwurf öffnen';
+      } else {
+        resultTitle.textContent = 'Ihr Entwurf ist vorbereitet.';
+        resultText.textContent = `Hat sich Ihr E-Mail-Programm nicht geöffnet? Öffnen Sie den Entwurf erneut oder kopieren Sie den Text und senden Sie ihn an ${EMAIL}.`;
+        mailLabel.textContent = 'Entwurf erneut öffnen';
+      }
     };
 
     const updateCounter = () => {
@@ -1435,8 +1535,9 @@
     const revalidate = () => {
       if (attempted) validate(values());
     };
-    place.addEventListener('input', revalidate);
-    description.addEventListener('input', revalidate);
+    [place, description, nameInput, phoneInput, mailInput].forEach((input) => {
+      input.addEventListener('input', revalidate);
+    });
     boxes.forEach((box) => {
       box.addEventListener('change', () => {
         delete box.dataset.auto;
@@ -1444,6 +1545,189 @@
         revalidate();
       });
     });
+
+    /* Fotos: Liste der Auswahl mit Grösse, Auswahl leeren */
+    const sizeLabel = (bytes) => (bytes >= 1024 * 1024
+      ? `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+    const renderPhotos = () => {
+      const files = photoInput.files ? Array.from(photoInput.files) : [];
+      photoList.textContent = '';
+      files.forEach((file) => {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        name.className = 'foto-liste__name';
+        name.textContent = file.name;
+        const size = document.createElement('span');
+        size.className = 'foto-liste__groesse';
+        size.textContent = sizeLabel(file.size);
+        item.append(name, size);
+        photoList.append(item);
+      });
+      photoList.hidden = files.length === 0;
+      photoClear.hidden = files.length === 0;
+      revalidate();
+    };
+    photoInput.addEventListener('change', renderPhotos);
+    photoClear.addEventListener('click', () => {
+      photoInput.value = '';
+      renderPhotos();
+      photoInput.focus();
+    });
+
+    // Versandart umschalten: Texte, Knopf und Fotofeld
+    const setMode = (next) => {
+      mode = next;
+      $$('[data-modus]', section).forEach((el) => el.toggleAttribute('hidden', el.dataset.modus !== mode));
+      photoField.hidden = mode !== 'server';
+      if (mode !== 'server') {
+        photoInput.value = '';
+        renderPhotos();
+      }
+    };
+
+    // Ist der Versand über die Website eingeschaltet? Ohne Antwort bleibt der E-Mail-Entwurf.
+    const probe = () => {
+      if (!backend || window.location.protocol === 'file:' || typeof window.fetch !== 'function') return;
+      const controller = 'AbortController' in window ? new AbortController() : null;
+      const timer = window.setTimeout(() => controller && controller.abort(), 5000);
+      window.fetch(`${backend}?status=1`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: controller ? controller.signal : undefined,
+      })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((status) => {
+          if (!status || status.aktiv !== true) return;
+          limits = {
+            maxDateien: Number(status.maxDateien) || limits.maxDateien,
+            maxDateiMb: Number(status.maxDateiMb) || limits.maxDateiMb,
+            maxGesamtMb: Number(status.maxGesamtMb) || limits.maxGesamtMb,
+          };
+          setMode('server');
+        })
+        .catch(() => { /* kein Server-Versand: E-Mail-Entwurf bleibt */ })
+        .finally(() => window.clearTimeout(timer));
+    };
+
+    // Fotos verkleinern (längste Seite 2000 px, JPEG). Dabei fallen Zusatzdaten
+    // wie der Aufnahmeort weg. Kann der Browser ein Bild nicht lesen (etwa HEIC),
+    // geht das Original mit, sofern es klein genug ist.
+    const shrinkPhoto = async (file) => {
+      if (typeof window.createImageBitmap !== 'function') return file;
+      let bitmap;
+      try {
+        bitmap = await window.createImageBitmap(file, { imageOrientation: 'from-image' });
+      } catch (error) {
+        return file;
+      }
+      const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) return file;
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      if (typeof bitmap.close === 'function') bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      return blob || file;
+    };
+
+    const preparePhotos = async (files) => {
+      const out = [];
+      for (const [index, file] of files.entries()) {
+        const shrunk = await shrinkPhoto(file);
+        const extension = shrunk === file ? (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') : 'jpg';
+        out.push({ blob: shrunk, name: `foto-${index + 1}.${extension || 'jpg'}` });
+      }
+      const mb = 1024 * 1024;
+      if (out.some((item) => item.blob.size > limits.maxDateiMb * mb)
+        || out.reduce((sum, item) => sum + item.blob.size, 0) > limits.maxGesamtMb * mb) {
+        throw new Error('fotos-gross');
+      }
+      return out;
+    };
+
+    const setBusy = (busy) => {
+      form.setAttribute('aria-busy', String(busy));
+      if (busy) submit.setAttribute('aria-disabled', 'true');
+      else submit.removeAttribute('aria-disabled');
+      const label = $('[data-modus="server"]:not(svg)', submit);
+      if (label) label.textContent = busy ? 'Wird gesendet …' : 'Anfrage senden';
+    };
+
+    const sendToServer = async (data) => {
+      let photos = [];
+      try {
+        photos = await preparePhotos(data.photos);
+      } catch (error) {
+        setError('fotos', true, `Ein Foto ist zu gross. Erlaubt sind höchstens ${limits.maxDateiMb} MB pro Foto und ${limits.maxGesamtMb} MB insgesamt.`);
+        photoInput.focus();
+        return;
+      }
+      const body = new FormData();
+      body.append('name', data.name);
+      body.append('telefon', data.phone);
+      body.append('email', data.mail);
+      data.services.forEach((service) => body.append('leistung[]', service));
+      body.append('projektort', data.place);
+      body.append('beschreibung', data.text);
+      body.append('website', trap ? trap.value : '');
+      body.append('gestartet', String(startedAt));
+      photos.forEach((photo) => body.append('fotos[]', photo.blob, photo.name));
+
+      const controller = 'AbortController' in window ? new AbortController() : null;
+      const timer = window.setTimeout(() => controller && controller.abort(), 90000);
+      let response = null;
+      let answer = null;
+      try {
+        response = await window.fetch(backend, {
+          method: 'POST',
+          body,
+          headers: { Accept: 'application/json' },
+          credentials: 'same-origin',
+          signal: controller ? controller.signal : undefined,
+        });
+        answer = await response.json().catch(() => null);
+      } catch (error) {
+        response = null;
+      } finally {
+        window.clearTimeout(timer);
+      }
+
+      if (response && response.ok && answer && answer.ok) {
+        form.reset();
+        renderPhotos();
+        updateCounter();
+        boxes.forEach((box) => delete box.dataset.auto);
+        notice.textContent = '';
+        attempted = false;
+        result.hidden = true;
+        sent.hidden = false;
+        sent.focus();
+        return;
+      }
+
+      if (response && response.status === 422 && answer && answer.felder) {
+        const order = ['leistung', 'projektort', 'beschreibung', 'fotos', 'name', 'telefon', 'email', 'kontakt'];
+        const targets = { leistung: boxes[0], projektort: place, beschreibung: description, fotos: photoInput, name: nameInput, telefon: phoneInput, email: mailInput, kontakt: phoneInput };
+        const keys = order.filter((key) => answer.felder[key]);
+        keys.forEach((key) => setError(key, true, answer.felder[key]));
+        if (keys.length) {
+          targets[keys[0]].focus();
+          return;
+        }
+      }
+
+      // Versand ausgeschaltet oder gescheitert: E-Mail-Entwurf als Ersatzweg
+      if (response && response.status === 503) setMode('mail');
+      prepareDraft(data);
+      showResult('fehler', answer && answer.fehler ? answer.fehler : '');
+      resultTitle.focus();
+    };
 
     const goToForm = () => {
       section.scrollIntoView({ block: 'start' });
@@ -1479,8 +1763,10 @@
       highlight(box.nextElementSibling);
     };
 
+    let sending = false;
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      if (sending) return;
       attempted = true;
       const data = values();
       const invalid = validate(data);
@@ -1488,10 +1774,24 @@
         invalid[0].focus();
         return;
       }
-      const draft = buildDraft(data);
-      lastDraft = `An: ${EMAIL}\r\nBetreff: ${draft.subject}\r\n\r\n${draft.body}`;
-      mailLink.href = draft.url;
-      result.hidden = false;
+      if (mode === 'server') {
+        sending = true;
+        setBusy(true);
+        sendToServer(data)
+          .catch((error) => {
+            report(error);
+            prepareDraft(data);
+            showResult('fehler', '');
+            resultTitle.focus();
+          })
+          .finally(() => {
+            sending = false;
+            setBusy(false);
+          });
+        return;
+      }
+      prepareDraft(data);
+      showResult('entwurf');
       mailLink.click();
     });
 
@@ -1527,14 +1827,18 @@
       // Zum Formular springt der Browser selbst über #anfrage. Einen Fokus aus dem
       // Skript würde er dabei wieder entfernen, darum nur der kurze Hinweis am Feld.
       if (window.location.hash === '#anfrage') highlight(linkedBox.nextElementSibling);
-      // Zusatz aus der Adresse entfernen, die Sprungmarke bleibt
+      // Nur ?leistung entfernen; andere Zusätze (etwa ?platzhalter) und die Sprungmarke bleiben
       try {
-        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash);
+        const params = new URLSearchParams(window.location.search);
+        params.delete('leistung');
+        const query = params.toString();
+        window.history.replaceState(window.history.state, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
       } catch (error) {
         /* zum Beispiel in einer eingebetteten Vorschau */
       }
     }
 
+    probe();
     return { preselect };
   }
 

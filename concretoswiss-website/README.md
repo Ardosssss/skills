@@ -98,7 +98,7 @@ Die Zuordnung zu den drei Leistungen steht an drei Stellen: in `index.html` in d
 - **Je Leistung ein Abschnitt** (`#rueckbau`, `#diamanttechnik`, `#betonkosmetik`, `#montage`): Titel, Materialbeispiel, «Passt, wenn …», die Unterkategorien mit eigenen Symbolen und den Kurzbeschreibungen aus dem Flyer, «Hilfreich für Ihre Anfrage» und der Button «… anfragen», der die Anfrage auf der Startseite mit vorgewählter Leistung öffnet.
 - **Materialbeispiele:** dieselben Szenen wie auf der Startseite, für Montage & Renovation die Wand aus dem Abschnitt der Startseite. Jede spielt einmal, sobald sie gut zur Hälfte sichtbar ist; der Knopf unten rechts spielt sie erneut. Bei «Bewegung reduzieren» steht direkt der Endzustand.
 - Am Desktop stehen Text und Materialbeispiel nebeneinander, abwechselnd links und rechts; das Materialbeispiel bleibt beim Scrollen stehen.
-- **Unten:** «Drei Angaben genügen.» mit dem Button zur Anfrage und der E-Mail-Adresse zum Kopieren.
+- **Unten:** «Wenige Angaben genügen.» mit dem Button zur Anfrage und der E-Mail-Adresse zum Kopieren.
 
 ## Seite Referenzen
 
@@ -142,7 +142,7 @@ Die Seite verwendet nur bestätigte Angaben. Der Standort (6222 Gunzwil) stammt 
 - **Oben:** «Präzision im Handwerk.» aus der Bio, ein Satz zu den Arbeiten aus Bio und Flyer und ein Steckbrief: Firma, Standort, Leitsatz «Beton ist unser Element.», Arbeiten (Links zu den vier Leistungen auf der Seite Dienstleistungen), E-Mail und Instagram.
 - **Worauf wir achten:** vier Karten, deren Sätze die Kurzbeschreibungen des Flyers wörtlich aufnehmen: Kernbohrungen «präzise, sauber und massgenau», Rückbau & Demontage «kontrolliert, sicher und effizient», Betontrennen «erschütterungsarm», Schleifen & Bearbeiten «ebene, saubere und strapazierfähige Oberflächen». Unter jeder Karte steht die Leistung, aus der der Satz stammt. Am Handy eine Spalte, ab 640 px zwei, ab 1100 px vier.
 - **Unser Zeichen:** das Emblem mit einer kurzen Beschreibung (Diamantbohrkrone, G und T mit schrägem Schnitt, darunter CONCRETO SWISS). Beim Darüberfahren mit der Maus und beim Antippen dreht sich die Bohrkrone wie im Einstieg der Startseite (siehe «Drehung beim Darüberfahren und Antippen»). Der Hinweis darunter nennt am Handy und Tablet das Antippen, mit Maus das Darüberfahren. Er erscheint nur mit JavaScript und ohne «Bewegung reduzieren».
-- **Unten:** «Drei Angaben genügen.» wie auf den anderen Unterseiten.
+- **Unten:** «Wenige Angaben genügen.» wie auf den anderen Unterseiten.
 
 ### Angaben ergänzen
 

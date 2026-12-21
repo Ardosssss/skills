@@ -523,10 +523,10 @@
         <div class="request__intro">
           <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Anfrage</p>
           <h2 class="section-title" id="request-title" tabindex="-1">Projekt anfragen</h2>
-          <p class="section-lead">Drei Angaben genügen: Leistung, Projektort und eine kurze Beschreibung. Daraus entsteht ein E-Mail-Entwurf an T&amp;G ConcretoSwiss, den Sie vor dem Senden prüfen und ergänzen können.</p>
+          <p class="section-lead">Wenige Angaben genügen: Leistung, Projektort, eine kurze Beschreibung und wie wir Sie erreichen. <span data-modus="mail">Daraus entsteht ein E-Mail-Entwurf an T&amp;G ConcretoSwiss, den Sie vor dem Senden prüfen und mit Fotos ergänzen können.</span><span data-modus="server" hidden>Die Anfrage geht direkt an T&amp;G ConcretoSwiss, Fotos können Sie mitschicken.</span></p>
         </div>
 
-        <form class="request-form" action="mailto:concretoswiss@gmail.com" method="post" enctype="text/plain" data-request-form>
+        <form class="request-form" action="mailto:concretoswiss@gmail.com" method="post" enctype="text/plain" data-request-form data-anfrage="anfrage.php">
           <fieldset class="field" id="leistung-field" aria-describedby="leistung-hint">
             <legend class="field__label">Leistung</legend>
             <p class="field__hint" id="leistung-hint">Mehrfachauswahl möglich</p>
@@ -554,7 +554,7 @@
 
           <div class="field">
             <label class="field__label" for="projektort">Projektort</label>
-            <input class="input" id="projektort" name="projektort" type="text" placeholder="z. B. 8400 Winterthur" enterkeyhint="next" autocapitalize="words" spellcheck="false" maxlength="120" required>
+            <input class="input" id="projektort" name="projektort" type="text" placeholder="z. B. 6210 Sursee" enterkeyhint="next" autocapitalize="words" spellcheck="false" maxlength="120" required>
             <p class="field__error" id="projektort-error" hidden>Bitte geben Sie den Projektort an.</p>
           </div>
 
@@ -567,19 +567,62 @@
             <p class="field__error" id="beschreibung-error" hidden>Bitte beschreiben Sie Ihr Vorhaben kurz.</p>
           </div>
 
-          <button class="btn btn--primary btn--lg btn--block" type="submit">
-            <svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>
-            <span>Anfrage im <span class="nowrap">E-Mail-Programm öffnen</span></span>
+          <div class="field field--fotos" data-foto-feld hidden>
+            <label class="field__label" for="fotos">Fotos <span class="field__optional">freiwillig</span></label>
+            <p class="field__hint" id="fotos-hint">Bis 5 Fotos (JPEG, PNG, WebP oder HEIC). Grosse Bilder verkleinert Ihr Browser vor dem Senden.</p>
+            <input class="input input--file" id="fotos" name="fotos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple aria-describedby="fotos-hint">
+            <ul class="foto-liste" data-foto-liste hidden></ul>
+            <button class="btn btn--small foto-leeren" type="button" data-fotos-leeren hidden>Fotos entfernen</button>
+            <p class="field__error" id="fotos-error" hidden></p>
+          </div>
+
+          <fieldset class="field field-gruppe" id="kontakt-field" aria-describedby="kontakt-hint">
+            <legend class="field__label">Ihre Kontaktangaben</legend>
+            <p class="field__hint" id="kontakt-hint">Telefon oder E-Mail genügt.</p>
+            <div class="field-gruppe__feld">
+              <label class="field__label field__label--klein" for="name">Name</label>
+              <input class="input" id="name" name="name" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="100" enterkeyhint="next" required>
+              <p class="field__error" id="name-error" hidden>Bitte geben Sie Ihren Namen an.</p>
+            </div>
+            <div class="field-gruppe__feld">
+              <label class="field__label field__label--klein" for="telefon">Telefon</label>
+              <input class="input" id="telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" enterkeyhint="next">
+              <p class="field__error" id="telefon-error" hidden>Bitte prüfen Sie die Telefonnummer.</p>
+            </div>
+            <div class="field-gruppe__feld">
+              <label class="field__label field__label--klein" for="email">E-Mail</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="done">
+              <p class="field__error" id="email-error" hidden>Bitte prüfen Sie die E-Mail-Adresse.</p>
+            </div>
+            <p class="field__error" id="kontakt-error" hidden>Bitte geben Sie eine Telefonnummer oder eine E-Mail-Adresse an.</p>
+          </fieldset>
+
+          <div class="feld-falle" aria-hidden="true">
+            <label for="website">Website (bitte leer lassen)</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <button class="btn btn--primary btn--lg btn--block" type="submit" data-submit>
+            <svg class="btn__icon" aria-hidden="true" data-modus="mail"><use href="#i-mail"/></svg>
+            <svg class="btn__icon" aria-hidden="true" data-modus="server" hidden><use href="#i-arrow"/></svg>
+            <span data-modus="mail">Anfrage im <span class="nowrap">E-Mail-Programm öffnen</span></span>
+            <span data-modus="server" hidden>Anfrage senden</span>
           </button>
-          <p class="form-note">Ihre Angaben werden nicht über diese Website übertragen. Ihr E-Mail-Programm öffnet einen Entwurf, den Sie selbst absenden. Mehr dazu in der <a href="datenschutz.html#anfrage">Datenschutzerklärung</a>.</p>
+          <p class="form-note" data-modus="mail">Ihre Angaben werden nicht über diese Website übertragen. Ihr E-Mail-Programm öffnet einen Entwurf an concretoswiss@gmail.com, den Sie selbst absenden; Fotos hängen Sie dort an. Mehr dazu in der <a href="datenschutz.html#anfrage">Datenschutzerklärung</a>.</p>
+          <p class="form-note" data-modus="server" hidden>Ihre Angaben und Fotos werden über diese Website an T&amp;G ConcretoSwiss gesendet (E-Mail an concretoswiss@gmail.com). Mehr dazu in der <a href="datenschutz.html#anfrage">Datenschutzerklärung</a>.</p>
+
+          <div class="form-result form-result--ok" data-form-sent tabindex="-1" hidden>
+            <p class="form-result__title">Vielen Dank. Ihre Anfrage wurde gesendet.</p>
+            <p>Möchten Sie noch etwas ergänzen? Schreiben Sie an concretoswiss@gmail.com.</p>
+          </div>
 
           <div class="form-result" data-form-result role="status" aria-live="polite" hidden>
-            <p class="form-result__title">Ihr Entwurf ist vorbereitet.</p>
-            <p>Hat sich Ihr E-Mail-Programm nicht geöffnet? Öffnen Sie den Entwurf erneut oder kopieren Sie den Text und senden Sie ihn an concretoswiss@gmail.com.</p>
+            <p class="form-result__title" data-result-title tabindex="-1">Ihr Entwurf ist vorbereitet.</p>
+            <p data-result-text>Hat sich Ihr E-Mail-Programm nicht geöffnet? Öffnen Sie den Entwurf erneut oder kopieren Sie den Text und senden Sie ihn an concretoswiss@gmail.com.</p>
             <div class="form-result__actions">
               <a class="btn btn--small" href="mailto:concretoswiss@gmail.com" data-mailto-link>
                 <svg class="btn__icon" aria-hidden="true"><use href="#i-mail"/></svg>
-                Entwurf erneut öffnen
+                <span data-mailto-label>Entwurf erneut öffnen</span>
               </a>
               <button class="btn btn--small" type="button" data-copy-draft>
                 <svg class="btn__icon" aria-hidden="true"><use href="#i-copy"/></svg>
