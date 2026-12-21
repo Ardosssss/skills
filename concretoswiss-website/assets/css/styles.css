@@ -4269,8 +4269,23 @@ html:not(.js) .mark__hint {
   padding: 0 14px;
 }
 
-.cta-leiste__anfrage {
-  flex-grow: 1.6;
+/* «Anrufen» so breit wie nötig, «Projekt anfragen» füllt den Rest und
+   bleibt einzeilig. Unter 360 px zeigt «Anrufen» nur das Symbol; der
+   Text bleibt als Name für Screenreader erhalten. */
+.cta-leiste .cta-leiste__tel {
+  flex: 0 0 auto;
+}
+
+.cta-leiste .cta-leiste__anfrage {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 359px) {
+  .cta-leiste .cta-leiste__tel {
+    gap: 0;
+    padding: 0 15px;
+    font-size: 0;
+  }
 }
 
 @media (min-width: 720px) {
@@ -4617,6 +4632,11 @@ html:not(.js) .mark__hint {
 
 .seite-fehlt__aktion {
   margin: 30px 0 18px;
+}
+
+/* Fehlerseite: Die Liste setzt den Satz «Hier geht es weiter:» fort */
+.page-hero--kurz {
+  padding-bottom: clamp(14px, 3vw, 32px);
 }
 
 /* ---------- Bewegungsreduktion ---------- */
