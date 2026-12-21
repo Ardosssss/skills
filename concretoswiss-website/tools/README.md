@@ -1,8 +1,42 @@
-# Werkzeuge: Logo und Texturen aufbereiten
+# Werkzeuge
 
-Mit diesen Skripten entstehen alle Bilder der Website. Für die Website selbst braucht es sie nicht: Die fertigen Bilder liegen schon in `../assets/` und `../logo/`.
+Alle Skripte laufen mit Python 3. Für die Website selbst braucht es keines: Die fertigen Bilder liegen schon in `../assets/` und `../logo/`, und der Ordner `tools/` kommt nicht auf den Server (die `.htaccess` sperrt ihn ohnehin).
 
-## Voraussetzungen
+| Skript | Wofür | Braucht |
+| --- | --- | --- |
+| `01` bis `07` | Emblem, Masken, Texturen, Wandbilder und Vorschaubild der Website erzeugen, siehe «Bilder der Website erzeugen» | Pakete aus `requirements.txt`, Quellbild, EDSR-Modell |
+| `08_referenzbilder.py` | Fotos eines Referenzprojekts aufbereiten und die Karte für `referenzen.html` ausgeben | Pillow |
+| `09_fotoplatz.py` | Ein Foto für einen Fotoplatz (Startseite, Wer wir sind) aufbereiten und das `<img>` ausgeben | Pillow (und `08_referenzbilder.py` daneben) |
+| `kontakt_eintragen.py` | Telefon und WhatsApp auf allen Seiten eintragen; ohne `--schreiben` nur ein Probelauf | nur Python ab 3.9 |
+| `pruefen.py` | Die Website vor dem Hochladen prüfen; liest nur, ändert nichts | nur Python ab 3.9 |
+
+Die Werkzeuge 08, 09, `kontakt_eintragen.py` und `pruefen.py` laufen im Ordner der Website (`python3 tools/…`). Anleitungen stehen im README der Website («Referenzen ergänzen», «Echte Fotos einsetzen», «Telefon und WhatsApp eintragen»), die Reihenfolge bis zum Livegang in `../docs/LIVEGANG.md`. Jedes Werkzeug zeigt mit `--help` alle Optionen. Pillow allein lässt sich so installieren:
+
+```bash
+python3 -m pip install Pillow
+```
+
+## Website prüfen
+
+Vor jedem Hochladen, im Ordner der Website:
+
+```bash
+python3 tools/pruefen.py
+```
+
+Vor dem Livegang zusätzlich mit `--livegang`: Dann gelten offene Punkte, die den Livegang blockieren (zum Beispiel sichtbare Platzhalter in den Rechtstexten), als FEHLER.
+
+```bash
+python3 tools/pruefen.py --livegang
+```
+
+Die Ausgabe ordnet die Meldungen nach FEHLER, WARNUNG und HINWEIS, wo möglich mit Datei und Zeile. Der Rückgabewert ist 1, sobald es mindestens einen FEHLER gibt, sonst 0.
+
+## Bilder der Website erzeugen (Schritte 01 bis 07)
+
+Mit diesen Skripten sind Emblem, Masken, Texturen, Wandbilder und Vorschaubild entstanden.
+
+### Voraussetzungen
 
 - Python 3 mit den Paketen aus `requirements.txt`
   ```bash
@@ -13,7 +47,7 @@ Mit diesen Skripten entstehen alle Bilder der Website. Für die Website selbst b
 
 `work/`, `models/` und `quelle/` sind in `.gitignore` eingetragen.
 
-## Ablauf
+### Ablauf
 
 Alle Befehle im Ordner `tools/` ausführen:
 
