@@ -19,7 +19,9 @@ Geprüft wird:
       externe Links, fremde Adressen in Stilen (url(), @import) und Skripten, Adressen im
       JSON-LD
    3  Kontakt: mailto (auch cc/bcc), tel, wa.me, andere E-Mail-Adressen, Nummern in Text
-      und Attributen, offensichtliche Test- oder Beispielnummern
+      und Attributen, offensichtliche Test- oder Beispielnummern; WhatsApp: sichtbar genannt,
+      aber auf keiner Seite ein sichtbarer gültiger wa.me-Link, oder verlinkt, aber in der
+      Datenschutzerklärung nicht erwähnt (beides Livegang-Blocker)
    4  Kopf: title, description, lang, canonical, og:url, noindex, 404.html
    5  robots.txt und sitemap.xml
    6  JSON-LD (LocalBusiness)
@@ -49,6 +51,7 @@ import re
 import sys
 import traceback
 import xml.etree.ElementTree as ET
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -73,6 +76,13 @@ GRENZE_BILD = 600 * KB
 TEL_MUSTER = re.compile(r'^tel:\+41[1-9]\d{8}$')
 WA_MUSTER = re.compile(r'^https://wa\.me/41[1-9]\d{8}$')
 WHATSAPP_HOSTS = frozenset({'wa.me', 'www.wa.me', 'api.whatsapp.com', 'web.whatsapp.com'})
+# Gültiger WhatsApp-Link für die Prüfung «WhatsApp»: https://wa.me/ und 8 bis 15 Ziffern, wie
+# tools/kontakt_eintragen.py ihn setzt (ob die Nummer schweizerisch ist, prüft «Kontakt»)
+WA_LINK = re.compile(r'https://wa\.me/[0-9]{8,15}')
+# WhatsApp im Text: der Name ohne Gross/Klein, auch mit Leerraum («Whats App»), oder ein Verweis
+# auf wa.me bzw. www.wa.me (nicht etwa «kiwa.media»), wie in tools/kontakt_eintragen.py.
+# Unsichtbare Trennzeichen («Whats&shy;App») entfernt vorher Bereinigt bzw. nennt_whatsapp().
+WHATSAPP_TEXT = re.compile(r'whats\s*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)', re.IGNORECASE)
 
 PLATZHALTER_ARTEN = ('telefon', 'whatsapp', 'einsatzgebiet', 'ablauf', 'foto',
                      'referenz-muster', 'schadstoff-hinweis')
@@ -284,8 +294,9 @@ class Bericht:
         schreib('Prüfung der Website T&G ConcretoSwiss\n')
         schreib(f'Ordner: {ordner}\n')
         if self.livegang:
-            schreib('Modus:  Livegang – offene Rechtstexte und eine fehlende oder lückenhafte '
-                    '.htaccess zählen als FEHLER, offene Platzhalter als WARNUNG\n')
+            schreib('Modus:  Livegang – offene Rechtstexte, WhatsApp ohne Link oder ohne '
+                    'Erwähnung im Datenschutz und eine fehlende oder lückenhafte .htaccess zählen '
+                    'als FEHLER, offene Platzhalter als WARNUNG\n')
         else:
             schreib('Modus:  Entwicklung (mit --livegang zählen Livegang-Blocker als FEHLER)\n')
         namen = ', '.join(s.name for s in seiten) if seiten else 'keine'
@@ -1604,6 +1615,183 @@ def pruefe_kontakt(ctx):
                       f'E-Mail-Adresse «{adresse}» – vorgesehen ist nur {E_MAIL}.')
 
 
+# WhatsApp über alle Seiten: genannt nur mit Link, verlinkt nur mit Datenschutzerklärung
+
+def nennt_whatsapp(text):
+    """True, wenn der Text WhatsApp nennt (WHATSAPP_TEXT, ohne unsichtbare Trennzeichen).
+    Entitäten wie &shy; hat der Parser in Text und Attributen schon aufgelöst."""
+    return WHATSAPP_TEXT.search(UNSICHTBAR.sub('', text)) is not None
+
+
+def ist_whatsapp_link(knoten):
+    """True für <a> und <area>, die auf WhatsApp zeigen oder data-kontakt="whatsapp" tragen."""
+    return knoten.tag in ('a', 'area') and (
+        ist_whatsapp(knoten.attrs.get('href') or '')
+        or (knoten.attrs.get('data-kontakt') or '').strip() == 'whatsapp')
+
+
+def whatsapp_links(ctx):
+    """(Links, gemeldet). Links: sichtbare <a> und <area> mit gültigem WhatsApp-Link (WA_LINK)
+    als (Datei, Zeile). gemeldet: «Kontakt» meldet schon einen WhatsApp-Link als FEHLER, weil er
+    nicht die Form https://wa.me/41… hat oder in einem Telefon- oder WhatsApp-Platzhalter steht."""
+    links, gemeldet = [], False
+    for seite in ctx.seiten:
+        for k in seite.elemente:
+            for attr in ('href', 'action', 'formaction'):   # wie pruefe_kontakt
+                w = (k.attrs.get(attr) or '').strip()
+                if not ist_whatsapp(w):
+                    continue
+                if not WA_MUSTER.match(w) or kontakt_platzhalter_von(k) is not None:
+                    gemeldet = True
+                if (attr == 'href' and k.tag in ('a', 'area') and WA_LINK.fullmatch(w)
+                        and sichtbar_live(k)):
+                    links.append((seite.name, k.zeile_von('href')))
+    return links, gemeldet
+
+
+def whatsapp_bezuege(seite):
+    """Sichtbare WhatsApp-Bezüge einer Seite als (Zeile, Beschreibung), nach Zeilen geordnet, je
+    Zeile einer: Elemente mit data-kontakt-inhalt="whatsapp", <a data-kontakt="whatsapp">, Text
+    und sichtbare Attribute (alt, title, aria-label …), die WhatsApp nennen, und das JSON-LD.
+
+    Sichtbar heisst wie in sichtbar_live(): nicht in einem Platzhalter, nicht in einem Element mit
+    hidden, nicht in <template>; Kommentare, <script> und <style> zählen nicht. Was in einem schon
+    genannten Element steht, zählt nicht noch einmal. Platzhaltertext wie «WhatsApp-Nummer folgt»
+    meldet schon die Prüfung «Platzhalter» als FEHLER; er zählt hier nicht."""
+    funde = []
+    genannt = set()
+
+    def in_genanntem(knoten):
+        return hat_vorfahr(knoten, lambda v: v in genannt)
+
+    for k in seite.elemente:
+        if ((k.attrs.get('data-kontakt-inhalt') or '').strip() != 'whatsapp'
+                and not (k.tag == 'a' and (k.attrs.get('data-kontakt') or '').strip() == 'whatsapp')):
+            continue
+        if in_genanntem(k) or not sichtbar_live(k):
+            continue
+        genannt.add(k)
+        text = ' '.join(k.text().split())
+        funde.append((k.zeile, f'<{k.tag}>' + (f' «{kurz(text, 50)}»' if text else '')))
+
+    idx = seite.textindex()
+    bereinigt = Bereinigt(idx.s)   # «Whats&shy;App» ist für den Leser ein Wort
+    platzhaltertexte = [m.span() for m in PLATZHALTERTEXT.finditer(idx.s)]
+    for m in WHATSAPP_TEXT.finditer(bereinigt.s):
+        a, e = bereinigt.bereich(m)
+        el = idx.element(a)
+        if el is None or not sichtbar_live(el) or in_genanntem(el):
+            continue
+        if any(s < e and a < t for s, t in platzhaltertexte):
+            continue   # meldet melde_sichtbare_platzhalter
+        if hat_vorfahr(el, lambda v: 'data-kontakt-nummer' in v.attrs and 'folgt' in v.text().lower()):
+            continue   # meldet pruefe_platzhalter
+        # Auszug aus der Zeile der Fundstelle (ohne Text benachbarter Elemente)
+        anfang = bereinigt.s.rfind('\n', 0, m.start()) + 1
+        ende = bereinigt.s.find('\n', m.end())
+        zeile_text = bereinigt.s[anfang:ende if ende >= 0 else len(bereinigt.s)]
+        funde.append((idx.zeile(a), '«' + ausschnitt(zeile_text, m.start() - anfang,
+                                                     m.end() - anfang, 25) + '»'))
+
+    for k in seite.elemente:
+        if k.tag == 'input' and (k.attrs.get('type') or '').strip().lower() == 'hidden':
+            continue
+        for attr in TEXT_ATTRIBUTE:
+            wert = k.attrs.get(attr)
+            if wert and nennt_whatsapp(wert) and sichtbar_live(k) and not in_genanntem(k):
+                funde.append((k.zeile_von(attr), f'{attr}="{kurz(wert, 40)}"'))
+
+    # Das JSON-LD zeigen Suchmaschinen an; dort löst niemand Entitäten auf, deshalb hier unescape
+    for k in seite.elemente:
+        if (k.tag != 'script' or in_vorlage(k)
+                or (k.attrs.get('type') or '').strip().lower() != 'application/ld+json'):
+            continue
+        inhalt, start = k.inhalt_roh()
+        try:
+            daten = json.loads(inhalt)
+        except ValueError:
+            continue   # meldet die Prüfung «JSON-LD»
+        for _, wert in jsonld_texte(daten):
+            if nennt_whatsapp(unescape(wert)):
+                i = inhalt.find(wert)
+                funde.append((start + inhalt.count('\n', 0, i) if i >= 0 else k.zeile,
+                              f'JSON-LD «{kurz(wert, 40)}»'))
+                break
+
+    erg, zeilen = [], set()
+    for zeile, was in sorted(funde, key=lambda f: f[0] or 0):
+        if zeile not in zeilen:
+            zeilen.add(zeile)
+            erg.append((zeile, was))
+    return erg
+
+
+def datenschutz_nennt_whatsapp(seite):
+    """True, wenn die Seite WhatsApp sichtbar im Hauptinhalt nennt (in <main>, ohne <main> auf
+    der ganzen Seite), ausserhalb von WhatsApp-Links. Die Links in Menü und Fusszeile
+    («WhatsApp: 0XX …») sind Kontaktangaben, keine Erklärung. Ein sichtbarer offener Prüfvermerk
+    zu WhatsApp zählt als Erwähnung; ihn meldet schon die Prüfung «Rechtstexte»."""
+    idx = seite.textindex()
+    bereinigt = Bereinigt(idx.s)
+    mit_main = any(k.tag == 'main' for k in seite.elemente)
+    for m in WHATSAPP_TEXT.finditer(bereinigt.s):
+        el = idx.element(bereinigt.orig(m.start()))
+        if el is None or not sichtbar_live(el) or hat_vorfahr(el, ist_whatsapp_link):
+            continue
+        if mit_main and not hat_vorfahr(el, lambda v: v.tag == 'main'):
+            continue
+        return True
+    return False
+
+
+def stellenliste(liste, hoechstens=4):
+    """«Datei:Zeile Beschreibung» der ersten Stellen, durch Kommas getrennt, der Rest gezählt."""
+    teile = []
+    for datei, zeile, was in liste[:hoechstens]:
+        ort = f'{datei}:{zeile}' if zeile else datei
+        teile.append(f'{ort} {was}' if was else ort)
+    rest = len(liste) - hoechstens
+    return ', '.join(teile) + (f' und {rest} weitere' if rest > 0 else '')
+
+
+def pruefe_whatsapp(ctx):
+    """WhatsApp stimmig auf allen Seiten (Livegang-Blocker: sonst WARNUNG, mit --livegang FEHLER):
+
+    a) Nennt eine Seite WhatsApp sichtbar (siehe whatsapp_bezuege), braucht es auf mindestens
+       einer Seite einen sichtbaren gültigen WhatsApp-Link. Meldet «Kontakt» schon einen
+       WhatsApp-Link als FEHLER (falsche Form, im Platzhalter), entfällt die Meldung: Die Ursache
+       ist dieselbe.
+    b) Gibt es einen sichtbaren gültigen WhatsApp-Link, muss die Datenschutzerklärung WhatsApp
+       sichtbar nennen (siehe datenschutz_nennt_whatsapp)."""
+    b = ctx.b
+    links, gemeldet = whatsapp_links(ctx)
+    if not links:
+        if gemeldet:
+            return
+        funde = [(s.name, z, w) for s in ctx.seiten for z, w in whatsapp_bezuege(s)]
+        if funde:
+            b.blocker('Kontakt', funde[0][0], funde[0][1],
+                      'WhatsApp wird genannt, aber keine Seite hat einen sichtbaren WhatsApp-Link '
+                      '(https://wa.me/ und die Nummer in Ziffern). '
+                      f'Fundstelle{"n" if len(funde) > 1 else ""}: {stellenliste(funde)}. '
+                      'Die Nummer mit tools/kontakt_eintragen.py eintragen oder diese Stellen '
+                      'entfernen.')
+        return
+    seite = ctx.seite('datenschutz.html')
+    if seite is not None and datenschutz_nennt_whatsapp(seite):
+        return
+    wo = stellenliste([(d, z, '') for d, z in links], 3)
+    if seite is None:
+        b.blocker('Rechtstexte', None, None,
+                  'Datenschutzerklärung erwähnt WhatsApp nicht: datenschutz.html fehlt, die Website '
+                  f'verlinkt aber auf WhatsApp ({wo}).')
+    else:
+        b.blocker('Rechtstexte', seite.name, None,
+                  'Datenschutzerklärung erwähnt WhatsApp nicht, obwohl die Website auf WhatsApp '
+                  f'verlinkt ({wo}). Einen Absatz zu WhatsApp ergänzen und prüfen lassen oder die '
+                  'WhatsApp-Links entfernen (tools/kontakt_eintragen.py --ohne-whatsapp).')
+
+
 # ---------------------------------------------------------------------------
 # 4  Kopf
 # ---------------------------------------------------------------------------
@@ -2828,6 +3016,7 @@ PRUEFUNGEN = (
     ('Grösse', pruefe_groessen),
     ('Verweise', pruefe_verweise),
     ('Kontakt', pruefe_kontakt),
+    ('WhatsApp', pruefe_whatsapp),
     ('Kopf', pruefe_kopf),
     ('Sitemap', pruefe_robots_sitemap),
     ('JSON-LD', pruefe_jsonld),
@@ -2888,7 +3077,9 @@ def main(argv=None):
         description='Prüft die Website von T&G ConcretoSwiss vor dem Hochladen. Liest nur, '
                     'ändert nichts und greift nicht aufs Netz zu.',
         epilog='Livegang-Blocker (mit --livegang FEHLER, sonst WARNUNG): offene Rechtstexte '
-               '(span.legal-todo) und eine fehlende oder lückenhafte .htaccess. Offene '
+               '(span.legal-todo), sichtbar genanntes WhatsApp ohne gültigen WhatsApp-Link auf '
+               'irgendeiner Seite, WhatsApp-Links ohne Erwähnung von WhatsApp in der '
+               'Datenschutzerklärung und eine fehlende oder lückenhafte .htaccess. Offene '
                'Platzhalter sind mit --livegang eine WARNUNG, sonst ein HINWEIS. '
                'Platzhalterinhalt ausserhalb eines verborgenen Platzhalters (etwa ein Fotoplatz '
                'mit «Foto folgt») ist immer ein FEHLER. '
