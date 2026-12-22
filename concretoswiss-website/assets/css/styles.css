@@ -64,7 +64,7 @@ body {
   line-height: 1.55;
   color: var(--c-text);
   background-color: var(--c-bg);
-  background-image: url("../img/grain.png");
+  background-image: url("../img/grain.webp");
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -1007,7 +1007,7 @@ p {
   .emblem__bed {
     inset: -3.8%;
     background-color: #131212;
-    background-image: url("../img/grain.png");
+    background-image: url("../img/grain.webp");
     box-shadow:
       inset 10px 14px 16px -4px rgba(0, 0, 0, 0.86),
       inset -6px -8px 10px -4px rgba(221, 216, 214, 0.17),

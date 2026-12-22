@@ -10,7 +10,7 @@ Ausgang : im Website-Ordner (Standard: Ordner oberhalb von tools/)
   assets/img/emblem-ring-blur.webp              Metallring mit Bewegungsunschärfe (30°)
   assets/img/emblem-core.webp                   Betonmitte ohne Schrift und ohne Flagge (r <= 463)
   assets/img/beton-*.webp, kosmetik-*.webp      Texturen und kleinere Varianten
-  assets/img/grain.png                          kachelbares Korn (160 x 160)
+  assets/img/grain.webp                         kachelbares Korn (160 x 160, WebP verlustfrei)
   assets/icons/favicon-32.png, icon-192.png, apple-touch-icon.png
 und im Arbeitsordner:
   web/geometry.json   Lage der Ebenen in Pixeln (1216er-Raster)
@@ -150,7 +150,7 @@ def main():
     rng = np.random.default_rng(3)
     L = (rng.random((160, 160)) * 255).astype(np.uint8)
     A = np.full((160, 160), 18, np.uint8)
-    Image.fromarray(np.dstack([L, A])).save(img_dir / 'grain.png', optimize=True)
+    Image.fromarray(np.dstack([L, A])).save(img_dir / 'grain.webp', lossless=True, method=6)
 
     # ---- Ebenenlage als CSS (Prozentwerte relativ zum Emblem)
     lines = []

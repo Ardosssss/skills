@@ -70,7 +70,7 @@ def draw_text(d, xy, s, f, fill, tracking=0.0):
 
 # ---------- Hintergrund mit Korn
 canvas = Image.new('RGBA', (W * SS, H * SS), BG + (255,))
-grain = Image.open(IMG / 'grain.png').convert('LA')
+grain = Image.open(IMG / 'grain.webp').convert('LA')
 grain = grain.resize((grain.width * SS, grain.height * SS), Image.NEAREST)
 tile = Image.new('RGBA', grain.size)
 lum, alpha = grain.split()
