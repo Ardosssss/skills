@@ -25,6 +25,8 @@
  *
  * 4. Tragen Sie unten bei 'smtp_passwort' das App-Passwort von Google ein
  *    (siehe Hinweise weiter unten) und setzen Sie 'aktiv' auf true.
+ *    'smtp_benutzer' enthält schon die volle Gmail-Adresse. Beide Angaben
+ *    sind Pflicht: Fehlt eine, bleibt der Versand ausgeschaltet.
  *
  * 5. Senden Sie über das Formular auf der Website eine Testanfrage und prüfen
  *    Sie, ob sie im Postfach concretoswiss@gmail.com ankommt. Kommt nichts an,
@@ -33,8 +35,8 @@
  *    SMTP-Antwortcode (zum Beispiel «Versand fehlgeschlagen (Phase auth,
  *    SMTP-Code 535)» = Anmeldung abgelehnt) sowie kurze Hinweise ohne Werte
  *    (etwa fehlende oder ungültige Konfigurationsschlüssel, eine nicht
- *    benutzbare oder beschädigte Sperrliste), nie Angaben aus dem Formular
- *    oder IP-Adressen.
+ *    benutzbare, beschädigte oder zu grosse Sperrliste), nie Angaben aus dem
+ *    Formular oder IP-Adressen.
  *    Bleibt das Formular nach dem Einschalten beim E-Mail-Entwurf, fehlt dem
  *    Versand etwas (zum Beispiel das Passwort). Auch das steht im
  *    Fehlerprotokoll: «Versand bleibt ausgeschaltet: …».
@@ -57,6 +59,10 @@
  * Google an. Die Anfrage kommt von concretoswiss@gmail.com an
  * concretoswiss@gmail.com; «Antworten» geht an die Adresse der Besucherin
  * oder des Besuchers (Reply-To). Es braucht kein weiteres Postfach.
+ * Ohne Anmeldung sendet anfrage.php nie, zu keinem Server: 'smtp_benutzer'
+ * und 'smtp_passwort' sind Pflicht. Fehlt eines, bleibt der Versand
+ * ausgeschaltet, und das Fehlerprotokoll meldet «Versand bleibt
+ * ausgeschaltet: smtp_benutzer fehlt» bzw. «… smtp_passwort fehlt».
  *
  * - Server: smtp.gmail.com, Port 587 mit STARTTLS oder Port 465 mit
  *   implizitem TLS; Anmeldung mit der vollen Adresse und einem App-Passwort.
@@ -110,12 +116,15 @@
  * (kein privater Ordner, keine Sperrdatei, kein Schlüssel oder eine Liste,
  * die sich nicht lesen lässt), bleibt der Versand ausgeschaltet: Das
  * Formular öffnet den E-Mail-Entwurf, und das Fehlerprotokoll meldet
- * «Versand bleibt ausgeschaltet: Sperrliste nicht benutzbar …». Lässt sich die Liste beim Senden nicht schreiben, geht die
- * Anfrage nicht hinaus; das Formular bietet den E-Mail-Entwurf an, und das
- * Fehlerprotokoll meldet «Anfrage nicht gesendet: Sperrliste nicht
- * benutzbar». Ist der Inhalt der Liste beschädigt, beginnt sie neu
- * («Sperrliste beschaedigt, neu begonnen»). Sind beide Grenzen 0, gibt es
- * keine Begrenzung und keine Sperrliste.
+ * «Versand bleibt ausgeschaltet: Sperrliste nicht benutzbar …». Lässt sich
+ * die Liste beim Senden nicht schreiben, geht die Anfrage nicht hinaus; das
+ * Formular bietet den E-Mail-Entwurf an, und das Fehlerprotokoll meldet
+ * «Anfrage nicht gesendet: Sperrliste nicht benutzbar». Ist der Inhalt der
+ * Liste beschädigt, beginnt sie neu («Sperrliste beschaedigt, neu
+ * begonnen»). Ab 4 MB beginnt die Liste ebenfalls neu (Protokoll «Sperrliste
+ * zu gross, neu begonnen»); ohne Gesamtgrenze (0) kann das bei sehr vielen
+ * Absendern geschehen. Sind beide Grenzen 0, gibt es keine Begrenzung und
+ * keine Sperrliste.
  * Einträge, die älter als eine Stunde sind, entfernt jeder Aufruf von
  * anfrage.php. Steht 'aktiv' nicht auf true oder sind beide Grenzen 0,
  * löscht der nächste Aufruf die Sperrliste samt Schlüssel und Sperrdatei.
@@ -138,14 +147,21 @@ return [
     // 'auto' wählt die Verschlüsselung nach dem Port; wer den Port ändert,
     // muss hier nichts anpassen. 'keine' (unverschlüsselt) ist nur für einen
     // Testserver auf demselben Rechner erlaubt (127.0.0.1, ::1, localhost)
-    // und schaltet den Versand sonst aus.
+    // und schaltet den Versand sonst aus. Auch ein solcher Testserver muss
+    // eine Anmeldung anbieten (AUTH PLAIN oder LOGIN).
     'smtp_host'                => 'smtp.gmail.com',
     'smtp_port'                => 587,
     'smtp_verschluesselung'    => 'auto',
+
+    // Pflicht: die volle Gmail-Adresse für die Anmeldung. Leer bleibt der
+    // Versand ausgeschaltet («Versand bleibt ausgeschaltet: smtp_benutzer
+    // fehlt»).
     'smtp_benutzer'            => 'concretoswiss@gmail.com',
 
-    // Hier trägt der Inhaber das App-Passwort von Google ein – nur in der
-    // privaten Datei anfrage-konfig.php auf dem Webserver, nie im Repository.
+    // Pflicht: Hier trägt der Inhaber das App-Passwort von Google ein – nur in
+    // der privaten Datei anfrage-konfig.php auf dem Webserver, nie im
+    // Repository. Leer bleibt der Versand ausgeschaltet («Versand bleibt
+    // ausgeschaltet: smtp_passwort fehlt»).
     'smtp_passwort'            => '',
 
     // Leer lassen. Nur für lokale Tests mit einem selbst signierten Zertifikat.
@@ -164,7 +180,11 @@ return [
     // Privatanschlüsse erhalten oft ein /56 oder /48. Gespeichert wird nur
     // ein Prüfwert, nie die Adresse selbst. Läuft die Website hinter einem
     // Proxy oder CDN, scheinen alle Anfragen von wenigen Adressen zu kommen;
-    // dann die Zahl erhöhen oder 0 setzen.
+    // dann die Zahl erhöhen oder 0 setzen. Steht nur diese Grenze auf 0, bildet
+    // anfrage.php keinen Wert aus der IP-Adresse mehr und speichert nur die
+    // Zeitpunkte aller Anfragen. Dann den Satz zum Prüfwert in Abschnitt 5 der
+    // Datenschutzerklärung anpassen, wie es docs/LIVEGANG.md in Schritt 6
+    // beschreibt, und den Stand nachführen.
     // Ist diese oder die folgende Grenze eingeschaltet und die Sperrliste nicht
     // benutzbar, bleibt der Versand ausgeschaltet (siehe «Schutz vor
     // Missbrauch» oben).
@@ -172,6 +192,8 @@ return [
 
     // Höchstens so viele Anfragen pro Stunde von allen Adressen zusammen (0 bis
     // 10000; 0 schaltet diese Grenze aus). Sie bremst auch Angreifer mit
-    // vielen Adressen. Sind beide Grenzen 0, gibt es keine Begrenzung.
+    // vielen Adressen. Ohne sie (0) kann die Sperrliste bei sehr vielen
+    // Absendern 4 MB erreichen und beginnt dann neu (siehe «Schutz vor
+    // Missbrauch» oben). Sind beide Grenzen 0, gibt es keine Begrenzung.
     'sperre_gesamt_pro_stunde' => 30,
 ];

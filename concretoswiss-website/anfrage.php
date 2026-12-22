@@ -14,8 +14,8 @@ $konfig = [
     'smtp_host'                => 'smtp.gmail.com',
     'smtp_port'                => 587,                      // 587 = STARTTLS, 465 = implizites TLS
     'smtp_verschluesselung'    => 'auto',                   // 'auto' (Port 465 = implizites TLS, sonst STARTTLS) | 'starttls' | 'tls' | 'keine' (nur 127.0.0.1, ::1, localhost)
-    'smtp_benutzer'            => 'concretoswiss@gmail.com',
-    'smtp_passwort'            => '',                       // App-Passwort – NIE im Repository, nur in anfrage-konfig.php
+    'smtp_benutzer'            => 'concretoswiss@gmail.com', // Pflicht wie das Passwort: fehlt eines, kein Versand (auch nicht lokal)
+    'smtp_passwort'            => '',                       // Pflicht: App-Passwort – NIE im Repository, nur in anfrage-konfig.php
     'smtp_cafile'              => '',                       // nur für lokale Tests mit selbst signiertem Zertifikat
     'max_dateien'              => 5,
     'max_datei_mb'             => 8,
@@ -74,9 +74,11 @@ unset($konfigDatei, $kandidat);
  * Datenschutz: Die Datei speichert keine Angaben aus dem Formular. Ins
  * Fehlerprotokoll kommen nur die Phase und der SMTP-Antwortcode sowie kurze
  * Hinweise ohne Werte (etwa fehlende oder ungültige Konfigurationsschlüssel,
- * eine nicht benutzbare oder beschädigte Sperrliste), nie Angaben aus dem
- * Formular oder IP-Adressen. Für die Sperre werden nur HMAC-SHA256-Werte der
- * IP-Kennung mit Zeitstempeln der letzten Stunde gespeichert. Ältere Einträge
+ * eine nicht benutzbare, beschädigte oder zu grosse Sperrliste), nie Angaben
+ * aus dem Formular oder IP-Adressen. Für die Sperre werden nur
+ * HMAC-SHA256-Werte der IP-Kennung mit Zeitstempeln der letzten Stunde
+ * gespeichert; steht 'sperre_pro_stunde' auf 0, nur die Zeitstempel unter
+ * einem neutralen Eintrag, ohne Wert aus der IP-Adresse. Ältere Einträge
  * entfernt jeder Aufruf dieser Datei. Schaltet die Konfiguration selbst den
  * Versand aus ('aktiv' nicht true) oder sind beide Grenzen 0, löscht der
  * nächste Aufruf die Sperrliste samt Schlüssel und Sperrdatei; ein Mangel
@@ -88,7 +90,9 @@ unset($konfigDatei, $kandidat);
  *
  * Versand (Quellen; vor dem Einrichten prüfen): nur angemeldetes SMTP über das
  * Gmail-Konto selbst (From = To = concretoswiss@gmail.com, Reply-To =
- * Besucherin oder Besucher).
+ * Besucherin oder Besucher). 'smtp_benutzer' und 'smtp_passwort' sind
+ * Pflicht, für jeden Host, auch für einen Testserver auf demselben Rechner:
+ * Fehlt eines, bleibt der Versand aus, und es gibt keine SMTP-Verbindung.
  * - Gmail-SMTP für Apps: smtp.gmail.com, Port 587 (STARTTLS) oder 465
  *   (implizites TLS), Anmeldung mit der vollen Adresse und einem App-Passwort
  *   (laut Google-Hilfe, vor dem Einrichten prüfen). Mit
@@ -133,6 +137,20 @@ const CS_MIB = 1048576;
 
 /** Zeitfalle: so viele Millisekunden muss das Formular mindestens bedienbar gewesen sein. */
 const CS_MINDESTDAUER = 3000;
+
+/**
+ * Obergrenze der Sperrliste anfragen.json in Bytes (4 MiB, siehe
+ * cs_sperre_lesen). Ein Eintrag braucht in der Datei rund 80 Bytes (Kennung
+ * aus 64 Hex-Zeichen und ein Zeitstempel), jeder weitere Zeitstempel derselben
+ * Kennung 11 Bytes. Mit Gesamtgrenze ('sperre_gesamt_pro_stunde' höchstens
+ * 10000) hat die Liste höchstens 10 000 Einträge, also höchstens rund 800 KB;
+ * 4 MiB lassen das Fünffache Reserve. Beim Dekodieren braucht ein Eintrag rund
+ * 750 Bytes Speicher, 4 MiB (rund 52 000 Einträge) also rund 40 MB, deutlich
+ * unter einem memory_limit von 128 MB. Ohne Gesamtgrenze (0) wächst die Liste
+ * mit der Zahl der Absender ('sperre_pro_stunde' höchstens 1000 Einträge je
+ * Kennung); über der Grenze beginnt sie neu.
+ */
+const CS_SPERRE_MAX_BYTES = 4194304;
 
 const CS_TEXT = [
     'name'                 => 'Bitte geben Sie Ihren Namen an.',
@@ -256,12 +274,16 @@ function cs_konfig_laden(array $standard, ?string $datei): array
  * Eingeschaltet heisst auch: Der Versand kann funktionieren. Fehlt etwas
  * Nötiges, bleibt der Versand aus. Dann meldet ?status=1 «aktiv»: false, und
  * das Formular bleibt beim E-Mail-Entwurf, statt jede Anfrage (samt Fotos) mit
- * einem Fehler zu beenden. Dazu gehört die Sperrliste: Ist mindestens eine
- * Grenze eingeschaltet, muss sie benutzbar sein (fail-closed), sonst gäbe es
- * gar keine Begrenzung. Ins Protokoll kommt nur, was fehlt, nie ein Wert und
- * nie ein Pfad. Ausgeschaltet wird nur 'aktiv'; 'aktiv_eingestellt' bleibt,
- * damit ein Mangel nicht Sperrliste und Schlüssel löscht (siehe
- * cs_sperre_aufraeumen).
+ * einem Fehler zu beenden. Dazu gehören Benutzer und Passwort für die
+ * SMTP-Anmeldung, bei jedem Host: Eine Ausnahme für einen Server auf
+ * demselben Rechner liesse dort einen Mailserver ohne Anmeldung zu (etwa
+ * localhost:25 beim Hosting), und die Nachricht mit dem Absender @gmail.com
+ * ginge über einen fremden Server hinaus. Dazu gehört auch die Sperrliste:
+ * Ist mindestens eine Grenze eingeschaltet, muss sie benutzbar sein
+ * (fail-closed), sonst gäbe es gar keine Begrenzung. Ins Protokoll kommt nur,
+ * was fehlt, nie ein Wert und nie ein Pfad. Ausgeschaltet wird nur 'aktiv';
+ * 'aktiv_eingestellt' bleibt, damit ein Mangel nicht Sperrliste und Schlüssel
+ * löscht (siehe cs_sperre_aufraeumen).
  * Mit CS_ANFRAGE_TESTORDNER (nur Tests) wird nicht gesendet, also braucht es
  * dann keinen Versandweg, und diese Prüfung entfällt. Eine unbenutzbare
  * Sperrliste beendet dort erst den POST (503, siehe cs_sperre_beachten).
@@ -282,7 +304,10 @@ function cs_konfig_versandbereit(array $k): array
     } elseif (!extension_loaded('openssl')) {
         $mangel = 'die PHP-Erweiterung openssl fehlt (TLS)';
     }
-    if ($mangel === null && $k['smtp_benutzer'] !== '' && $k['smtp_passwort'] === '') {
+    if ($mangel === null && $k['smtp_benutzer'] === '') {
+        $mangel = 'smtp_benutzer fehlt';
+    }
+    if ($mangel === null && $k['smtp_passwort'] === '') {
         $mangel = 'smtp_passwort fehlt';
     }
     if ($mangel === null && cs_sperre_an($k) && !cs_sperre_benutzbar()) {
@@ -949,7 +974,11 @@ function cs_sperre_schluessel(string $ordner): ?string
  * Einträge der letzten Stunde (Schlüssel aus 64 Hex-Zeichen, Zeitstempel als
  * ganze Zahlen). Fehlt die Datei, ist die Liste leer. Lässt sich ein nicht
  * leerer Inhalt nicht als JSON-Objekt lesen (etwa abgeschnitten), beginnt die
- * Liste neu; das kommt ohne Werte ins Protokoll.
+ * Liste neu; das kommt ohne Werte ins Protokoll. Ebenso bei einer Liste über
+ * CS_SPERRE_MAX_BYTES (laut fstat oder beim Lesen): Gelesen werden nie mehr
+ * als CS_SPERRE_MAX_BYTES + 1 Bytes. Sonst könnte eine sehr grosse Datei den
+ * Speicher sprengen; jeder Aufruf, auch ?status=1, endete dann mit einem
+ * leeren 500, und die Liste bliebe liegen.
  * @return array{0: array<string, list<int>>, 1: bool}|null die Liste und ob sie
  *         zurückgeschrieben (oder gelöscht) werden muss; null, wenn unter dem
  *         Namen etwas anderes als eine gewöhnliche Datei liegt oder sie sich
@@ -971,9 +1000,14 @@ function cs_sperre_lesen(string $ordner, int $jetzt): ?array
         return null;
     }
     $offen = @fstat($handle);
-    $inhalt = (is_array($offen) && $offen['dev'] === $name['dev'] && $offen['ino'] === $name['ino'])
-        ? @stream_get_contents($handle) : false;
+    $gleich = is_array($offen) && $offen['dev'] === $name['dev'] && $offen['ino'] === $name['ino'];
+    $zuGross = $gleich && $offen['size'] > CS_SPERRE_MAX_BYTES;
+    $inhalt = ($gleich && !$zuGross) ? @stream_get_contents($handle, CS_SPERRE_MAX_BYTES + 1) : false;
     fclose($handle);
+    if ($zuGross || (is_string($inhalt) && strlen($inhalt) > CS_SPERRE_MAX_BYTES)) {
+        cs_log('Sperrliste zu gross, neu begonnen');
+        return [[], true];
+    }
     if (!is_string($inhalt)) {
         return null;
     }
@@ -1696,8 +1730,10 @@ function cs_testordner_schreiben(string $ordner, string $nachricht): void
 /**
  * Kleiner SMTP-Client: EHLO, STARTTLS (Pflicht im Modus 'starttls') oder
  * implizites TLS (Modus 'tls'), Zertifikatsprüfung immer eingeschaltet,
- * TLS 1.2 oder neuer, AUTH PLAIN oder LOGIN, MAIL FROM, RCPT TO, DATA mit
- * Punkt-Verdopplung, QUIT. Zeitlimit je Schritt 20 s.
+ * TLS 1.2 oder neuer, AUTH PLAIN oder LOGIN (immer: ohne Benutzer und
+ * Passwort keine Verbindung, ohne angebotenes Verfahren kein MAIL FROM),
+ * MAIL FROM, RCPT TO, DATA mit Punkt-Verdopplung, QUIT. Zeitlimit je
+ * Schritt 20 s.
  */
 function cs_smtp_senden(#[\SensitiveParameter] array $k, array $n): void
 {
@@ -1706,13 +1742,16 @@ function cs_smtp_senden(#[\SensitiveParameter] array $k, array $n): void
 
     // Unverschlüsselt nur zu einem Testserver auf demselben Rechner – geprüft,
     // bevor irgendeine Verbindung aufgebaut wird (zusätzlich zur Prüfung beim
-    // Laden der Konfiguration).
+    // Laden der Konfiguration). Die Anmeldung geht dann im Klartext, aber nur
+    // an diesen Rechner.
     if ($modus === 'keine' && !cs_smtp_lokal($host)) {
         throw new CsVersandFehler('konfig');
     }
+    // Ohne Anmeldung wird nie gesendet, zu keinem Host: Fehlt Benutzer oder
+    // Passwort, gibt es keine Verbindung (wie beim Laden der Konfiguration).
     $benutzer = $k['smtp_benutzer'];
     $passwort = $k['smtp_passwort'];
-    if ($benutzer !== '' && $passwort === '') {
+    if ($benutzer === '' || $passwort === '') {
         throw new CsVersandFehler('konfig');
     }
     if (strtolower($host) === 'smtp.gmail.com') {
@@ -1767,9 +1806,8 @@ function cs_smtp_senden(#[\SensitiveParameter] array $k, array $n): void
             cs_smtp_tls($verbindung, $methode);
             $faehigkeiten = cs_smtp_ehlo($verbindung, $ehloName);
         }
-        if ($benutzer !== '') {
-            cs_smtp_anmelden($verbindung, $faehigkeiten, $benutzer, $passwort);
-        }
+        // Anmeldung immer; bietet der Server kein Verfahren an: Abbruch vor MAIL FROM.
+        cs_smtp_anmelden($verbindung, $faehigkeiten, $benutzer, $passwort);
         cs_smtp_befehl($verbindung, 'MAIL FROM:<' . $k['absender'] . '>', [250], 'mail-from');
         cs_smtp_befehl($verbindung, 'RCPT TO:<' . $k['empfaenger'] . '>', [250, 251], 'rcpt-to');
         cs_smtp_befehl($verbindung, 'DATA', [354], 'data');
@@ -1809,7 +1847,11 @@ function cs_smtp_modus(array $k): string
     return (string) $k['smtp_verschluesselung'];
 }
 
-/** Testserver auf demselben Rechner (nur dorthin ist unverschlüsseltes SMTP erlaubt). */
+/**
+ * Testserver auf demselben Rechner (nur dorthin ist unverschlüsseltes SMTP
+ * erlaubt). Die Anmeldung braucht es auch dort: Ein solcher Testserver muss
+ * AUTH PLAIN oder LOGIN anbieten.
+ */
 function cs_smtp_lokal(string $host): bool
 {
     return in_array(strtolower($host), ['127.0.0.1', '::1', 'localhost'], true);
