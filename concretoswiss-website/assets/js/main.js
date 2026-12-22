@@ -1882,9 +1882,12 @@
       resultTitle.focus();
     };
 
+    // Zuerst den Fokus setzen, dann scrollen: Liegt der Fokus noch in der
+    // Kopfzeile (Klick auf «Anfrage»), gilt dort kein Abstand oben, und der
+    // Abschnitt landete unter der Kopfzeile.
     const goToForm = () => {
-      section.scrollIntoView({ block: 'start' });
       heading.focus({ preventScroll: true });
+      section.scrollIntoView({ block: 'start' });
     };
 
     const highlight = (el) => {

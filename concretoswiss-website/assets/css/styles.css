@@ -50,6 +50,36 @@ html {
   color-scheme: dark;
 }
 
+/* Liegt der Fokus in der klebenden Kopfzeile (Marke, Navigation, Menüknopf,
+   offenes Menü), gilt oben kein Abstand. Sonst hält der Browser das fokussierte
+   Element für verdeckt und schiebt die Seite nach oben, obwohl die Kopfzeile
+   immer zu sehen ist. Browser ohne :has() behalten den Abstand. */
+html:has(.site-header :focus) {
+  scroll-padding-top: 0;
+}
+
+/* Browser, die beim Sprung zu einem Anker (etwa Marke oder «Start») zuerst
+   scrollen und erst danach den Fokus setzen, wie es die HTML-Spezifikation
+   vorsieht (Chromium setzt ihn zuerst): Den oben entfallenen Abstand bekommt
+   das Sprungziel selbst, solange der Fokus noch in der Kopfzeile liegt. */
+html:has(.site-header :focus) :target {
+  scroll-margin-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 16px);
+}
+
+/* Bild ab und Leertaste blättern um die Fensterhöhe ohne die Abstände oben und
+   unten. Damit der Schritt mit Fokus in der Kopfzeile nicht grösser wird,
+   kommt der oben entfallene Abstand unten dazu, ausser bei offenem Menü. Liegt
+   der Fokus im offenen Menü, gilt auch unten kein Abstand: Die Leiste ist dann
+   verborgen, die Menülinks liegen in der Kopfzeile, und Tab verschöbe sonst
+   die Seite dahinter. */
+html:has(.site-header :focus):not(:has(.nav-menu[open])) {
+  scroll-padding-bottom: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 16px);
+}
+
+html:has(.nav-menu[open] :focus) {
+  scroll-padding-bottom: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -4376,6 +4406,11 @@ p.is-platzhalter > .platzhalter-marke,
   html.has-cta-leiste {
     --cta-leiste-h: 69px;
     scroll-padding-bottom: calc(var(--cta-leiste-h) + 12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Fokus in der Kopfzeile: dazu der oben entfallene Abstand (siehe oben) */
+  html.has-cta-leiste:has(.site-header :focus):not(:has(.nav-menu[open])) {
+    scroll-padding-bottom: calc(var(--cta-leiste-h) + 12px + env(safe-area-inset-bottom, 0px) + var(--header-h) + env(safe-area-inset-top, 0px) + 16px);
   }
 
   html.has-cta-leiste .site-footer {
