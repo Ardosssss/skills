@@ -3755,6 +3755,15 @@ html.is-viewer-open {
   overflow-wrap: anywhere;
 }
 
+/* Sehr schmale Handys: Bezeichnung über dem Wert, damit Werte wie @concretoswiss
+   die ganze Breite haben und nicht mitten im Wort umbrechen. */
+@media (max-width: 359px) {
+  .profile__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+}
+
 .profile__links {
   display: grid;
   margin: 0;
