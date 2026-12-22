@@ -30,8 +30,11 @@
  *    Sie, ob sie im Postfach concretoswiss@gmail.com ankommt. Kommt nichts an,
  *    setzen Sie 'aktiv' wieder auf false und sehen im PHP-Fehlerprotokoll des
  *    Hostings nach: anfrage.php schreibt dort nur die Phase und den
- *    SMTP-Antwortcode (zum Beispiel «Phase auth, SMTP-Code 535» = Anmeldung
- *    abgelehnt), nie Angaben aus dem Formular.
+ *    SMTP-Antwortcode (zum Beispiel «Versand fehlgeschlagen (Phase auth,
+ *    SMTP-Code 535)» = Anmeldung abgelehnt) sowie kurze Hinweise ohne Werte
+ *    (etwa fehlende oder ungültige Konfigurationsschlüssel, eine nicht
+ *    benutzbare oder beschädigte Sperrliste), nie Angaben aus dem Formular
+ *    oder IP-Adressen.
  *    Bleibt das Formular nach dem Einschalten beim E-Mail-Entwurf, fehlt dem
  *    Versand etwas (zum Beispiel das Passwort). Auch das steht im
  *    Fehlerprotokoll: «Versand bleibt ausgeschaltet: …».
@@ -88,7 +91,9 @@
  * übrigen PHP-Einstellungen genügen: upload_max_filesize mindestens so gross
  * wie 'max_datei_mb' (z. B. 8M) und post_max_size etwas grösser als
  * 'max_gesamt_mb' (z. B. 16M). Sind sie kleiner, meldet anfrage.php
- * automatisch die kleineren Werte an das Formular.
+ * automatisch die kleineren Werte an das Formular. Liegt upload_max_filesize
+ * unter 1M oder post_max_size unter 1M plus 64 KB (Reserve für die Angaben),
+ * meldet anfrage.php 0 Fotos, und das Formular bietet keine an.
  *
  *
  * Schutz vor Missbrauch (Sperre)
@@ -99,17 +104,25 @@
  * noch einmal zu versuchen, und einen E-Mail-Entwurf als Ersatzweg. Gezählt
  * werden nur Anfragen, die bis zum Versand kommen.
  * Für die Sperre legt anfrage.php im temporären Ordner des Servers einen
- * privaten Ordner mit der Sperrliste und einem geheimen Schlüssel an. Ist
+ * privaten Ordner an, mit der Sperrliste, einem geheimen Schlüssel und einer
+ * leeren Sperrdatei, über die sich gleichzeitige Aufrufe abstimmen. Ist
  * mindestens eine Grenze eingeschaltet und die Sperrliste nicht benutzbar
- * (kein privater Ordner, kein Schlüssel, Datei nicht zu öffnen oder nicht zu
- * sperren), bleibt der Versand ausgeschaltet: Das Formular öffnet den
- * E-Mail-Entwurf, und das Fehlerprotokoll meldet «Versand bleibt
- * ausgeschaltet: Sperrliste nicht benutzbar …». Sind beide Grenzen 0, gibt
- * es keine Begrenzung und keine Sperrliste.
+ * (kein privater Ordner, keine Sperrdatei oder kein Schlüssel), bleibt der
+ * Versand ausgeschaltet: Das Formular öffnet den E-Mail-Entwurf, und das
+ * Fehlerprotokoll meldet «Versand bleibt ausgeschaltet: Sperrliste nicht
+ * benutzbar …». Lässt sich die Liste beim Senden nicht schreiben, geht die
+ * Anfrage nicht hinaus; das Formular bietet den E-Mail-Entwurf an, und das
+ * Fehlerprotokoll meldet «Anfrage nicht gesendet: Sperrliste nicht
+ * benutzbar». Ist der Inhalt der Liste beschädigt, beginnt sie neu
+ * («Sperrliste beschaedigt, neu begonnen»). Sind beide Grenzen 0, gibt es
+ * keine Begrenzung und keine Sperrliste.
  * Einträge, die älter als eine Stunde sind, entfernt jeder Aufruf von
- * anfrage.php. Ist der Versand aus ('aktiv' false oder ausgeschaltet, weil
- * ihm etwas fehlt) oder sind beide Grenzen 0, löscht der nächste Aufruf die
- * Sperrliste samt Schlüssel.
+ * anfrage.php. Steht 'aktiv' nicht auf true oder sind beide Grenzen 0,
+ * löscht der nächste Aufruf die Sperrliste samt Schlüssel und Sperrdatei.
+ * Schaltet anfrage.php den Versand dagegen nur aus, weil ihm etwas fehlt
+ * (etwa das Passwort) oder weil sich diese Datei nicht auswerten lässt (etwa
+ * wegen eines Tippfehlers), bleiben Liste und Schlüssel erhalten; dann
+ * verschwinden nur die Einträge, die älter als eine Stunde sind.
  */
 
 return [

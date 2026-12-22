@@ -49,7 +49,8 @@ unset($konfigDatei, $kandidat);
  *
  * Schnittstelle (wird von assets/js/main.js genutzt):
  *   GET  anfrage.php?status=1 → 200 {"aktiv":…,"maxDateien":…,"maxDateiMb":…,"maxGesamtMb":…}
- *                               (maxDateien ist eine ganze Zahl ab 0; 0 = keine Fotos möglich)
+ *                               (ganze Zahlen ab 0; maxDateien 0 = keine Fotos möglich,
+ *                               dann haben die beiden MB-Werte keine Bedeutung)
  *   POST anfrage.php          → 200 {"ok":true}
  *                               422 {"ok":false,"fehler":…,"felder":{…}}
  *                               422 {"ok":false,"grund":"zu_schnell","fehler":…} (ohne «felder»)
@@ -71,12 +72,15 @@ unset($konfigDatei, $kandidat);
  * Methode, räumt die Datei die Sperrliste auf (siehe cs_sperre_aufraeumen).
  *
  * Datenschutz: Die Datei speichert keine Angaben aus dem Formular. Ins
- * Fehlerprotokoll kommen nur die Phase und der SMTP-Antwortcode, nie Namen,
- * Adressen, Telefonnummern, IP-Adressen oder Nachrichtentexte. Für die Sperre
- * werden nur HMAC-SHA256-Werte der IP-Kennung mit Zeitstempeln der letzten
- * Stunde gespeichert. Ältere Einträge entfernt jeder Aufruf dieser Datei; ist
- * der Versand aus oder sind beide Grenzen 0, löscht der nächste Aufruf die
- * Sperrliste samt Schlüssel.
+ * Fehlerprotokoll kommen nur die Phase und der SMTP-Antwortcode sowie kurze
+ * Hinweise ohne Werte (etwa fehlende oder ungültige Konfigurationsschlüssel,
+ * eine nicht benutzbare oder beschädigte Sperrliste), nie Angaben aus dem
+ * Formular oder IP-Adressen. Für die Sperre werden nur HMAC-SHA256-Werte der
+ * IP-Kennung mit Zeitstempeln der letzten Stunde gespeichert. Ältere Einträge
+ * entfernt jeder Aufruf dieser Datei. Schaltet die Konfiguration selbst den
+ * Versand aus ('aktiv' nicht true) oder sind beide Grenzen 0, löscht der
+ * nächste Aufruf die Sperrliste samt Schlüssel und Sperrdatei; ein Mangel
+ * (etwa ein fehlendes Passwort) löscht nichts.
  *
  * Technik: eine Datei, keine Bibliotheken, PHP 8.1 oder neuer, nur
  * Standardfunktionen (kein mbstring, fileinfo, curl oder intl). Für SMTP mit
@@ -190,10 +194,18 @@ final class CsVersandFehler extends RuntimeException
  * Übernimmt bekannte Schlüssel aus der privaten Datei (die ein Array zurückgibt).
  * Ungültige Werte werden protokolliert (nur der Schlüsselname) und schalten den
  * Versand vorsichtshalber aus.
+ * 'aktiv_eingestellt' hält fest, was die Konfiguration selbst für 'aktiv'
+ * vorgibt, bevor ein Mangel den Versand ausschaltet: true oder false (auch
+ * ohne Datei oder bei ungültigem Wert, dann gilt der Standard), null, wenn
+ * die Datei kein Array liefert (etwa Syntaxfehler oder halb hochgeladen), die
+ * Vorgabe also unbekannt ist. Nur danach richtet sich, ob
+ * cs_sperre_aufraeumen die Sperrliste ganz löscht. Der Schlüssel steht nicht
+ * im Standardblock und kann deshalb nicht aus der Datei kommen.
  */
 function cs_konfig_laden(array $standard, ?string $datei): array
 {
     $konfig = $standard;
+    $konfig['aktiv_eingestellt'] = $standard['aktiv'];
     if ($datei === null) {
         return $konfig;
     }
@@ -210,6 +222,7 @@ function cs_konfig_laden(array $standard, ?string $datei): array
     if (!is_array($werte)) {
         cs_log('Konfigurationsdatei liefert kein Array, Versand bleibt ausgeschaltet');
         $konfig['aktiv'] = false;
+        $konfig['aktiv_eingestellt'] = null; // Vorgabe unbekannt: ein Mangel, kein Ausschalten
         return $konfig;
     }
     $fehler = false;
@@ -232,6 +245,7 @@ function cs_konfig_laden(array $standard, ?string $datei): array
         }
         $konfig[$schluessel] = $normal;
     }
+    $konfig['aktiv_eingestellt'] = $konfig['aktiv'];
     if ($fehler) {
         $konfig['aktiv'] = false;
     }
@@ -245,7 +259,9 @@ function cs_konfig_laden(array $standard, ?string $datei): array
  * einem Fehler zu beenden. Dazu gehört die Sperrliste: Ist mindestens eine
  * Grenze eingeschaltet, muss sie benutzbar sein (fail-closed), sonst gäbe es
  * gar keine Begrenzung. Ins Protokoll kommt nur, was fehlt, nie ein Wert und
- * nie ein Pfad.
+ * nie ein Pfad. Ausgeschaltet wird nur 'aktiv'; 'aktiv_eingestellt' bleibt,
+ * damit ein Mangel nicht Sperrliste und Schlüssel löscht (siehe
+ * cs_sperre_aufraeumen).
  * Mit CS_ANFRAGE_TESTORDNER (nur Tests) wird nicht gesendet, also braucht es
  * dann keinen Versandweg, und diese Prüfung entfällt. Eine unbenutzbare
  * Sperrliste beendet dort erst den POST (503, siehe cs_sperre_beachten).
@@ -351,7 +367,8 @@ function cs_ausfuehren(array $k): void
     //    ($_POST und $_FILES bleiben leer). Zusätzlich gilt eine feste Obergrenze
     //    aus der Konfiguration (Fotos insgesamt + 1 MB für Text und Verpackung).
     //    Ein Inhalt in einem anderen Format (etwa text/plain) ist nicht zu gross,
-    //    sondern unvollständig: Er läuft weiter und endet bei den Angaben (422).
+    //    sondern unvollständig: Er läuft weiter und endet bei der Zeitfalle (422,
+    //    grund zu_schnell), weil «dauer» fehlt.
     $g = cs_grenzen($k);
     $laenge = cs_inhaltslaenge();
     $obergrenze = ($k['max_gesamt_mb'] + 1) * CS_MIB;
@@ -448,8 +465,11 @@ function cs_ausfuehren(array $k): void
  * PHP-Einstellungen des Servers zulassen (upload_max_filesize, post_max_size,
  * max_file_uploads, file_uploads). Ist file_uploads aus oder max_file_uploads
  * 0 oder kleiner, verwirft PHP jede Datei; dann sind es 0 Fotos, und das
- * Formular bietet keine an. Mit passenden Server-Einstellungen sind es genau
- * die konfigurierten Werte.
+ * Formular bietet keine an. Dasselbe gilt, wenn upload_max_filesize unter
+ * 1 MB liegt oder post_max_size nach Abzug der Reserve von 64 KB: Status und
+ * Meldungen nennen ganze MB, und aufgerundet nennten sie eine Grenze, die PHP
+ * gar nicht zulässt. Die MB-Werte sind dann 0 (abgerundet). Mit passenden
+ * Server-Einstellungen sind es genau die konfigurierten Werte.
  */
 function cs_grenzen(array $k): array
 {
@@ -459,14 +479,17 @@ function cs_grenzen(array $k): array
 
     $upload = cs_ini_bytes(ini_get('upload_max_filesize'));
     if ($upload > 0) {
-        $dateiMb = min($dateiMb, max(1, intdiv($upload, CS_MIB)));
+        $dateiMb = min($dateiMb, intdiv($upload, CS_MIB));
     }
     $post = cs_ini_bytes(ini_get('post_max_size'));
     if ($post > 0) {
         // 64 KB Reserve für Textfelder und die multipart-Verpackung
-        $gesamtMb = min($gesamtMb, max(1, intdiv(max(0, $post - 65536), CS_MIB)));
+        $gesamtMb = min($gesamtMb, intdiv(max(0, $post - 65536), CS_MIB));
     }
     $dateiMb = min($dateiMb, $gesamtMb);
+    if ($dateiMb < 1) {
+        $anzahl = 0; // weniger als 1 MB pro Foto oder insgesamt: keine Fotos
+    }
 
     $hochladen = ini_get('file_uploads');
     if ($hochladen === false || !filter_var($hochladen, FILTER_VALIDATE_BOOLEAN)) {
@@ -567,6 +590,21 @@ function cs_zu_schnell(array $post): bool
 // ===========================================================================
 // Sperre (Anfragen pro Stunde: je IP-Kennung und von allen zusammen)
 // ===========================================================================
+//
+// Alles liegt in einem privaten Ordner (0700, siehe cs_sperre_ordner), jede
+// Datei mit Rechten 0600 und einem festen Namen:
+// - sperre.lock     bleibt leer und dient nur der Dateisperre (flock). Sie
+//                   besteht, solange eine Grenze gilt; nur der Löschzweig
+//                   (cs_sperre_alles_loeschen) entfernt sie.
+// - anfragen.json   die Sperrliste. Fehlt sie, ist sie leer; eine leere Liste
+//                   wird gelöscht.
+// - schluessel.bin  der Zufallsschlüssel für den HMAC.
+// - <Name>.neu      Zwischendatei beim Schreiben: Sie wird ganz geschrieben
+//                   und dann per rename an ihren Platz gesetzt (atomar).
+// Lesen, Schreiben und Löschen der Liste sowie das Anlegen des Schlüssels
+// geschehen nur, solange sperre.lock exklusiv gesperrt ist (LOCK_EX). Einzige
+// Ausnahme ist der Löschzweig, wenn die Sperrdatei schon fehlt (siehe
+// cs_sperre_alles_loeschen).
 
 /** Ist mindestens eine der beiden Grenzen eingeschaltet? */
 function cs_sperre_an(array $k): bool
@@ -579,10 +617,11 @@ function cs_sperre_an(array $k): bool
  * Grenzen gelten unter derselben Dateisperre: höchstens 'sperre_pro_stunde'
  * Anfragen von derselben IP-Kennung und höchstens 'sperre_gesamt_pro_stunde'
  * Anfragen von allen zusammen (alle Einträge der Liste) in der letzten Stunde.
+ * Gezählt ist eine Anfrage erst, wenn die Liste mit ihr geschrieben ist.
  * Rückgabe: true = gesperrt, false = frei, null = Sperrliste nicht benutzbar
- * (kein privater Ordner, kein Schlüssel, Datei nicht zu öffnen oder nicht zu
- * sperren). Sind beide Grenzen 0, gibt es keine Begrenzung (false), und es
- * wird nichts gespeichert.
+ * (kein privater Ordner, Sperrdatei nicht zu öffnen oder zu sperren, kein
+ * Schlüssel, Liste nicht zu lesen oder nicht zu schreiben). Sind beide
+ * Grenzen 0, gibt es keine Begrenzung (false), und es wird nichts gespeichert.
  * Gespeichert werden nur HMAC-SHA256-Werte der IP-Kennung (mit einem einmalig
  * erzeugten Zufallsschlüssel) und die Zeitstempel der letzten Stunde – keine
  * IP-Adressen, keine Formularangaben. Ist nur die Gesamtgrenze eingeschaltet,
@@ -597,25 +636,33 @@ function cs_sperre(array $k, bool $zaehlen): ?bool
     $proAdresse = $k['sperre_pro_stunde'];
     $gesamt = $k['sperre_gesamt_pro_stunde'];
     $ordner = cs_sperre_ordner(true);
-    $schluessel = $ordner === null ? null : cs_sperre_schluessel($ordner);
-    $handle = $schluessel === null ? null : cs_sperre_datei_oeffnen($ordner, true);
-    if ($handle === null) {
+    $sperre = $ordner === null ? null : cs_sperre_sperren($ordner, true);
+    if ($sperre === null) {
         return null;
     }
     try {
+        $schluessel = cs_sperre_schluessel($ordner);
         $jetzt = time();
-        $liste = cs_sperre_lesen($handle, $jetzt);
+        $gelesen = $schluessel === null ? null : cs_sperre_lesen($ordner, $jetzt);
+        if ($gelesen === null) {
+            return null;
+        }
+        [$liste, $geaendert] = $gelesen;
         $kennung = $proAdresse > 0 ? hash_hmac('sha256', cs_ip_kennung(), $schluessel) : str_repeat('0', 64);
         $gesperrt = ($proAdresse > 0 && count($liste[$kennung] ?? []) >= $proAdresse)
             || ($gesamt > 0 && array_sum(array_map('count', $liste)) >= $gesamt);
         if (!$gesperrt && $zaehlen) {
             $liste[$kennung][] = $jetzt;
+            $geaendert = true;
         }
-        cs_sperre_ablegen($handle, $ordner, $liste);
+        // Lässt sich die Liste nicht schreiben, ist die Sperrliste nicht
+        // benutzbar (fail-closed): Sonst ginge die Anfrage ungezählt hinaus.
+        if ($geaendert && !cs_sperre_ablegen($ordner, $liste)) {
+            return null;
+        }
         return $gesperrt;
     } finally {
-        flock($handle, LOCK_UN);
-        fclose($handle);
+        cs_sperre_freigeben($sperre);
     }
 }
 
@@ -639,37 +686,43 @@ function cs_sperre_beachten(array $k, bool $zaehlen): void
 }
 
 /**
- * Lässt sich die Sperrliste benutzen? Legt dafür bei Bedarf Ordner, Schlüssel
- * und Datei an und prüft, ob sich die Datei sperren lässt (eine leer angelegte
- * Datei entfernt cs_sperre_aufraeumen gleich wieder). Läuft beim Laden der
- * Konfiguration (cs_konfig_versandbereit), daher ohne eigene Konstanten.
+ * Lässt sich die Sperrliste benutzen? Legt dafür bei Bedarf den privaten
+ * Ordner, die Sperrdatei und den Schlüssel an, sperrt die Sperrdatei und
+ * prüft, dass unter dem Namen der Liste (und ihrer Zwischendatei) nichts
+ * anderes als eine gewöhnliche Datei liegt. Die Liste selbst legt sie nicht
+ * an. Läuft beim Laden der Konfiguration (cs_konfig_versandbereit), daher
+ * ohne eigene Konstanten.
  */
 function cs_sperre_benutzbar(): bool
 {
     $ordner = cs_sperre_ordner(true);
-    if ($ordner === null || cs_sperre_schluessel($ordner) === null) {
+    $sperre = $ordner === null ? null : cs_sperre_sperren($ordner, true);
+    if ($sperre === null) {
         return false;
     }
-    $handle = cs_sperre_datei_oeffnen($ordner, true);
-    if ($handle === null) {
-        return false;
+    try {
+        $liste = $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
+        return cs_sperre_schluessel($ordner) !== null && cs_sperre_name_ok($liste) && cs_sperre_name_ok($liste . '.neu');
+    } finally {
+        cs_sperre_freigeben($sperre);
     }
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    return true;
 }
 
 /**
  * Räumt die Sperrliste bei jedem Aufruf dieser Datei auf, gleich mit welcher
  * Methode und mit welcher Antwort, aber nur, wenn der private Ordner schon
  * besteht (angelegt wird er dafür nicht):
- * - Versand aus (auch wenn cs_konfig_versandbereit ihn ausgeschaltet hat)
- *   oder beide Grenzen 0: Sperrliste und Schlüssel löschen, den leeren Ordner
- *   entfernen.
- * - sonst: Einträge, die älter als eine Stunde sind, unter Dateisperre
- *   entfernen; ist die Liste danach leer, wird die Datei gelöscht.
+ * - Versand in der Konfiguration selbst ausgeschaltet ('aktiv_eingestellt'
+ *   false, siehe cs_konfig_laden) oder beide Grenzen 0: Löschzweig, siehe
+ *   cs_sperre_alles_loeschen.
+ * - sonst, auch wenn der Versand nur wegen eines Mangels aus ist (etwa ein
+ *   fehlendes Passwort, eine nicht benutzbare Sperrliste oder eine
+ *   Konfigurationsdatei ohne Array): unter der Sperre nur Einträge entfernen,
+ *   die älter als eine Stunde sind; ist die Liste danach leer, wird die Datei
+ *   gelöscht. Schlüssel und Sperrdatei bleiben. Fehlt die Liste oder lässt
+ *   sie sich nicht sperren, lesen oder schreiben, bleibt alles, wie es ist.
  * Es gelten dieselben Schutzprüfungen wie bei der Sperre: keinem Symlink
- * folgen, nur der eigene Ordner mit 0700, nur die zwei eigenen Dateinamen.
+ * folgen, nur der eigene Ordner mit 0700, nur die eigenen festen Dateinamen.
  * Fehler bleiben still, höchstens ein Protokolleintrag ohne Pfad.
  */
 function cs_sperre_aufraeumen(array $k): void
@@ -678,27 +731,59 @@ function cs_sperre_aufraeumen(array $k): void
     if ($ordner === null) {
         return;
     }
-    if ($k['aktiv'] !== true || !cs_sperre_an($k)) {
-        $ok = cs_sperre_loeschen($ordner . DIRECTORY_SEPARATOR . 'anfragen.json');
-        $ok = cs_sperre_loeschen($ordner . DIRECTORY_SEPARATOR . 'schluessel.bin') && $ok;
-        if ($ok && !@rmdir($ordner)) {
-            clearstatcache(true, $ordner);
-            $ok = !@is_dir($ordner); // eine gleichzeitige Anfrage war schneller
-        }
-        if (!$ok) {
-            cs_log('Sperrliste konnte nicht ganz geloescht werden');
-        }
+    if (($k['aktiv_eingestellt'] ?? null) === false || !cs_sperre_an($k)) {
+        cs_sperre_alles_loeschen($ordner);
         return;
     }
-    $handle = cs_sperre_datei_oeffnen($ordner, false);
-    if ($handle === null) {
-        return; // keine Sperrliste vorhanden (oder nicht benutzbar): nichts aufzuräumen
+    $liste = $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
+    clearstatcache(true, $liste);
+    if (@lstat($liste) === false) {
+        return; // keine Liste: nichts aufzuräumen, keine Sperre nötig
+    }
+    $sperre = cs_sperre_sperren($ordner, true);
+    if ($sperre === null) {
+        return;
     }
     try {
-        cs_sperre_ablegen($handle, $ordner, cs_sperre_lesen($handle, time()));
+        $gelesen = cs_sperre_lesen($ordner, time());
+        if ($gelesen !== null && $gelesen[1]) {
+            cs_sperre_ablegen($ordner, $gelesen[0]);
+        }
     } finally {
-        flock($handle, LOCK_UN);
-        fclose($handle);
+        cs_sperre_freigeben($sperre);
+    }
+}
+
+/**
+ * Löschzweig von cs_sperre_aufraeumen: löscht Liste, Schlüssel, die
+ * Zwischendateien und zuletzt die Sperrdatei, dann den leeren Ordner. Er läuft
+ * nur, wenn die Konfiguration den Versand ausschaltet oder keine Grenze gilt;
+ * dann schreibt keine Anfrage mehr in die Liste. Besteht die Sperrdatei, wird
+ * unter ihrer Sperre gelöscht (falls eine Anfrage noch mit der vorherigen
+ * Konfiguration läuft); angelegt wird sie dafür nicht, sonst legten
+ * gleichzeitige Aufrufe sie einander immer wieder neu an. Einem Symlink wird
+ * nie gefolgt, er bleibt stehen; dann bleibt auch der Ordner, und es gibt
+ * einen Protokolleintrag ohne Pfad.
+ */
+function cs_sperre_alles_loeschen(string $ordner): void
+{
+    $sperre = cs_sperre_sperren($ordner, false);
+    $ok = true;
+    try {
+        foreach (['anfragen.json', 'anfragen.json.neu', 'schluessel.bin', 'schluessel.bin.neu', 'sperre.lock'] as $name) {
+            $ok = cs_sperre_loeschen($ordner . DIRECTORY_SEPARATOR . $name) && $ok;
+        }
+    } finally {
+        if ($sperre !== null) {
+            cs_sperre_freigeben($sperre);
+        }
+    }
+    if ($ok && !@rmdir($ordner)) {
+        clearstatcache(true, $ordner);
+        $ok = !@is_dir($ordner); // eine gleichzeitige Anfrage war schneller
+    }
+    if (!$ok) {
+        cs_log('Sperrliste konnte nicht ganz geloescht werden');
     }
 }
 
@@ -748,97 +833,153 @@ function cs_sperre_ordner(bool $anlegen = true): ?string
     return @is_writable($ordner) ? $ordner : null;
 }
 
-/** Zufallsschlüssel für den HMAC: einmal mit random_bytes erzeugt, Rechte 0600. */
-function cs_sperre_schluessel(string $ordner): ?string
+/**
+ * Öffnet die Sperrdatei sperre.lock im privaten Ordner und sperrt sie
+ * exklusiv (flock mit LOCK_EX; wartet, bis eine gleichzeitige Anfrage sie
+ * freigibt). Einem Symlink wird nie gefolgt: Angelegt wird nur mit 'x'
+ * (O_EXCL), und nach dem Sperren muss der Name noch auf dieselbe gewöhnliche
+ * Datei zeigen (dev/ino). Wurde sie gelöscht, während hier auf die Sperre
+ * gewartet wurde (Löschzweig), oder gleichzeitig angelegt, wird neu geöffnet,
+ * höchstens fünfmal; mit $anlegen wird dabei auch der private Ordner neu
+ * angelegt, falls ihn der Löschzweig eben entfernt hat.
+ * @return resource|null gesperrter Handle (freigeben mit cs_sperre_freigeben);
+ *                       null, wenn sich die Datei nicht öffnen oder sperren
+ *                       lässt oder wenn sie fehlt und $anlegen false ist
+ */
+function cs_sperre_sperren(string $ordner, bool $anlegen)
 {
-    $pfad = $ordner . DIRECTORY_SEPARATOR . 'schluessel.bin';
-    if (@is_link($pfad)) {
-        return null;
-    }
-    if (!@is_file($pfad)) {
-        $alteMaske = umask(0077);
-        $handle = @fopen($pfad, 'xb');
-        umask($alteMaske);
-        if ($handle !== false) {
-            $neu = random_bytes(32);
-            $ok = fwrite($handle, $neu) === 32;
-            fclose($handle);
-            @chmod($pfad, 0600);
-            if ($ok) {
-                return $neu;
-            }
-            @unlink($pfad);
-            return null;
-        }
-    }
-    // Die Datei besteht schon (oder wird gerade von einer gleichzeitigen Anfrage geschrieben).
+    $pfad = $ordner . DIRECTORY_SEPARATOR . 'sperre.lock';
     for ($versuch = 0; $versuch < 5; $versuch++) {
         clearstatcache(true, $pfad);
-        $inhalt = @file_get_contents($pfad);
-        if (is_string($inhalt) && strlen($inhalt) === 32) {
-            $rechte = @fileperms($pfad);
-            if ($rechte === false || (($rechte & 0077) !== 0 && !@chmod($pfad, 0600))) {
+        $name = @lstat($pfad);
+        if ($name === false) {
+            if (!$anlegen) {
                 return null;
             }
-            return $inhalt;
+            $alteMaske = umask(0077);
+            $handle = @fopen($pfad, 'xb');
+            umask($alteMaske);
+        } elseif (($name['mode'] & 0170000) === 0100000) {
+            $handle = @fopen($pfad, 'r+b');
+        } else {
+            return null; // Symlink, Ordner o. Ä.
         }
-        usleep(20000);
-    }
-    return null;
-}
-
-/**
- * Öffnet die Sperrliste anfragen.json im privaten Ordner und sperrt sie
- * exklusiv; einem Symlink wird nie gefolgt. Hat eine gleichzeitige Anfrage die
- * Datei gelöscht, während hier auf die Sperre gewartet wurde, gehört der
- * Handle zu einer Datei ohne Namen; dann wird neu geöffnet.
- * @return resource|null gesperrter Handle; null, wenn die Datei fehlt
- *                       ($anlegen = false) oder sich nicht öffnen oder
- *                       sperren lässt
- */
-function cs_sperre_datei_oeffnen(string $ordner, bool $anlegen)
-{
-    $datei = $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
-    for ($versuch = 0; $versuch < 3; $versuch++) {
-        clearstatcache(true, $datei);
-        if (@is_link($datei)) {
-            return null;
-        }
-        $alteMaske = umask(0077);
-        $handle = @fopen($datei, $anlegen ? 'c+b' : 'r+b');
-        umask($alteMaske);
         if ($handle === false) {
-            return null;
+            // Eben gleichzeitig angelegt oder gelöscht, vielleicht samt Ordner
+            // (Löschzweig einer Anfrage mit vorheriger Konfiguration): noch einmal.
+            if ($anlegen && cs_sperre_ordner(true) !== $ordner) {
+                return null;
+            }
+            continue;
         }
         if (!@flock($handle, LOCK_EX)) {
             fclose($handle);
             return null;
         }
-        clearstatcache(true, $datei);
+        clearstatcache(true, $pfad);
         $offen = @fstat($handle);
-        $name = @lstat($datei);
-        if (is_array($offen) && is_array($name) && $offen['dev'] === $name['dev'] && $offen['ino'] === $name['ino']) {
-            return $handle;
+        $name = @lstat($pfad);
+        if (is_array($offen) && is_array($name) && $offen['dev'] === $name['dev'] && $offen['ino'] === $name['ino']
+            && ($offen['mode'] & 0170000) === 0100000) {
+            if (($offen['mode'] & 0077) === 0 || @chmod($pfad, 0600)) {
+                return $handle;
+            }
+            cs_sperre_freigeben($handle);
+            return null;
         }
-        flock($handle, LOCK_UN);
-        fclose($handle);
+        cs_sperre_freigeben($handle);
     }
     return null;
 }
 
-/**
- * Liest die gesperrte Liste und behält nur gültige Einträge der letzten
- * Stunde (Schlüssel aus 64 Hex-Zeichen, Zeitstempel als ganze Zahlen).
- * @param resource $handle
- * @return array<string, list<int>>
- */
-function cs_sperre_lesen($handle, int $jetzt): array
+/** @param resource $sperre Handle aus cs_sperre_sperren */
+function cs_sperre_freigeben($sperre): void
 {
-    rewind($handle);
-    $inhalt = stream_get_contents($handle);
-    $liste = (is_string($inhalt) && $inhalt !== '') ? json_decode($inhalt, true) : [];
+    flock($sperre, LOCK_UN);
+    fclose($sperre);
+}
+
+/**
+ * Zufallsschlüssel für den HMAC (32 Bytes, Rechte 0600). Nur unter der Sperre
+ * aufrufen: Fehlt er, wird er hier einmalig mit random_bytes erzeugt und atomar
+ * abgelegt. Hat die Datei nicht genau 32 Bytes (etwa nach einem Absturz einer
+ * älteren Fassung), wird sie ersetzt (Protokolleintrag ohne Werte); bisherige
+ * Einträge zählen dann nur noch für die Gesamtgrenze. Ein Symlink oder Ordner
+ * unter dem Namen, eine nicht lesbare Datei oder Rechte, die sich nicht auf
+ * 0600 setzen lassen, machen die Sperrliste unbenutzbar (null).
+ */
+function cs_sperre_schluessel(string $ordner): ?string
+{
+    $pfad = $ordner . DIRECTORY_SEPARATOR . 'schluessel.bin';
+    clearstatcache(true, $pfad);
+    $name = @lstat($pfad);
+    if ($name !== false) {
+        if (($name['mode'] & 0170000) !== 0100000) {
+            return null;
+        }
+        $inhalt = @file_get_contents($pfad, false, null, 0, 33);
+        if (!is_string($inhalt)) {
+            return null;
+        }
+        if (strlen($inhalt) === 32) {
+            if (($name['mode'] & 0077) !== 0 && !@chmod($pfad, 0600)) {
+                return null;
+            }
+            return $inhalt;
+        }
+        cs_log('Schluessel der Sperrliste ungueltig, neu erzeugt');
+    }
+    try {
+        $neu = random_bytes(32);
+    } catch (Throwable) {
+        return null;
+    }
+    return cs_sperre_schreiben($pfad, $neu) ? $neu : null;
+}
+
+/**
+ * Liest die Sperrliste (nur unter der Sperre aufrufen) und behält nur gültige
+ * Einträge der letzten Stunde (Schlüssel aus 64 Hex-Zeichen, Zeitstempel als
+ * ganze Zahlen). Fehlt die Datei, ist die Liste leer. Lässt sich ein nicht
+ * leerer Inhalt nicht als JSON-Objekt lesen (etwa abgeschnitten), beginnt die
+ * Liste neu; das kommt ohne Werte ins Protokoll.
+ * @return array{0: array<string, list<int>>, 1: bool}|null die Liste und ob sie
+ *         zurückgeschrieben (oder gelöscht) werden muss; null, wenn unter dem
+ *         Namen etwas anderes als eine gewöhnliche Datei liegt oder sie sich
+ *         nicht lesen lässt
+ */
+function cs_sperre_lesen(string $ordner, int $jetzt): ?array
+{
+    $datei = $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
+    clearstatcache(true, $datei);
+    $name = @lstat($datei);
+    if ($name === false) {
+        return [[], false];
+    }
+    if (($name['mode'] & 0170000) !== 0100000) {
+        return null; // Symlink, Ordner o. Ä.: nie folgen
+    }
+    $handle = @fopen($datei, 'rb');
+    if ($handle === false) {
+        return null;
+    }
+    $offen = @fstat($handle);
+    $inhalt = (is_array($offen) && $offen['dev'] === $name['dev'] && $offen['ino'] === $name['ino'])
+        ? @stream_get_contents($handle) : false;
+    fclose($handle);
+    if (!is_string($inhalt)) {
+        return null;
+    }
+    if ($inhalt === '') {
+        return [[], true]; // leere Datei (etwa aus einer älteren Fassung): löschen
+    }
+    $daten = json_decode($inhalt, true);
+    if (!is_array($daten) || ($daten !== [] && array_is_list($daten))) {
+        cs_log('Sperrliste beschaedigt, neu begonnen');
+        return [[], true];
+    }
     $aktuell = [];
-    foreach (is_array($liste) ? $liste : [] as $wert => $zeiten) {
+    foreach ($daten as $wert => $zeiten) {
         if (!is_string($wert) || preg_match('/^[0-9a-f]{64}$/', $wert) !== 1 || !is_array($zeiten)) {
             continue;
         }
@@ -847,33 +988,68 @@ function cs_sperre_lesen($handle, int $jetzt): array
             $aktuell[$wert] = $gueltig;
         }
     }
-    return $aktuell;
+    return [$aktuell, $aktuell === [] || $aktuell !== $daten];
 }
 
 /**
- * Schreibt die Liste in die noch gesperrte Datei zurück. Eine leere Liste
- * bleibt nicht liegen: Dann wird die Datei gelöscht.
- * @param resource $handle
+ * Schreibt die Liste zurück (nur unter der Sperre aufrufen). Eine leere Liste
+ * bleibt nicht liegen: Dann wird die Datei gelöscht. Rückgabe: false, wenn
+ * das nicht gelingt; die alte Liste bleibt dann unverändert.
  */
-function cs_sperre_ablegen($handle, string $ordner, array $liste): void
+function cs_sperre_ablegen(string $ordner, array $liste): bool
 {
+    $datei = $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
     if ($liste === []) {
-        cs_sperre_loeschen($ordner . DIRECTORY_SEPARATOR . 'anfragen.json');
-        return;
+        return cs_sperre_loeschen($datei);
     }
     $json = json_encode($liste, JSON_UNESCAPED_SLASHES);
-    if (is_string($json)) {
-        ftruncate($handle, 0);
-        rewind($handle);
-        fwrite($handle, $json);
-        fflush($handle);
-    }
+    return is_string($json) && cs_sperre_schreiben($datei, $json);
 }
 
 /**
- * Löscht eine der beiden Dateien im privaten Ordner. Einem Symlink wird nie
- * gefolgt, er bleibt stehen. Rückgabe: true, wenn danach nichts mehr unter
- * dem Namen liegt (auch wenn eine gleichzeitige Anfrage schneller war).
+ * Schreibt eine eigene Datei atomar (nur unter der Sperre aufrufen): zuerst
+ * ganz in «<Name>.neu», angelegt mit 'x' (O_EXCL, also nie über einen
+ * Symlink) und Rechten 0600, dann per rename an ihren Platz. Jeder Schritt
+ * wird geprüft; scheitert einer, wird die Zwischendatei entfernt, und die
+ * bisherige Datei bleibt, wie sie war.
+ */
+function cs_sperre_schreiben(string $pfad, string $inhalt): bool
+{
+    $neu = $pfad . '.neu';
+    if (!cs_sperre_loeschen($neu)) { // Rest eines Abbruchs; ein Symlink bleibt stehen
+        return false;
+    }
+    $alteMaske = umask(0077);
+    $handle = @fopen($neu, 'xb');
+    umask($alteMaske);
+    if ($handle === false) {
+        return false;
+    }
+    $ok = @fwrite($handle, $inhalt) === strlen($inhalt) && @fflush($handle);
+    if ($ok && function_exists('fsync')) {
+        $ok = @fsync($handle);
+    }
+    $ok = @fclose($handle) && $ok;
+    $ok = $ok && @chmod($neu, 0600) && @rename($neu, $pfad);
+    if (!$ok) {
+        cs_sperre_loeschen($neu);
+    }
+    return $ok;
+}
+
+/** Liegt unter dem Namen nichts oder eine gewöhnliche Datei (kein Symlink, kein Ordner)? */
+function cs_sperre_name_ok(string $pfad): bool
+{
+    clearstatcache(true, $pfad);
+    $name = @lstat($pfad);
+    return $name === false || ($name['mode'] & 0170000) === 0100000;
+}
+
+/**
+ * Löscht eine der eigenen Dateien im privaten Ordner, aber nur eine
+ * gewöhnliche Datei: Einem Symlink wird nie gefolgt, er bleibt stehen, ebenso
+ * ein Ordner. Rückgabe: true, wenn danach nichts mehr unter dem Namen liegt
+ * (auch wenn eine gleichzeitige Anfrage schneller war).
  */
 function cs_sperre_loeschen(string $pfad): bool
 {
@@ -1817,8 +1993,12 @@ function cs_html_senden(int $status, string $titel, string $text, array $felder 
     exit;
 }
 
+/** Meldung zu grossen Fotos; sind gar keine Fotos möglich, sagt sie das, statt Grössen zu nennen. */
 function cs_text_groesse(string $schluessel, array $g): string
 {
+    if ($g['dateien'] < 1) {
+        return cs_text_anzahl(0);
+    }
     return sprintf(CS_TEXT[$schluessel], $g['datei_mb'], $g['gesamt_mb']);
 }
 
