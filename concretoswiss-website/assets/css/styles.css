@@ -2204,12 +2204,30 @@ html:not(.js) [data-copy-draft] {
   grid-area: intro;
 }
 
-.request-form {
+.request-form,
+.request__ohne-skript {
   grid-area: form;
 }
 
 .contact-card {
   grid-area: card;
+}
+
+/* Ohne Skript bleibt das Formular verborgen: Es hat keine Aktion, denn ein
+   mailto-Ziel gilt unter https als unsicher. An seiner Stelle steht der
+   Hinweis mit der E-Mail-Adresse, und der Satz zum E-Mail-Entwurf entfällt. */
+html.js .request__ohne-skript,
+html:not(.js) .request-form,
+html:not(.js) .request__intro [data-modus] {
+  display: none;
+}
+
+.request__ohne-skript a {
+  font-weight: 700;
+  color: var(--c-text);
+  text-decoration-color: var(--c-steel-dim);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 960px) {
@@ -2224,7 +2242,8 @@ html:not(.js) [data-copy-draft] {
   }
 }
 
-.request-form {
+.request-form,
+.request__ohne-skript {
   --cs: 18px;
   padding: clamp(20px, 5vw, 36px);
   background: var(--c-surface);
