@@ -1510,7 +1510,7 @@
     });
 
     // Wert eines Felds, für den eine Meldung des Servers gilt. Fotos: Namen und
-    // Grössen; jede neue Auswahl im Dateidialog zählt als neuer Wert.
+    // Grössen; jedes Öffnen des Dateidialogs zählt als neuer Wert.
     const fieldValue = {
       leistung: (data) => data.services.join('\n'),
       projektort: (data) => data.place,
@@ -1676,6 +1676,14 @@
       photoPicks += 1;
       renderPhotos();
     });
+    // Jedes Öffnen des Dateidialogs zählt als neue Auswahl («click» kommt auch
+    // beim Klick aufs Label und mit der Tastatur). Wählt man dieselben Fotos
+    // erneut, meldet der Browser nur «cancel»; auch dann gilt eine Meldung des
+    // Servers zur alten Auswahl nicht mehr, geprüft wird beim Schliessen.
+    photoInput.addEventListener('click', () => {
+      photoPicks += 1;
+    });
+    photoInput.addEventListener('cancel', revalidate);
     photoClear.addEventListener('click', () => {
       photoInput.value = '';
       renderPhotos();
