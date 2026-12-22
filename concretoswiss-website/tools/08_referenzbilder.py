@@ -36,7 +36,12 @@ import warnings
 from datetime import date
 from pathlib import Path
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+try:
+    from PIL import Image, ImageOps, UnidentifiedImageError
+except ImportError as fehler:          # dieselbe Meldung wie in tools/09_fotoplatz.py
+    if getattr(fehler, 'name', '') == 'PIL' or 'PIL' in str(fehler):
+        sys.exit('Fehler: Das Paket Pillow fehlt. Installieren mit: python3 -m pip install Pillow')
+    raise
 
 HINTERGRUND = (0x16, 0x15, 0x15)          # --c-bg der Website
 GROESSEN = ((1600, 1200), (800, 600))
