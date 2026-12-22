@@ -2334,14 +2334,18 @@
     });
   }
 
-  /* Anfrage-Leiste unter 720 px: erscheint nach dem Einstieg und
-     verschwindet beim Anfrageformular, bei offenem Menü und solange
-     ein Eingabefeld den Fokus hat (Bildschirmtastatur). */
+  /* Anfrage-Leiste unter 720 px: erscheint, sobald der Einstieg (der erste
+     Abschnitt im main) ganz unter der Kopfzeile liegt, und verschwindet beim
+     Anfrageformular, bei offenem Menü und solange ein Eingabefeld den Fokus
+     hat (Bildschirmtastatur). Fehlt der Einstieg, gilt 60 % der Fensterhöhe. */
   function initCtaBar() {
     const bar = $('[data-cta-leiste]');
     if (!bar) return;
     const narrow = window.matchMedia('(max-width: 719px)');
     const header = $('.site-header');
+    // Der Einstieg wächst etwa mit aufgeklappten Leistungen: Seine Lage wird
+    // darum bei jedem Scrollen und jeder Grössenänderung neu gemessen.
+    const intro = $('main > .hero, main > .page-hero');
     // Abschnitt mit dem Anfrageformular, nur über das Formular gesucht: Auf
     // datenschutz.html trägt eine Überschrift ebenfalls die id «anfrage».
     const form = $('[data-request-form]');
@@ -2353,7 +2357,9 @@
     const update = () => {
       frame = 0;
       const menuOpen = Boolean(header && header.classList.contains('is-menu-open'));
-      const past = window.scrollY > window.innerHeight * 0.6;
+      const past = intro && header
+        ? intro.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom
+        : window.scrollY > window.innerHeight * 0.6;
       bar.classList.toggle('is-sichtbar', narrow.matches && past && !requestInView && !typing && !menuOpen);
     };
     const schedule = () => {
@@ -2387,6 +2393,7 @@
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    if (intro && 'ResizeObserver' in window) new ResizeObserver(schedule).observe(intro, { box: 'border-box' });
     const menu = header && $('[data-nav]', header);
     if (menu) menu.addEventListener('toggle', schedule);
     if (header && 'MutationObserver' in window) {
