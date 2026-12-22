@@ -136,10 +136,10 @@
  * Formular bietet den E-Mail-Entwurf an, und das Fehlerprotokoll meldet
  * «Anfrage nicht gesendet: Sperrliste nicht benutzbar». Ist der Inhalt der
  * Liste beschädigt, beginnt sie neu («Sperrliste beschaedigt, neu
- * begonnen»). Ab 4 MB beginnt die Liste ebenfalls neu (Protokoll «Sperrliste
- * zu gross, neu begonnen»); ohne Gesamtgrenze (0) kann das bei sehr vielen
- * Absendern geschehen. Sind beide Grenzen 0, gibt es keine Begrenzung und
- * keine Sperrliste.
+ * begonnen»). Wird die Liste grösser als 4 MB, beginnt sie ebenfalls neu
+ * (Protokoll «Sperrliste zu gross, neu begonnen»); ohne Gesamtgrenze (0) kann
+ * das bei sehr vielen Absendern geschehen. Sind beide Grenzen 0, gibt es
+ * keine Begrenzung und keine Sperrliste.
  * Einträge, die älter als eine Stunde sind, entfernt jeder Aufruf von
  * anfrage.php. Steht 'aktiv' nicht auf true oder sind beide Grenzen 0,
  * löscht der nächste Aufruf die Sperrliste samt Schlüssel und Sperrdatei.
@@ -198,8 +198,9 @@ return [
     // dann die Zahl erhöhen oder 0 setzen. Steht nur diese Grenze auf 0, bildet
     // anfrage.php keinen Wert aus der IP-Adresse mehr und speichert nur die
     // Zeitpunkte aller Anfragen. Dann den Satz zum Prüfwert in Abschnitt 5 der
-    // Datenschutzerklärung anpassen, wie es docs/LIVEGANG.md in Schritt 6
-    // beschreibt, und den Stand nachführen.
+    // Datenschutzerklärung anpassen, wie es docs/LIVEGANG.md im Abschnitt
+    // «Formular-Versand über die Website einschalten», Schritt 6, beschreibt,
+    // und den Stand nachführen.
     // Ist diese oder die folgende Grenze eingeschaltet und die Sperrliste nicht
     // benutzbar, bleibt der Versand ausgeschaltet (siehe «Schutz vor
     // Missbrauch» oben).
@@ -208,7 +209,7 @@ return [
     // Höchstens so viele Anfragen pro Stunde von allen Adressen zusammen (0 bis
     // 10000; 0 schaltet diese Grenze aus). Sie bremst auch Angreifer mit
     // vielen Adressen. Ohne sie (0) kann die Sperrliste bei sehr vielen
-    // Absendern 4 MB erreichen und beginnt dann neu (siehe «Schutz vor
-    // Missbrauch» oben). Sind beide Grenzen 0, gibt es keine Begrenzung.
+    // Absendern grösser als 4 MB werden und beginnt dann neu (siehe «Schutz
+    // vor Missbrauch» oben). Sind beide Grenzen 0, gibt es keine Begrenzung.
     'sperre_gesamt_pro_stunde' => 30,
 ];
