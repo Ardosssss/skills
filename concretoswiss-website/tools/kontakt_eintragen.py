@@ -1710,19 +1710,28 @@ def main(argv=None):
             print()
 
     breite = max(len(p.name) for p, *_ in ergebnisse)
+    # Seiten ohne Stellen: genannt werden die Arten, um die es in diesem Lauf geht
+    arten = [NAMEN[art] for art in ('telefon', 'whatsapp')
+             if art in nummern or (art == 'whatsapp' and args.ohne_whatsapp)]
+    keine = 'keine ' + '- und '.join(arten) + '-Stellen'        # «keine Telefon- und WhatsApp-Stellen»
     print('Zusammenfassung' + ('' if args.schreiben else ' (Probelauf, nichts geschrieben)') + ':')
     for p, _, alt, neu, b in ergebnisse:
         neu_teile, aktuell = bericht_text(b, auftrag)
-        if neu_teile:
-            text = '; '.join(neu_teile) + (f' (schon aktuell: {"; ".join(aktuell)})' if aktuell else '')
-        elif aktuell:
-            text = 'bereits aktuell: ' + '; '.join(aktuell)
-        elif auftrag.nummern:
-            text = 'keine Kontakt-Stellen'
-        elif p.name in wa_reste:        # ohne Nummern-Option geht es nur um WhatsApp
-            text = 'keine WhatsApp-Platzhalter, aber WhatsApp-Stellen (siehe Warnungen)'
+        rest = ''                       # nach --ohne-whatsapp noch WhatsApp auf der Seite
+        if p.name in wa_reste:
+            rest = ('noch WhatsApp-Stellen ausserhalb von Platzhaltern (siehe Warnungen)'
+                    if b['entfernt'] or b['entfernt_frei'] else
+                    'keine WhatsApp-Platzhalter, aber WhatsApp-Stellen (siehe Warnungen)')
+        if neu_teile or aktuell:
+            if neu_teile:
+                text = '; '.join(neu_teile) + (f' (schon aktuell: {"; ".join(aktuell)})' if aktuell else '')
+            else:
+                text = 'bereits aktuell: ' + '; '.join(aktuell)
+            text += '; ' + rest if rest else ''
+        elif rest:
+            text = ('keine Telefon-Stellen und ' if 'telefon' in nummern else '') + rest
         else:
-            text = 'keine WhatsApp-Stellen'
+            text = keine
         print(f'  {p.name:<{breite}}  {text}')
     if uebrige:
         print('Weitere offene Platzhalter (nicht Teil dieses Werkzeugs): '
