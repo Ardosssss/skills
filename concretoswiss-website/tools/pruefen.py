@@ -35,8 +35,9 @@ Geprüft wird:
   11  Hochladen: .htaccess (Sperren, Syntax, noindex) und Dateien, die nicht auf den
       Server gehören; dazu die Content-Security-Policy der .htaccess, auch die
       auskommentierte Beispielzeile: Ihre Hashes ('sha256-…') müssen zu den Inline-Skripten
-      der Seiten passen (fehlt einer: FEHLER bei einer aktiven CSP, sonst WARNUNG mit dem
-      richtigen Hash)
+      der Seiten passen. Fehlt einer: WARNUNG mit dem richtigen Hash, solange die Zeile
+      auskommentiert ist oder als Content-Security-Policy-Report-Only nur meldet; FEHLER,
+      sobald sie als Content-Security-Policy blockiert
 
 Stile und Skripte sind alle *.css unter assets/css und alle *.js unter assets/js, auch in
 Unterordnern, dazu jede lokale Datei, die eine Seite mit <link rel="stylesheet"> oder
@@ -486,6 +487,13 @@ class DomParser(HTMLParser):
             self.stapel.append(knoten)
 
     def handle_endtag(self, tag):
+        if tag == 'br':         # </br> setzt der Browser als <br> ein, in SVG und MathML als Ausbruch
+            self._implizit_schliessen('br')
+            eltern = self.stapel[-1]
+            knoten = Knoten('br', {}, eltern, self.getpos()[0])
+            eltern.kinder.append(knoten)
+            self.elemente.append(knoten)
+            return
         if tag in LEERE_ELEMENTE or tag in ('body', 'html'):
             return      # </body> und </html> schliessen im Browser nichts («Whats</body>App»)
         for i in range(len(self.stapel) - 1, 0, -1):
@@ -3154,18 +3162,43 @@ def pruefe_hochladen(ctx):
 
 
 # Content-Security-Policy (CSP) in der .htaccess: Erlaubt sie die Inline-Skripte der Seiten?
-# JavaScript-Typen, bei denen der Browser ein <script> ausführt (HTML-Standard: «JavaScript MIME
-# type essence match», ohne Zusätze wie «; charset=…»); dazu type="module" und ein fehlendes oder
-# leeres type. Alles andere (etwa application/ld+json) ist ein Datenblock und läuft nie.
+# Der Browser prüft ein <script> gegen die CSP, wenn er es ausführen würde: bei einem fehlenden
+# oder leeren type, bei einem JavaScript-Typ aus JS_MIME_TYPEN (HTML-Standard: «JavaScript MIME
+# type essence match», ohne Zusätze wie «; charset=…») und bei den Typen in SKRIPT_TYPEN_SONST.
+# Alles andere (etwa application/ld+json) ist ein Datenblock: nie ausgeführt, nie geprüft.
 JS_MIME_TYPEN = frozenset((
     'application/ecmascript', 'application/javascript', 'application/x-ecmascript',
     'application/x-javascript', 'text/ecmascript', 'text/javascript', 'text/javascript1.0',
     'text/javascript1.1', 'text/javascript1.2', 'text/javascript1.3', 'text/javascript1.4',
     'text/javascript1.5', 'text/jscript', 'text/livescript', 'text/x-ecmascript',
     'text/x-javascript'))
-# Elemente, in denen der Browser kein <script> erzeugt oder keines ausführt
+# Auch eine Import-Map und Spekulationsregeln (JSON) braucht in der CSP einen Hash, sonst
+# blockiert sie der Browser. Gross- und Kleinschreibung zählt nicht; Leerraum davor und danach
+# fällt hier wie im HTML-Standard weg (Chromium erkennt diese drei Typen nur ohne Leerraum).
+SKRIPT_TYPEN_SONST = frozenset(('module', 'importmap', 'speculationrules'))
+# Elemente, in denen der Browser kein <script> erzeugt oder keines ausführt (nur als HTML-Element:
+# <noscript> oder <template> in SVG hält kein Skript auf)
 CSP_OHNE_SKRIPT = frozenset(('template', 'noscript', 'iframe', 'noembed', 'noframes', 'textarea',
                              'title', 'xmp', 'plaintext'))
+# SVG und MathML: Bei diesen Start-Tags (font nur mit color, face oder size) und bei </br> und </p>
+# schliesst der Browser die offenen SVG- und MathML-Elemente und fährt in HTML fort.
+FREMD_AUSBRUCH = frozenset((
+    'b', 'big', 'blockquote', 'body', 'br', 'center', 'code', 'dd', 'div', 'dl', 'dt', 'em',
+    'embed', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'head', 'hr', 'i', 'img', 'li', 'listing',
+    'menu', 'meta', 'nobr', 'ol', 'p', 'pre', 'ruby', 's', 'small', 'span', 'strong', 'strike',
+    'sub', 'sup', 'table', 'tt', 'u', 'ul', 'var'))
+# Stellen in SVG und MathML, in denen wieder HTML gilt (Integrationspunkte)
+SVG_HTML_STELLEN = frozenset(('foreignobject', 'desc', 'title'))
+MATHML_TEXT_STELLEN = frozenset(('mi', 'mo', 'mn', 'ms', 'mtext'))
+# Besondere HTML-Elemente (HTML-Standard: «special»): An ihnen bleibt ein Endtag ohne passendes
+# Element stehen, statt weiter aussen zu schliessen
+HTML_BESONDERE = frozenset(
+    'address applet area article aside base basefont bgsound blockquote body br button caption '
+    'center col colgroup dd details dir div dl dt embed fieldset figcaption figure footer form '
+    'frame frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html iframe img input keygen li link '
+    'listing main marquee menu meta nav noembed noframes noscript object ol p param plaintext pre '
+    'script search section select source style summary table tbody td template textarea tfoot th '
+    'thead title tr track ul wbr xmp'.split())
 _CSP_HASH = re.compile(r"'(sha256|sha384|sha512)-([A-Za-z0-9+/_-]+={0,2})'", re.IGNORECASE)
 _CSP_NONCE = re.compile(r"'nonce-([A-Za-z0-9+/_-]+={0,2})'", re.IGNORECASE)
 _CSP_HEADER = ('content-security-policy', 'content-security-policy-report-only')
@@ -3242,14 +3275,17 @@ def csp_hash(inhalt, algorithmus='sha256'):
     return f"'{algorithmus}-{wert.decode('ascii')}'"
 
 
-def csp_erlaubt(quellen, inhalt, nonce=None):
+def csp_erlaubt(quellen, inhalt, nonce=None, spekulationsregeln=False):
     """Erlaubt die Quellenliste das Inline-Skript (Quelltext wie im Browser)? Wie CSP Level 3:
-    'unsafe-inline' zählt nicht, sobald ein Hash, ein Nonce oder 'strict-dynamic' dasteht."""
+    'unsafe-inline' zählt nicht, sobald ein Hash, ein Nonce oder 'strict-dynamic' dasteht.
+    spekulationsregeln: <script type="speculationrules"> unter script-src oder script-src-elem;
+    dafür zählt in Chromium auch 'inline-speculation-rules', unter denselben Bedingungen."""
     hashes = [m for m in map(_CSP_HASH.fullmatch, quellen) if m]
     nonces = [m.group(1) for m in map(_CSP_NONCE.fullmatch, quellen) if m]
     klein = [q.lower() for q in quellen]
     if not hashes and not nonces and "'strict-dynamic'" not in klein:
-        return "'unsafe-inline'" in klein
+        return "'unsafe-inline'" in klein or (
+            spekulationsregeln and "'inline-speculation-rules'" in klein)
     if nonce and nonce in nonces:
         return True
     for m in hashes:
@@ -3259,30 +3295,245 @@ def csp_erlaubt(quellen, inhalt, nonce=None):
     return False
 
 
-def ausfuehrbare_inline_skripte(seite):
-    """(Element, Quelltext) je Inline-Skript, das der Browser ausführt und eine CSP deshalb
-    erlauben muss: <script> ohne src, mit fehlendem, leerem oder JavaScript-type oder
-    type="module", nicht leer, nicht in <template> oder <noscript>. Datenblöcke wie JSON-LD
-    zählen nicht. Der Quelltext ist aufbereitet wie im Browser: Zeilenenden CRLF und CR als LF,
-    NUL als U+FFFD."""
-    for k in seite.elemente:
-        if k.tag != 'script' or 'src' in k.attrs:
+def _hash_ohne_fuellzeichen(quelle):
+    """('sha256', Wert) eines Hashes in der CSP, Wert als base64 ohne «=» am Ende."""
+    m = _CSP_HASH.fullmatch(quelle)
+    return m.group(1).lower(), m.group(2).replace('-', '+').replace('_', '/').rstrip('=')
+
+
+def _ist_integrationspunkt(k, ns):
+    """Gilt im SVG- oder MathML-Element k (Namensraum ns) wieder HTML?"""
+    if ns == 'svg':
+        return k.tag in SVG_HTML_STELLEN
+    return ns == 'math' and (k.tag in MATHML_TEXT_STELLEN or k.tag == 'annotation-xml' and (
+        k.attrs.get('encoding') or '').lower() in ('text/html', 'application/xhtml+xml'))
+
+
+def _namensraum(eltern, eltern_ns, k):
+    """(Namensraum, Ausbruch) des Elements k im Element eltern (Namensraum eltern_ns: html, svg
+    oder math), wie der Browser es anlegt (HTML-Standard, «foreign content», vereinfacht).
+    Ausbruch: Mit k verlässt der Browser SVG oder MathML."""
+    nach_html = k.tag if k.tag in ('svg', 'math') else 'html'
+    if eltern_ns == 'html':
+        return nach_html, False
+    if eltern_ns == 'svg' and eltern.tag in SVG_HTML_STELLEN:
+        return nach_html, False
+    if eltern_ns == 'math':
+        if eltern.tag in MATHML_TEXT_STELLEN and k.tag not in ('mglyph', 'malignmark'):
+            return nach_html, False
+        if eltern.tag == 'annotation-xml' and (k.tag == 'svg' or _ist_integrationspunkt(eltern, 'math')):
+            return nach_html, False
+    if k.tag in FREMD_AUSBRUCH or k.tag == 'font' and not {'color', 'face', 'size'}.isdisjoint(k.attrs):
+        return 'html', True
+    return eltern_ns, False
+
+
+def namensraeume(elemente):
+    """Namensraum (html, svg oder math) je Element wie im Browser, als {id(Element): Namensraum},
+    und die Menge (id) der SVG- und MathML-Elemente, die der Browser schon vor ihrem Endtag
+    schliesst: bei einem Ausbruch (<svg><p>…) alle bis zum nächsten HTML-Element. Was danach
+    folgt, steht im Browser nicht mehr in ihnen."""
+    ns, zu = {}, set()
+    for k in elemente:
+        eltern = k.eltern
+        while eltern is not None and id(eltern) in zu:
+            eltern = eltern.eltern
+        if eltern is None or id(eltern) not in ns:          # Dokumentknoten
+            ns[id(k)] = k.tag if k.tag in ('svg', 'math') else 'html'
             continue
+        ns[id(k)], ausbruch = _namensraum(eltern, ns[id(eltern)], k)
+        while ausbruch and eltern is not None and ns.get(id(eltern), 'html') != 'html' and \
+                not _ist_integrationspunkt(eltern, ns[id(eltern)]):
+            zu.add(id(eltern))
+            eltern = eltern.eltern
+    return ns, zu
+
+
+def _referenzen_wie_browser(text):
+    """Zeichenreferenzen im Text wie der Browser auflösen: wie html.unescape, nur bleiben
+    Steuer- und Nichtzeichen aus Referenzen (&#1; …) stehen, statt wegzufallen."""
+    def ersetze(m):
+        ref = m.group()
+        if ref[1] != '#':
+            return unescape(ref)
+        hexa = ref[2] in 'xX'
+        ziffern = (ref[3:] if hexa else ref[2:]).rstrip(';').lstrip('0') or '0'
+        zahl = int(ziffern, 16 if hexa else 10) if len(ziffern) <= 8 else 0x110000
+        if zahl == 0 or 0xD800 <= zahl <= 0xDFFF or zahl > 0x10FFFF:
+            return '\ufffd'
+        if 0x80 <= zahl <= 0x9F:
+            return unescape(f'&#{zahl};')       # wie im Browser nach Windows-1252 (&#128; ist €)
+        return chr(zahl)
+    return ZEICHENREFERENZ.sub(ersetze, text)
+
+
+_FREMD_TAG = re.compile(r'<(/?)([A-Za-z][^\t\n\f />]*)')
+
+
+def _tag_ende(roh, i):
+    """Position nach dem «>» eines Tags, dessen Name bei i endet; Werte in Anführungszeichen
+    überspringt sie. -1 ohne «>»."""
+    nach_gleich = False
+    while i < len(roh):
+        z = roh[i]
+        if z == '>':
+            return i + 1
+        if nach_gleich and z in '"\'':
+            e = roh.find(z, i + 1)
+            if e < 0:
+                return -1
+            i, nach_gleich = e + 1, False
+            continue
+        if z == '=':
+            nach_gleich = True
+        elif z not in ' \t\n\f':
+            nach_gleich = False
+        i += 1
+    return -1
+
+
+def _endtag_schliesst_skript(name, offen):
+    """Schliesst das Endtag </name> im Text eines SVG-<script> das Skript, bevor es läuft? offen:
+    (Name, Namensraum) der Vorfahren, der nächste zuerst. Ja, wenn der Browser ein Element dieses
+    Namens sicher bis dorthin schliesst: in SVG und MathML bis zum ersten HTML-Element, danach ein
+    HTML-Element dieses Namens vor dem ersten besonderen Element (HTML_BESONDERE, Integrationspunkte).
+    Sonst gilt das Skript als ausgeführt, auch bei </form>, </body>, </html> und </head>, die es
+    nicht schliessen: Im Zweifel verlangt die Prüfung lieber einen Hash zu viel als einen zu wenig."""
+    if name in ('html', 'head', 'body', 'form'):
+        return False
+    for tag, ns in offen:
+        if ns == 'html':
+            break
+        if tag == name:
+            return True
+    for tag, ns in offen:
+        if ns == 'html' and tag == name:
+            return True
+        if tag in (HTML_BESONDERE if ns == 'html' else SVG_HTML_STELLEN if ns == 'svg' else
+                   MATHML_TEXT_STELLEN | {'annotation-xml'}):
+            return False
+    return False
+
+
+# svg_skripttext: Quelltext nicht sicher bestimmbar
+SVG_SKRIPT_UNSICHER = object()
+
+
+def svg_skripttext(roh, offen):
+    """Quelltext eines <script> in SVG wie im Browser, aus seinem rohen Inhalt (Zeilenenden
+    schon als LF; offen: (Name, Namensraum) der Vorfahren, der nächste zuerst). Anders als in
+    HTML ist er kein Rohtext: Zeichenreferenzen gelten (&gt; ist «>»), <![CDATA[…]]> ist Text,
+    Kommentare und Kindelemente samt ihrem Text zählen nicht. None, wenn der Browser das Skript
+    nie ausführt: Ein Tag, mit dem er SVG verlässt (<p>, </p>, <div> …), das Endtag eines
+    Vorfahren (_endtag_schliesst_skript) oder ein beim </script> noch offenes Kindelement
+    schliesst es ohne Ausführung. SVG_SKRIPT_UNSICHER, wenn das Werkzeug den Quelltext nicht
+    sicher bestimmen kann: html.parser beendet den Inhalt beim ersten «</script>»; steht dieses
+    im Browser in einem Kommentar, in CDATA oder in einem Attributwert, ist es dort Text, und ein
+    inneres <script> bildet ein eigenes Skript. Dann endet der Inhalt hier mitten in einem
+    Kommentar, CDATA oder Tag, oder ein <script> ist noch offen."""
+    teile, kinder, i = [], [], 0
+    while i < len(roh):
+        j = roh.find('<', i)
+        if j < 0:
+            j = len(roh)
+        if not kinder:
+            teile.append(_referenzen_wie_browser(roh[i:j]))
+        if j == len(roh):
+            break
+        if roh.startswith('<!--', j):
+            if roh.startswith('>', j + 4) or roh.startswith('->', j + 4):
+                i = roh.index('>', j + 4) + 1           # <!--> und <!--->: leerer Kommentar
+                continue
+            enden = [e for e in (roh.find('-->', j + 4), roh.find('--!>', j + 4)) if e >= 0]
+            if not enden:
+                return SVG_SKRIPT_UNSICHER
+            i = roh.index('>', min(enden)) + 1
+            continue
+        if roh.startswith('<![CDATA[', j):
+            e = roh.find(']]>', j + 9)
+            if e < 0:
+                return SVG_SKRIPT_UNSICHER
+            if not kinder:
+                teile.append(roh[j + 9:e])
+            i = e + 3
+            continue
+        m = _FREMD_TAG.match(roh, j)
+        if m is None:
+            if roh.startswith(('<!', '<?', '</'), j):   # unechter Kommentar bis «>»; «</>» fällt weg
+                e = roh.find('>', j)
+                if e < 0:
+                    return SVG_SKRIPT_UNSICHER
+                i = e + 1
+            else:                                         # «<» als Text («1 < 2»)
+                if not kinder:
+                    teile.append('<')
+                i = j + 1
+            continue
+        ende = _tag_ende(roh, m.end())
+        if ende < 0:
+            return SVG_SKRIPT_UNSICHER
+        name = m.group(2).lower()
+        in_html = any(x in SVG_HTML_STELLEN for x in kinder)    # etwa in <foreignObject>
+        if m.group(1):                                    # Endtag
+            if name in kinder:
+                del kinder[len(kinder) - 1 - kinder[::-1].index(name):]
+            elif not in_html and (name in ('br', 'p') or _endtag_schliesst_skript(name, offen)):
+                return None
+        elif not in_html and (name in FREMD_AUSBRUCH or name == 'font' and not {
+                'color', 'face', 'size'}.isdisjoint(
+                t.group(1).lower() for t in _ATTR_ROH.finditer(roh, m.end(), ende))):
+            return None
+        elif roh[ende - 2] != '/':
+            kinder.append(name)
+        i = ende
+    if kinder:
+        return SVG_SKRIPT_UNSICHER if 'script' in kinder else None
+    return ''.join(teile)
+
+
+def ausfuehrbare_inline_skripte(seite):
+    """(Element, Quelltext, Typ) je Inline-Skript, das der Browser gegen die CSP prüft: <script>
+    ohne src, mit fehlendem, leerem oder JavaScript-type oder einem Typ aus SKRIPT_TYPEN_SONST
+    (module, importmap, speculationrules), nicht leer, nicht in <template> oder <noscript>.
+    Datenblöcke wie JSON-LD zählen nicht, ein <script> in MathML auch nicht (läuft nie). Ein
+    <script> in SVG gilt wie dort im Browser: externe Quelle über href statt src, ohne language
+    und nomodule. Der Quelltext ist aufbereitet wie im Browser: Zeilenenden CRLF und CR als LF,
+    NUL als U+FFFD, in SVG wie in svg_skripttext. Typ: '' für klassisch, sonst wie im type.
+    Quelltext None: ein <script> in SVG, dessen Quelltext das Werkzeug nicht sicher bestimmen
+    kann (SVG_SKRIPT_UNSICHER)."""
+    ns, zu = namensraeume(seite.elemente)
+    for k in seite.elemente:
+        if k.tag != 'script' or ns[id(k)] == 'math':
+            continue                    # MathML kennt kein script: der Browser führt es nie aus
+        vorfahren = [v for v in k.vorfahren() if id(v) not in zu]
+        if any(ns[id(v)] == 'html' and v.tag in CSP_OHNE_SKRIPT for v in vorfahren):
+            continue
+        svg = ns[id(k)] == 'svg'
+        if ('href' in k.attrs or 'xlink:href' in k.attrs) if svg else 'src' in k.attrs:
+            continue                    # externes Skript
         if 'type' in k.attrs:
             typ = k.attrs['type'] or ''
         else:
-            sprache = k.attrs.get('language') or ''
+            sprache = '' if svg else k.attrs.get('language') or ''
             typ = 'text/' + sprache if sprache else ''
         typ = typ.strip(_HT_LEERRAUM).lower()
-        if typ and typ != 'module' and typ not in JS_MIME_TYPEN:
+        if typ in JS_MIME_TYPEN:
+            typ = ''
+        elif typ and typ not in SKRIPT_TYPEN_SONST:
             continue
-        if typ != 'module' and 'nomodule' in k.attrs:
+        if not typ and not svg and 'nomodule' in k.attrs:
             continue                    # klassisches Skript, das neue Browser übergehen
-        if hat_vorfahr(k.eltern, lambda e: e.tag in CSP_OHNE_SKRIPT):
-            continue
-        inhalt = k.inhalt_roh()[0].replace('\r\n', '\n').replace('\r', '\n').replace('\x00', '\ufffd')
+        inhalt = k.inhalt_roh()[0].replace('\r\n', '\n').replace('\r', '\n')
+        if svg:
+            inhalt = svg_skripttext(inhalt, [(v.tag, ns[id(v)]) for v in vorfahren])
+            if inhalt is SVG_SKRIPT_UNSICHER:
+                yield k, None, typ
+                continue
+            if inhalt is None:
+                continue
+        inhalt = inhalt.replace('\x00', '\ufffd')
         if inhalt:
-            yield k, inhalt
+            yield k, inhalt, typ
 
 
 def pruefe_csp(ctx):
@@ -3295,20 +3546,37 @@ def pruefe_csp(ctx):
     if not ht.is_file() or not ctx.seiten:
         return
     skripte = {seite.name: list(ausfuehrbare_inline_skripte(seite)) for seite in ctx.seiten}
-    for nr, aktiv, nur_melden, wert, bloecke in csp_zeilen(ctx.text_von(ht)):
+    zeilen = list(csp_zeilen(ctx.text_von(ht)))
+    for seite in ctx.seiten:
+        if not any(_csp_gilt_fuer(bloecke, seite.name) for *_, bloecke in zeilen):
+            continue
+        for k, inhalt, _ in skripte[seite.name]:
+            if inhalt is None:
+                ctx.b.warnung('Hochladen', seite.name, k.zeile,
+                              '<script> in SVG nicht sicher auswertbar: Ein «</script>» steht hier '
+                              'im Browser in einem Kommentar, in CDATA oder in einem Attribut, oder '
+                              'das Skript enthält ein weiteres <script>. Ob die '
+                              'Content-Security-Policy der .htaccess es erlaubt, im Browser prüfen '
+                              '(Konsole).')
+    for nr, aktiv, nur_melden, wert, bloecke in zeilen:
         fehlend = {}            # Hash -> [Seite:Zeile]
+        quelltexte = {}         # Hash -> Quelltext des Skripts
         direktiven, genutzt, vorhanden = [], set(), []
         for direktive, quellen in csp_skript_quellen(wert):
             vorhanden += [q for q in quellen if _CSP_HASH.fullmatch(q) and q not in vorhanden]
             for seite in ctx.seiten:
                 if not _csp_gilt_fuer(bloecke, seite.name):
                     continue
-                for k, inhalt in skripte[seite.name]:
+                for k, inhalt, typ in skripte[seite.name]:
+                    if inhalt is None:
+                        continue        # oben schon als WARNUNG gemeldet
                     for q in quellen:
                         if _CSP_HASH.fullmatch(q) and csp_erlaubt([q], inhalt):
                             genutzt.add(q)
-                    if not csp_erlaubt(quellen, inhalt, k.attrs.get('nonce')):
+                    if not csp_erlaubt(quellen, inhalt, k.attrs.get('nonce'),
+                                       typ == 'speculationrules' and direktive != 'default-src'):
                         fehlend.setdefault(csp_hash(inhalt), []).append(f'{seite.name}:{k.zeile}')
+                        quelltexte[csp_hash(inhalt)] = inhalt
                         if direktive not in direktiven:
                             direktiven.append(direktive)
         if not fehlend:
@@ -3317,6 +3585,20 @@ def pruefe_csp(ctx):
         unbenutzt = [q for q in vorhanden if q not in genutzt]
         text = (f'{"Es fehlt" if len(fehlend) == 1 else "Es fehlen"} in {" und ".join(direktiven)}: '
                 f'{liste}.' + (f' Zu keinem Skript passt: {", ".join(unbenutzt)}.' if unbenutzt else ''))
+        # Ein Hash ohne die «=» am Ende (Füllzeichen): Chromium nimmt ihn an, nach dem CSP-Standard
+        # passt er nicht. Der Schweregrad bleibt; die Meldung sagt, was fehlt.
+        for q in unbenutzt:
+            for inhalt in quelltexte.values():
+                h = csp_hash(inhalt, _hash_ohne_fuellzeichen(q)[0])     # im Algorithmus von q
+                zahl = h.count('=') - q.count('=')
+                if zahl > 0 and _hash_ohne_fuellzeichen(q) == _hash_ohne_fuellzeichen(h):
+                    soll = '=' * h.count('=')
+                    wie = (f'mit «{"=" * q.count("=")}» statt «{soll}»' if '=' in q else
+                           f'ohne {"das" if zahl == 1 else "die"} «{soll}»')
+                    text += (f' {q} ist der Hash {h} {wie} am Ende: Chromium führt das Skript '
+                             'damit aus, andere Browser können es blockieren. Den Hash mit '
+                             f'«{soll}» am Ende schreiben.')
+                    break
         if aktiv and not nur_melden:
             ctx.b.fehler('Hochladen', '.htaccess', nr,
                          'Die Content-Security-Policy blockiert Inline-Skripte der Seiten; der '
@@ -3408,10 +3690,10 @@ def main(argv=None):
                'Platzhalterinhalt ausserhalb eines verborgenen Platzhalters (etwa ein Fotoplatz '
                'mit «Foto folgt») ist immer ein FEHLER. '
                'Bei jedem Lauf werden die Hashes (\'sha256-…\') der Content-Security-Policy in '
-               'der .htaccess mit den Inline-Skripten der Seiten verglichen: Fehlt einer in '
-               'einer aktiven CSP, ist das ein FEHLER; in der auskommentierten Beispielzeile '
-               'oder bei Content-Security-Policy-Report-Only eine WARNUNG mit dem richtigen '
-               'Hash. '
+               'der .htaccess mit den Inline-Skripten der Seiten verglichen. Fehlt einer, ist '
+               'das eine WARNUNG mit dem richtigen Hash, solange die Zeile auskommentiert ist '
+               'oder als Content-Security-Policy-Report-Only nur meldet, und ein FEHLER, sobald '
+               'sie als Content-Security-Policy blockiert. '
                'Rückgabewert: 1 bei mindestens einem FEHLER, sonst 0.')
     parser._optionals.title = 'Optionen'
     parser.add_argument('-h', '--help', action='help', help='diese Hilfe anzeigen und beenden')
