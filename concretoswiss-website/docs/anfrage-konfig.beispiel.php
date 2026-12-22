@@ -44,10 +44,11 @@
  * anderen Werte kommen aus dem Konfigurationsblock oben in anfrage.php.
  * Ein ungültiger Wert wird im Fehlerprotokoll gemeldet und schaltet den
  * Versand vorsichtshalber aus. Dasselbe gilt, wenn 'aktiv' true ist, dem
- * gewählten Versandweg aber etwas fehlt (etwa das Passwort).
+ * Versand aber etwas fehlt (etwa das Passwort oder eine benutzbare
+ * Sperrliste, siehe «Schutz vor Missbrauch»).
  *
  *
- * Versand über Gmail (empfohlener Weg)
+ * Versand über Gmail (der einzige Weg)
  * ------------------------------------
  * anfrage.php meldet sich mit dem Gmail-Konto selbst beim SMTP-Server von
  * Google an. Die Anfrage kommt von concretoswiss@gmail.com an
@@ -67,68 +68,97 @@
  * - Wird das App-Passwort mit Leerzeichen eingefügt, entfernt anfrage.php
  *   diese beim Versand über smtp.gmail.com selbst.
  *
- *
- * PHP mail() (nicht empfohlen)
- * ----------------------------
- * 'versand' => 'mail' nutzt die PHP-Funktion mail() des Hostings.
- * - Laut Infomaniak-FAQ 2150 ist mail() pro Website standardmässig
- *   ausgeschaltet und muss im Manager eingeschaltet werden (Website >
- *   erweiterte Einstellungen > PHP/Apache); dort muss eine bestehende, gültige
- *   Adresse als «Sender Email» eingetragen sein. Infomaniak rät von mail() ab
- *   (keine Anmeldung, höchstens 50 Nachrichten pro 24 Stunden ohne
- *   Mail-Dienst) und empfiehlt angemeldetes SMTP.
- * - Mit dem Absender concretoswiss@gmail.com würde eine Nachricht über einen
- *   fremden Server eine Gmail-Adresse als Absender vortäuschen. Die
- *   Absenderrichtlinien von Google (support.google.com/a/answer/81126) sagen:
- *   «Don’t impersonate Gmail From: headers.»
+ * Die PHP-Funktion mail() bietet anfrage.php bewusst nicht an: Sie bräuchte
+ * eine Absenderadresse der eigenen Domain, die Kontaktadresse bleibt aber
+ * concretoswiss@gmail.com. Mit der Gmail-Adresse als Absender verstiesse
+ * mail() gegen die Absenderrichtlinien von Google, und die
+ * Datenschutzerklärung beschreibt den Versand über das Gmail-Konto. Einen
+ * Eintrag 'versand' aus einer älteren Fassung dieser Vorlage übergeht
+ * anfrage.php (mit einem Hinweis im Fehlerprotokoll); er kann gelöscht werden.
  *
  *
- * Grössen der Fotos
- * -----------------
+ * Fotos
+ * -----
+ * Damit Fotos mitgehen, muss in den PHP-Einstellungen des Hostings
+ * file_uploads eingeschaltet sein (On), und max_file_uploads muss mindestens
+ * so gross sein wie 'max_dateien'. Ist file_uploads aus oder max_file_uploads
+ * 0, meldet anfrage.php dem Formular 0 Fotos, und das Formular bietet keine
+ * Fotos an.
  * Damit Fotos bis zu den eingestellten Grössen ankommen, müssen auch die
- * PHP-Einstellungen des Hostings genügen: upload_max_filesize mindestens so
- * gross wie 'max_datei_mb' (z. B. 8M) und post_max_size etwas grösser als
+ * übrigen PHP-Einstellungen genügen: upload_max_filesize mindestens so gross
+ * wie 'max_datei_mb' (z. B. 8M) und post_max_size etwas grösser als
  * 'max_gesamt_mb' (z. B. 16M). Sind sie kleiner, meldet anfrage.php
  * automatisch die kleineren Werte an das Formular.
+ *
+ *
+ * Schutz vor Missbrauch (Sperre)
+ * ------------------------------
+ * Zwei Grenzen gelten zusammen, beide pro Stunde: 'sperre_pro_stunde' für
+ * Anfragen von derselben Adresse und 'sperre_gesamt_pro_stunde' für alle
+ * Anfragen zusammen. Wer eine Grenze erreicht, erhält den Hinweis, es später
+ * noch einmal zu versuchen, und einen E-Mail-Entwurf als Ersatzweg. Gezählt
+ * werden nur Anfragen, die bis zum Versand kommen.
+ * Für die Sperre legt anfrage.php im temporären Ordner des Servers einen
+ * privaten Ordner mit der Sperrliste und einem geheimen Schlüssel an. Ist
+ * mindestens eine Grenze eingeschaltet und die Sperrliste nicht benutzbar
+ * (kein privater Ordner, kein Schlüssel, Datei nicht zu öffnen oder nicht zu
+ * sperren), bleibt der Versand ausgeschaltet: Das Formular öffnet den
+ * E-Mail-Entwurf, und das Fehlerprotokoll meldet «Versand bleibt
+ * ausgeschaltet: Sperrliste nicht benutzbar …». Sind beide Grenzen 0, gibt
+ * es keine Begrenzung und keine Sperrliste.
+ * Einträge, die älter als eine Stunde sind, entfernt jeder Aufruf von
+ * anfrage.php. Ist der Versand aus ('aktiv' false oder ausgeschaltet, weil
+ * ihm etwas fehlt) oder sind beide Grenzen 0, löscht der nächste Aufruf die
+ * Sperrliste samt Schlüssel.
  */
 
 return [
     // Erst nach erfolgreichem Test auf true setzen.
-    'aktiv'                 => false,
+    'aktiv'                    => false,
 
     // Fest vorgegeben: Empfang und Absender ist das Gmail-Konto.
-    'empfaenger'            => 'concretoswiss@gmail.com',
-    'absender'              => 'concretoswiss@gmail.com',
-    'absender_name'         => 'Website T&G ConcretoSwiss',
-
-    // 'smtp' (empfohlen) oder 'mail' (nicht empfohlen, siehe oben)
-    'versand'               => 'smtp',
+    'empfaenger'               => 'concretoswiss@gmail.com',
+    'absender'                 => 'concretoswiss@gmail.com',
+    'absender_name'            => 'Website T&G ConcretoSwiss',
 
     // Gmail-SMTP: Port 587 (STARTTLS) oder Port 465 (implizites TLS).
     // 'auto' wählt die Verschlüsselung nach dem Port; wer den Port ändert,
     // muss hier nichts anpassen. 'keine' (unverschlüsselt) ist nur für einen
     // Testserver auf demselben Rechner erlaubt (127.0.0.1, ::1, localhost)
     // und schaltet den Versand sonst aus.
-    'smtp_host'             => 'smtp.gmail.com',
-    'smtp_port'             => 587,
-    'smtp_verschluesselung' => 'auto',
-    'smtp_benutzer'         => 'concretoswiss@gmail.com',
+    'smtp_host'                => 'smtp.gmail.com',
+    'smtp_port'                => 587,
+    'smtp_verschluesselung'    => 'auto',
+    'smtp_benutzer'            => 'concretoswiss@gmail.com',
 
     // Hier trägt der Inhaber das App-Passwort von Google ein – nur in der
     // privaten Datei anfrage-konfig.php auf dem Webserver, nie im Repository.
-    'smtp_passwort'         => '',
+    'smtp_passwort'            => '',
 
     // Leer lassen. Nur für lokale Tests mit einem selbst signierten Zertifikat.
-    'smtp_cafile'           => '',
+    'smtp_cafile'              => '',
 
-    // Fotos: Anzahl, Grösse pro Foto und Grösse insgesamt (in MB)
-    'max_dateien'           => 5,
-    'max_datei_mb'          => 8,
-    'max_gesamt_mb'         => 15,
+    // Fotos: Anzahl, Grösse pro Foto und Grösse insgesamt (in MB).
+    // Fotos gehen nur mit, wenn file_uploads auf dem Server eingeschaltet ist
+    // (siehe «Fotos» oben); sonst bietet das Formular keine Fotos an.
+    'max_dateien'              => 5,
+    'max_datei_mb'             => 8,
+    'max_gesamt_mb'            => 15,
 
-    // Höchstens so viele Anfragen pro Stunde von derselben IP-Adresse (als
-    // Prüfwert gespeichert, nie die Adresse selbst); 0 schaltet die Sperre aus.
-    // Läuft die Website hinter einem Proxy oder CDN, scheinen alle Anfragen
-    // von wenigen Adressen zu kommen; dann die Zahl erhöhen oder 0 setzen.
-    'sperre_pro_stunde'     => 5,
+    // Höchstens so viele Anfragen pro Stunde von derselben Adresse (0 bis
+    // 1000; 0 schaltet diese Grenze aus). Eine IPv4-Adresse zählt einzeln;
+    // bei IPv6 zählt das ganze /56-Netz als eine Adresse, denn
+    // Privatanschlüsse erhalten oft ein /56 oder /48. Gespeichert wird nur
+    // ein Prüfwert, nie die Adresse selbst. Läuft die Website hinter einem
+    // Proxy oder CDN, scheinen alle Anfragen von wenigen Adressen zu kommen;
+    // dann die Zahl erhöhen oder 0 setzen.
+    // Ist diese oder die folgende Grenze eingeschaltet und die Sperrliste nicht
+    // benutzbar, bleibt der Versand ausgeschaltet (siehe «Schutz vor
+    // Missbrauch» oben).
+    'sperre_pro_stunde'        => 5,
+
+    // Höchstens so viele Anfragen pro Stunde von allen Adressen zusammen (0 bis
+    // 10000; 0 schaltet diese Grenze aus). Sie bremst auch Angreifer mit
+    // vielen Adressen. Sind beide Grenzen 0, gibt es keine Begrenzung.
+    'sperre_gesamt_pro_stunde' => 30,
 ];

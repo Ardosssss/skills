@@ -7,21 +7,21 @@ declare(strict_types=1);
 // anfrage-konfig.php (Vorlage: docs/anfrage-konfig.beispiel.php).
 // ===========================================================================
 $konfig = [
-    'aktiv'                 => false,                       // nur der Inhaber schaltet nach einem Test ein
-    'empfaenger'            => 'concretoswiss@gmail.com',
-    'versand'               => 'smtp',                      // 'smtp' | 'mail'
-    'absender'              => 'concretoswiss@gmail.com',
-    'absender_name'         => 'Website T&G ConcretoSwiss',
-    'smtp_host'             => 'smtp.gmail.com',
-    'smtp_port'             => 587,                         // 587 = STARTTLS, 465 = implizites TLS
-    'smtp_verschluesselung' => 'auto',                      // 'auto' (Port 465 = implizites TLS, sonst STARTTLS) | 'starttls' | 'tls' | 'keine' (nur 127.0.0.1, ::1, localhost)
-    'smtp_benutzer'         => 'concretoswiss@gmail.com',
-    'smtp_passwort'         => '',                          // App-Passwort – NIE im Repository, nur in anfrage-konfig.php
-    'smtp_cafile'           => '',                          // nur für lokale Tests mit selbst signiertem Zertifikat
-    'max_dateien'           => 5,
-    'max_datei_mb'          => 8,
-    'max_gesamt_mb'         => 15,
-    'sperre_pro_stunde'     => 5,                           // Anfragen pro IP-Hash und Stunde; 0 = aus
+    'aktiv'                    => false,                    // nur der Inhaber schaltet nach einem Test ein
+    'empfaenger'               => 'concretoswiss@gmail.com',
+    'absender'                 => 'concretoswiss@gmail.com',
+    'absender_name'            => 'Website T&G ConcretoSwiss',
+    'smtp_host'                => 'smtp.gmail.com',
+    'smtp_port'                => 587,                      // 587 = STARTTLS, 465 = implizites TLS
+    'smtp_verschluesselung'    => 'auto',                   // 'auto' (Port 465 = implizites TLS, sonst STARTTLS) | 'starttls' | 'tls' | 'keine' (nur 127.0.0.1, ::1, localhost)
+    'smtp_benutzer'            => 'concretoswiss@gmail.com',
+    'smtp_passwort'            => '',                       // App-Passwort – NIE im Repository, nur in anfrage-konfig.php
+    'smtp_cafile'              => '',                       // nur für lokale Tests mit selbst signiertem Zertifikat
+    'max_dateien'              => 5,
+    'max_datei_mb'             => 8,
+    'max_gesamt_mb'            => 15,
+    'sperre_pro_stunde'        => 5,                        // Anfragen pro IP-Kennung (IPv6: /56) und Stunde; 0 = aus
+    'sperre_gesamt_pro_stunde' => 30,                       // Anfragen pro Stunde von allen zusammen; 0 = aus
 ];
 
 // Warnungen gehören ins Protokoll, nie in die Antwort (sonst wäre das JSON ungültig).
@@ -49,8 +49,10 @@ unset($konfigDatei, $kandidat);
  *
  * Schnittstelle (wird von assets/js/main.js genutzt):
  *   GET  anfrage.php?status=1 → 200 {"aktiv":…,"maxDateien":…,"maxDateiMb":…,"maxGesamtMb":…}
+ *                               (maxDateien ist eine ganze Zahl ab 0; 0 = keine Fotos möglich)
  *   POST anfrage.php          → 200 {"ok":true}
  *                               422 {"ok":false,"fehler":…,"felder":{…}}
+ *                               422 {"ok":false,"grund":"zu_schnell","fehler":…} (ohne «felder»)
  *                               413 {"ok":false,"fehler":…,"felder":{"fotos":…}}
  *                               429 / 403 {"ok":false,"fehler":…}
  *                               503 {"ok":false,"grund":"inaktiv","fehler":…}
@@ -58,40 +60,49 @@ unset($konfigDatei, $kandidat);
  *   andere Methoden           → 405 mit «Allow: GET, HEAD, POST»
  *   Ohne «Accept: application/json» antwortet die Datei mit einer kurzen HTML-Seite.
  *
- * Ablauf eines POST: Herkunft (Origin) → Grösse → eingeschaltet? → Spamfallen
- * → Sperre → Angaben → Fotos → Nachricht bauen → Versand.
+ * Felder eines POST: name, telefon, email, leistung[], projektort,
+ * beschreibung, website (Honigtopf, bleibt leer), dauer (ganze Millisekunden,
+ * seit das Formular bedienbar wurde, im Browser gemessen), fotos_anzahl (Zahl
+ * der angehängten Fotos, 0 ohne Fotos) und fotos[].
+ *
+ * Ablauf eines POST: Herkunft (Origin) → Grösse → eingeschaltet? → Honigtopf
+ * → Zeitfalle (dauer) → Sperre prüfen → Angaben → Fotos → Nachricht bauen
+ * → Sperre prüfen und zählen → Versand. Vor jeder Antwort, gleich welcher
+ * Methode, räumt die Datei die Sperrliste auf (siehe cs_sperre_aufraeumen).
  *
  * Datenschutz: Die Datei speichert keine Angaben aus dem Formular. Ins
  * Fehlerprotokoll kommen nur die Phase und der SMTP-Antwortcode, nie Namen,
  * Adressen, Telefonnummern, IP-Adressen oder Nachrichtentexte. Für die Sperre
- * wird nur ein HMAC-SHA256-Wert der IP-Adresse mit Zeitstempeln der letzten
- * Stunde gespeichert.
+ * werden nur HMAC-SHA256-Werte der IP-Kennung mit Zeitstempeln der letzten
+ * Stunde gespeichert. Ältere Einträge entfernt jeder Aufruf dieser Datei; ist
+ * der Versand aus oder sind beide Grenzen 0, löscht der nächste Aufruf die
+ * Sperrliste samt Schlüssel.
  *
  * Technik: eine Datei, keine Bibliotheken, PHP 8.1 oder neuer, nur
  * Standardfunktionen (kein mbstring, fileinfo, curl oder intl). Für SMTP mit
  * TLS wird die openssl-Unterstützung der PHP-Streams verwendet.
  *
- * Versandwege (Quellen; vor dem Einrichten prüfen):
- * - Empfohlen: angemeldetes SMTP über das Gmail-Konto selbst
- *   (From = To = concretoswiss@gmail.com, Reply-To = Besucherin oder Besucher).
- *   Gmail-SMTP für Apps: smtp.gmail.com, Port 587 (STARTTLS) oder 465
+ * Versand (Quellen; vor dem Einrichten prüfen): nur angemeldetes SMTP über das
+ * Gmail-Konto selbst (From = To = concretoswiss@gmail.com, Reply-To =
+ * Besucherin oder Besucher).
+ * - Gmail-SMTP für Apps: smtp.gmail.com, Port 587 (STARTTLS) oder 465
  *   (implizites TLS), Anmeldung mit der vollen Adresse und einem App-Passwort
  *   (laut Google-Hilfe, vor dem Einrichten prüfen). Mit
  *   'smtp_verschluesselung' => 'auto' richtet sich die Verschlüsselung nach
  *   dem Port: 465 implizites TLS, jeder andere Port STARTTLS.
- *   App-Passwörter (support.google.com/accounts/answer/185833) setzen die
+ * - App-Passwörter (support.google.com/accounts/answer/185833) setzen die
  *   Bestätigung in zwei Schritten voraus und sind nicht für Arbeits- oder
  *   Schulkonten, den Erweiterten Schutz oder die Bestätigung nur mit
  *   Sicherheitsschlüsseln verfügbar; Google bezeichnet sie als «aren't
  *   recommended and are unnecessary in most cases».
- * - 'mail' (PHP mail()) ist nicht empfohlen: Laut Infomaniak-FAQ 2150 ist
- *   mail() pro Website standardmässig ausgeschaltet, muss im Manager
- *   eingeschaltet werden (mit einer bestehenden, gültigen Adresse als «Sender
- *   Email»); Infomaniak rät davon ab (nicht angemeldet, höchstens 50 pro 24 h
- *   ohne Mail-Dienst) und empfiehlt angemeldetes SMTP. Mit einem gmail.com-
- *   Absender würde mail() zudem gegen die Google-Absenderrichtlinien
+ * - PHP mail() gibt es hier bewusst nicht. mail() bräuchte eine
+ *   Absenderadresse der eigenen Domain; das ist nicht vorgesehen, die
+ *   Kontaktadresse bleibt concretoswiss@gmail.com. Mit der Gmail-Adresse als
+ *   Absender verstiesse mail() gegen die Absenderrichtlinien von Google
  *   (support.google.com/a/answer/81126: «Don’t impersonate Gmail From:
- *   headers.») verstossen.
+ *   headers.»). Und die Datenschutzerklärung beschreibt den Versand über das
+ *   Gmail-Konto. Ein Schlüssel 'versand' aus einer älteren Konfiguration wird
+ *   ignoriert (nur ein Protokolleintrag).
  *
  * Nur für Tests: CS_ANFRAGE_KONFIG (Pfad zu einer Konfigurationsdatei) und
  * CS_ANFRAGE_TESTORDNER (statt zu senden wird die fertige Nachricht als
@@ -116,6 +127,9 @@ const CS_MAX_BESCHREIBUNG = 600;
 
 const CS_MIB = 1048576;
 
+/** Zeitfalle: so viele Millisekunden muss das Formular mindestens bedienbar gewesen sein. */
+const CS_MINDESTDAUER = 3000;
+
 const CS_TEXT = [
     'name'                 => 'Bitte geben Sie Ihren Namen an.',
     'name_lang'            => 'Bitte kürzen Sie den Namen auf höchstens 100 Zeichen.',
@@ -135,6 +149,8 @@ const CS_TEXT = [
     'fotos_groesse'        => 'Ein Foto ist zu gross. Erlaubt sind höchstens %d MB pro Foto und %d MB insgesamt.',
     'fotos_gesamt'         => 'Die Fotos sind zusammen zu gross. Erlaubt sind höchstens %d MB pro Foto und %d MB insgesamt.',
     'fotos_unvollstaendig' => 'Ein Foto wurde nicht vollständig übertragen. Bitte wählen Sie es noch einmal aus.',
+    'fotos_fehlen'         => 'Die Fotos sind nicht vollständig angekommen. Bitte senden Sie die Anfrage noch einmal oder schicken Sie die Fotos per E-Mail an concretoswiss@gmail.com.',
+    'zu_schnell'           => 'Bitte warten Sie einen Moment und senden Sie die Anfrage dann noch einmal.',
     'pruefen'              => 'Bitte prüfen Sie die markierten Angaben.',
     'inaktiv'              => 'Der Versand über die Website ist noch nicht eingeschaltet. Bitte senden Sie Ihre Anfrage per E-Mail an concretoswiss@gmail.com.',
     'versand'              => 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es später noch einmal oder schreiben Sie an concretoswiss@gmail.com.',
@@ -198,6 +214,12 @@ function cs_konfig_laden(array $standard, ?string $datei): array
     }
     $fehler = false;
     foreach ($werte as $schluessel => $wert) {
+        if ($schluessel === 'versand') {
+            // Früher wählbar ('smtp' oder 'mail'). Heute gibt es nur angemeldetes
+            // SMTP; der Eintrag ändert nichts und löst nie mail() aus.
+            cs_log('Konfigurationsschluessel versand wird ignoriert: Versand nur ueber SMTP');
+            continue;
+        }
         if (!is_string($schluessel) || !array_key_exists($schluessel, $standard)) {
             cs_log('Unbekannter Konfigurationsschluessel ignoriert: ' . preg_replace('/[^A-Za-z0-9_]/', '?', substr((string) $schluessel, 0, 40)));
             continue;
@@ -217,12 +239,19 @@ function cs_konfig_laden(array $standard, ?string $datei): array
 }
 
 /**
- * Eingeschaltet heisst auch: Der gewählte Versandweg kann funktionieren. Fehlt
- * etwas Nötiges, bleibt der Versand aus. Dann meldet ?status=1 «aktiv»: false,
- * und das Formular bleibt beim E-Mail-Entwurf, statt jede Anfrage (samt Fotos)
- * mit einem Fehler zu beenden. Ins Protokoll kommt nur, was fehlt, nie ein Wert.
+ * Eingeschaltet heisst auch: Der Versand kann funktionieren. Fehlt etwas
+ * Nötiges, bleibt der Versand aus. Dann meldet ?status=1 «aktiv»: false, und
+ * das Formular bleibt beim E-Mail-Entwurf, statt jede Anfrage (samt Fotos) mit
+ * einem Fehler zu beenden. Dazu gehört die Sperrliste: Ist mindestens eine
+ * Grenze eingeschaltet, muss sie benutzbar sein (fail-closed), sonst gäbe es
+ * gar keine Begrenzung. Ins Protokoll kommt nur, was fehlt, nie ein Wert und
+ * nie ein Pfad.
  * Mit CS_ANFRAGE_TESTORDNER (nur Tests) wird nicht gesendet, also braucht es
- * dann auch keinen Versandweg.
+ * dann keinen Versandweg, und diese Prüfung entfällt. Eine unbenutzbare
+ * Sperrliste beendet dort erst den POST (503, siehe cs_sperre_beachten).
+ * Läuft beim Laden der Konfiguration oben in der Datei, also bevor die
+ * Konstanten weiter unten bestehen; die aufgerufenen Funktionen kommen ohne
+ * sie aus.
  */
 function cs_konfig_versandbereit(array $k): array
 {
@@ -230,19 +259,18 @@ function cs_konfig_versandbereit(array $k): array
         return $k;
     }
     $mangel = null;
-    if ($k['versand'] === 'mail') {
-        if (!function_exists('mail')) {
-            $mangel = 'mail() ist auf diesem Server abgeschaltet';
-        }
-    } elseif ($k['smtp_verschluesselung'] === 'keine') {
+    if ($k['smtp_verschluesselung'] === 'keine') {
         if (!cs_smtp_lokal((string) $k['smtp_host'])) {
             $mangel = "smtp_verschluesselung 'keine' ist nur fuer einen Testserver auf demselben Rechner erlaubt";
         }
     } elseif (!extension_loaded('openssl')) {
         $mangel = 'die PHP-Erweiterung openssl fehlt (TLS)';
     }
-    if ($mangel === null && $k['versand'] !== 'mail' && $k['smtp_benutzer'] !== '' && $k['smtp_passwort'] === '') {
+    if ($mangel === null && $k['smtp_benutzer'] !== '' && $k['smtp_passwort'] === '') {
         $mangel = 'smtp_passwort fehlt';
+    }
+    if ($mangel === null && cs_sperre_an($k) && !cs_sperre_benutzbar()) {
+        $mangel = 'Sperrliste nicht benutzbar (privater Ordner, Schluessel oder Datei im temporaeren Verzeichnis)';
     }
     if ($mangel !== null) {
         cs_log('Versand bleibt ausgeschaltet: ' . $mangel);
@@ -265,11 +293,12 @@ function cs_konfig_wert(string $schluessel, mixed $wert, mixed $standard): mixed
             return null;
         }
         $grenzen = [
-            'smtp_port'         => [1, 65535],
-            'max_dateien'       => [0, 20],
-            'max_datei_mb'      => [1, 100],
-            'max_gesamt_mb'     => [1, 200],
-            'sperre_pro_stunde' => [0, 1000],
+            'smtp_port'                => [1, 65535],
+            'max_dateien'              => [0, 20],
+            'max_datei_mb'             => [1, 100],
+            'max_gesamt_mb'            => [1, 200],
+            'sperre_pro_stunde'        => [0, 1000],
+            'sperre_gesamt_pro_stunde' => [0, 10000],
         ];
         [$min, $max] = $grenzen[$schluessel] ?? [0, PHP_INT_MAX];
         return ($wert >= $min && $wert <= $max) ? $wert : null;
@@ -278,7 +307,6 @@ function cs_konfig_wert(string $schluessel, mixed $wert, mixed $standard): mixed
         return null;
     }
     return match ($schluessel) {
-        'versand'               => in_array($wert, ['smtp', 'mail'], true) ? $wert : null,
         'smtp_verschluesselung' => in_array($wert, ['auto', 'starttls', 'tls', 'keine'], true) ? $wert : null,
         'empfaenger', 'absender' => cs_adresse_gueltig($wert) ? $wert : null,
         'absender_name'         => (preg_match('//u', $wert) === 1 && strlen($wert) <= 200) ? $wert : null,
@@ -339,22 +367,29 @@ function cs_ausfuehren(array $k): void
             'Versand nicht eingeschaltet', CS_TEXT['inaktiv'], [], cs_mailto_link($_POST));
     }
 
-    // 4. Spamfallen: Honigtopf-Feld «website» ausgefüllt oder zu schnell abgeschickt.
-    //    Die Antwort sieht aus wie ein Erfolg, es wird aber nichts gesendet.
-    if (cs_ist_spam($_POST)) {
+    // 4. Spamfallen
+    //    a) Honigtopf: Ist das unsichtbare Feld «website» ausgefüllt, sieht die
+    //       Antwort aus wie ein Erfolg, es wird aber nichts gesendet.
+    if (cs_honigtopf_gefuellt($_POST)) {
         cs_antworten(200, ['ok' => true], 'Anfrage gesendet', CS_TEXT['danke']);
+    }
+    //    b) Zeitfalle (siehe cs_zu_schnell): Eine zu schnelle Anfrage erhält eine
+    //       offene Meldung statt eines Schein-Erfolgs, damit nie eine echte Anfrage
+    //       unbemerkt verloren geht. Sie zählt nicht für die Sperre.
+    if (cs_zu_schnell($_POST)) {
+        cs_antworten(422, ['ok' => false, 'grund' => 'zu_schnell', 'fehler' => CS_TEXT['zu_schnell']],
+            'Anfrage nicht gesendet', CS_TEXT['zu_schnell'], [], cs_mailto_link($_POST));
     }
 
     // 5. Sperre: hier nur prüfen, gezählt wird erst beim Versand (siehe cs_sperre).
-    if (cs_sperre($k['sperre_pro_stunde'], false) === true) {
-        cs_antworten(429, ['ok' => false, 'fehler' => CS_TEXT['sperre']], 'Zu viele Anfragen', CS_TEXT['sperre'], [], cs_mailto_link($_POST));
-    }
+    cs_sperre_beachten($k, false);
 
     // 6. Angaben prüfen
     [$daten, $felder] = cs_angaben_pruefen($_POST);
 
-    // 7. Fotos prüfen
-    $fotos = cs_fotos_pruefen($g);
+    // 7. Fotos prüfen, auch gegen die angekündigte Zahl: So fällt auf, wenn PHP
+    //    Dateien verworfen hat, statt dass sie still fehlen.
+    $fotos = cs_fotos_pruefen($g, cs_fotos_angekuendigt($_POST));
     if ($fotos['fehler'] === 'server') {
         cs_log('Versand fehlgeschlagen (Phase upload, Code ' . $fotos['code'] . ')');
         cs_antworten(500, ['ok' => false, 'grund' => 'versand', 'fehler' => CS_TEXT['versand']],
@@ -362,13 +397,14 @@ function cs_ausfuehren(array $k): void
     }
     $fotoMeldung = match ($fotos['fehler']) {
         'anzahl'         => cs_text_anzahl($g['dateien']),
+        'fehlen'         => CS_TEXT['fotos_fehlen'],
         'typ'            => CS_TEXT['fotos_typ'],
         'unvollstaendig' => CS_TEXT['fotos_unvollstaendig'],
         'groesse'        => cs_text_groesse('fotos_groesse', $g),
         'gesamt'         => cs_text_groesse('fotos_gesamt', $g),
         default          => null,
     };
-    if ($felder !== [] || in_array($fotos['fehler'], ['anzahl', 'typ', 'unvollstaendig'], true)) {
+    if ($felder !== [] || in_array($fotos['fehler'], ['anzahl', 'fehlen', 'typ', 'unvollstaendig'], true)) {
         if ($fotoMeldung !== null) {
             $felder['fotos'] = $fotoMeldung;
         }
@@ -383,12 +419,11 @@ function cs_ausfuehren(array $k): void
         $nachricht = cs_nachricht_bauen($k, $daten, $fotos['dateien']);
 
         // Die Sperre zählt nur Anfragen, die bis hierher (zum Versand) kommen:
-        // Fehleingaben (422), zu grosse Fotos und Spam zählen nicht. Prüfen und
-        // Zählen geschehen hier gemeinsam unter Dateisperre, damit gleichzeitige
-        // Anfragen die Grenze nicht überschreiten.
-        if (cs_sperre($k['sperre_pro_stunde'], true) === true) {
-            cs_antworten(429, ['ok' => false, 'fehler' => CS_TEXT['sperre']], 'Zu viele Anfragen', CS_TEXT['sperre'], [], cs_mailto_link($_POST));
-        }
+        // Fehleingaben und zu schnelle Anfragen (422), zu grosse Fotos und Spam
+        // zählen nicht. Prüfen und Zählen geschehen hier gemeinsam unter
+        // Dateisperre, damit gleichzeitige Anfragen keine der beiden Grenzen
+        // überschreiten.
+        cs_sperre_beachten($k, true);
 
         ignore_user_abort(true);
         if (function_exists('set_time_limit')) {
@@ -411,8 +446,10 @@ function cs_ausfuehren(array $k): void
 /**
  * Wirksame Grenzen für Fotos: die konfigurierten Werte, aber nie mehr, als die
  * PHP-Einstellungen des Servers zulassen (upload_max_filesize, post_max_size,
- * max_file_uploads, file_uploads). Mit passenden Server-Einstellungen sind es
- * genau die konfigurierten Werte.
+ * max_file_uploads, file_uploads). Ist file_uploads aus oder max_file_uploads
+ * 0 oder kleiner, verwirft PHP jede Datei; dann sind es 0 Fotos, und das
+ * Formular bietet keine an. Mit passenden Server-Einstellungen sind es genau
+ * die konfigurierten Werte.
  */
 function cs_grenzen(array $k): array
 {
@@ -435,10 +472,8 @@ function cs_grenzen(array $k): array
     if ($hochladen === false || !filter_var($hochladen, FILTER_VALIDATE_BOOLEAN)) {
         $anzahl = 0;
     }
-    $proAnfrage = (int) ini_get('max_file_uploads');
-    if ($proAnfrage > 0) {
-        $anzahl = min($anzahl, $proAnfrage);
-    }
+    // Bei 0 oder weniger nimmt PHP gar keine Datei an (nicht etwa unbegrenzt viele).
+    $anzahl = min($anzahl, max(0, (int) ini_get('max_file_uploads')));
     return [
         'dateien'      => $anzahl,
         'datei_mb'     => $dateiMb,
@@ -504,112 +539,190 @@ function cs_herkunft_ok(): bool
     return $t[1] === strtolower($teile['host']) && $hostPort === $originPort;
 }
 
-/**
- * Honigtopf «website» muss leer sein. «gestartet» ist die Browserzeit (ms), zu
- * der das Formular bedienbar wurde; weniger als 3 s bis zum Absenden gilt als
- * Spam. Weil die Uhren der Besucher abweichen können, zählen nur Werte zwischen
- * 0 und 3 s (eine vorgehende Uhr ergibt negative Werte und wird ignoriert).
- */
-function cs_ist_spam(array $post): bool
+/** Honigtopf: Das unsichtbare Feld «website» bleibt bei Menschen leer. */
+function cs_honigtopf_gefuellt(array $post): bool
 {
     $falle = $post['website'] ?? '';
-    if (!is_string($falle) || trim($falle) !== '') {
+    return !is_string($falle) || trim($falle) !== '';
+}
+
+/**
+ * Zeitfalle: «dauer» sind die ganzen Millisekunden, seit das Formular
+ * bedienbar wurde. Der Browser misst sie selbst (performance.now()) und
+ * rechnet sie direkt vor dem Senden aus; die Uhrzeit des Geräts spielt dabei
+ * keine Rolle, und der Server vergleicht keine Uhren. Zu schnell ist eine
+ * Anfrage, wenn «dauer» fehlt, ungültig ist (erlaubt sind nur Ziffern, 1 bis
+ * 12 Stellen) oder kleiner als CS_MINDESTDAUER. Der Browser wartet selbst, bis
+ * genug Zeit vergangen ist; bei Menschen kommt das also kaum vor.
+ */
+function cs_zu_schnell(array $post): bool
+{
+    $dauer = $post['dauer'] ?? '';
+    if (!is_string($dauer) || preg_match('/^\d{1,12}$/D', $dauer) !== 1) {
         return true;
     }
-    $gestartet = $post['gestartet'] ?? '';
-    if (is_string($gestartet) && preg_match('/^\d{10,16}$/', $gestartet) === 1) {
-        $dauer = (int) floor(microtime(true) * 1000) - (int) $gestartet;
-        if ($dauer >= 0 && $dauer < 3000) {
-            return true;
-        }
-    }
-    return false;
+    return (int) $dauer < CS_MINDESTDAUER;
 }
 
 // ===========================================================================
-// Sperre (höchstens N Anfragen pro IP-Hash und Stunde)
+// Sperre (Anfragen pro Stunde: je IP-Kennung und von allen zusammen)
 // ===========================================================================
 
-/**
- * Prüft die Sperre und zählt die Anfrage, wenn $zaehlen gesetzt ist.
- * Rückgabe: true = gesperrt, false = frei, null = übersprungen (aus oder kein
- * beschreibbarer privater Ordner). Gespeichert werden nur HMAC-SHA256-Werte der
- * IP-Adresse (mit einem einmalig erzeugten Zufallsschlüssel) und die
- * Zeitstempel der letzten Stunde – keine IP-Adressen, keine Formularangaben.
- */
-function cs_sperre(int $grenze, bool $zaehlen): ?bool
+/** Ist mindestens eine der beiden Grenzen eingeschaltet? */
+function cs_sperre_an(array $k): bool
 {
-    if ($grenze <= 0) {
-        return null;
+    return $k['sperre_pro_stunde'] > 0 || $k['sperre_gesamt_pro_stunde'] > 0;
+}
+
+/**
+ * Prüft die Sperre und zählt die Anfrage, wenn $zaehlen gesetzt ist. Beide
+ * Grenzen gelten unter derselben Dateisperre: höchstens 'sperre_pro_stunde'
+ * Anfragen von derselben IP-Kennung und höchstens 'sperre_gesamt_pro_stunde'
+ * Anfragen von allen zusammen (alle Einträge der Liste) in der letzten Stunde.
+ * Rückgabe: true = gesperrt, false = frei, null = Sperrliste nicht benutzbar
+ * (kein privater Ordner, kein Schlüssel, Datei nicht zu öffnen oder nicht zu
+ * sperren). Sind beide Grenzen 0, gibt es keine Begrenzung (false), und es
+ * wird nichts gespeichert.
+ * Gespeichert werden nur HMAC-SHA256-Werte der IP-Kennung (mit einem einmalig
+ * erzeugten Zufallsschlüssel) und die Zeitstempel der letzten Stunde – keine
+ * IP-Adressen, keine Formularangaben. Ist nur die Gesamtgrenze eingeschaltet,
+ * braucht es keinen Bezug zur Adresse: Die Zeitstempel stehen dann unter einem
+ * neutralen Eintrag.
+ */
+function cs_sperre(array $k, bool $zaehlen): ?bool
+{
+    if (!cs_sperre_an($k)) {
+        return false;
     }
-    $ordner = cs_sperre_ordner();
+    $proAdresse = $k['sperre_pro_stunde'];
+    $gesamt = $k['sperre_gesamt_pro_stunde'];
+    $ordner = cs_sperre_ordner(true);
     $schluessel = $ordner === null ? null : cs_sperre_schluessel($ordner);
-    $datei = $ordner === null ? '' : $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
-    $handle = false;
-    if ($schluessel !== null && !@is_link($datei)) {
-        $alteMaske = umask(0077);
-        $handle = @fopen($datei, 'c+b');
-        umask($alteMaske);
-    }
-    if ($handle === false || !flock($handle, LOCK_EX)) {
-        if ($handle !== false) {
-            fclose($handle);
-        }
-        static $gemeldet = false;
-        if (!$gemeldet) {
-            cs_log('Sperrliste nicht beschreibbar, Begrenzung uebersprungen');
-            $gemeldet = true;
-        }
+    $handle = $schluessel === null ? null : cs_sperre_datei_oeffnen($ordner, true);
+    if ($handle === null) {
         return null;
     }
     try {
-        $inhalt = stream_get_contents($handle);
-        $liste = (is_string($inhalt) && $inhalt !== '') ? json_decode($inhalt, true) : [];
-        if (!is_array($liste)) {
-            $liste = [];
-        }
         $jetzt = time();
-        $aktuell = [];
-        foreach ($liste as $wert => $zeiten) {
-            if (!is_string($wert) || preg_match('/^[0-9a-f]{64}$/', $wert) !== 1 || !is_array($zeiten)) {
-                continue;
-            }
-            $gueltig = array_values(array_filter($zeiten, static fn (mixed $z): bool => is_int($z) && $z > $jetzt - 3600 && $z <= $jetzt + 60));
-            if ($gueltig !== []) {
-                $aktuell[$wert] = $gueltig;
-            }
-        }
-        $kennung = hash_hmac('sha256', cs_ip_kennung(), $schluessel);
-        $gesperrt = count($aktuell[$kennung] ?? []) >= $grenze;
+        $liste = cs_sperre_lesen($handle, $jetzt);
+        $kennung = $proAdresse > 0 ? hash_hmac('sha256', cs_ip_kennung(), $schluessel) : str_repeat('0', 64);
+        $gesperrt = ($proAdresse > 0 && count($liste[$kennung] ?? []) >= $proAdresse)
+            || ($gesamt > 0 && array_sum(array_map('count', $liste)) >= $gesamt);
         if (!$gesperrt && $zaehlen) {
-            $aktuell[$kennung][] = $jetzt;
+            $liste[$kennung][] = $jetzt;
         }
-        $json = json_encode($aktuell === [] ? new stdClass() : $aktuell, JSON_UNESCAPED_SLASHES);
-        if (is_string($json)) {
-            ftruncate($handle, 0);
-            rewind($handle);
-            fwrite($handle, $json);
-            fflush($handle);
-        }
-        flock($handle, LOCK_UN);
+        cs_sperre_ablegen($handle, $ordner, $liste);
         return $gesperrt;
     } finally {
+        flock($handle, LOCK_UN);
         fclose($handle);
     }
 }
 
-/** Privater Ordner (0700) im temporären Verzeichnis, eindeutig pro Website-Ordner. */
-function cs_sperre_ordner(): ?string
+/**
+ * Wendet die Sperre an: 429 mit E-Mail-Entwurf, wenn eine Grenze erreicht ist.
+ * Ist eine Grenze eingeschaltet, die Sperrliste aber nicht benutzbar, endet
+ * die Anfrage wie bei ausgeschaltetem Versand mit 503 und E-Mail-Entwurf
+ * (fail-closed), statt ohne jede Begrenzung zu senden.
+ */
+function cs_sperre_beachten(array $k, bool $zaehlen): void
+{
+    $gesperrt = cs_sperre($k, $zaehlen);
+    if ($gesperrt === null) {
+        cs_log('Anfrage nicht gesendet: Sperrliste nicht benutzbar');
+        cs_antworten(503, ['ok' => false, 'grund' => 'inaktiv', 'fehler' => CS_TEXT['inaktiv']],
+            'Versand nicht eingeschaltet', CS_TEXT['inaktiv'], [], cs_mailto_link($_POST));
+    }
+    if ($gesperrt) {
+        cs_antworten(429, ['ok' => false, 'fehler' => CS_TEXT['sperre']], 'Zu viele Anfragen', CS_TEXT['sperre'], [], cs_mailto_link($_POST));
+    }
+}
+
+/**
+ * Lässt sich die Sperrliste benutzen? Legt dafür bei Bedarf Ordner, Schlüssel
+ * und Datei an und prüft, ob sich die Datei sperren lässt (eine leer angelegte
+ * Datei entfernt cs_sperre_aufraeumen gleich wieder). Läuft beim Laden der
+ * Konfiguration (cs_konfig_versandbereit), daher ohne eigene Konstanten.
+ */
+function cs_sperre_benutzbar(): bool
+{
+    $ordner = cs_sperre_ordner(true);
+    if ($ordner === null || cs_sperre_schluessel($ordner) === null) {
+        return false;
+    }
+    $handle = cs_sperre_datei_oeffnen($ordner, true);
+    if ($handle === null) {
+        return false;
+    }
+    flock($handle, LOCK_UN);
+    fclose($handle);
+    return true;
+}
+
+/**
+ * Räumt die Sperrliste bei jedem Aufruf dieser Datei auf, gleich mit welcher
+ * Methode und mit welcher Antwort, aber nur, wenn der private Ordner schon
+ * besteht (angelegt wird er dafür nicht):
+ * - Versand aus (auch wenn cs_konfig_versandbereit ihn ausgeschaltet hat)
+ *   oder beide Grenzen 0: Sperrliste und Schlüssel löschen, den leeren Ordner
+ *   entfernen.
+ * - sonst: Einträge, die älter als eine Stunde sind, unter Dateisperre
+ *   entfernen; ist die Liste danach leer, wird die Datei gelöscht.
+ * Es gelten dieselben Schutzprüfungen wie bei der Sperre: keinem Symlink
+ * folgen, nur der eigene Ordner mit 0700, nur die zwei eigenen Dateinamen.
+ * Fehler bleiben still, höchstens ein Protokolleintrag ohne Pfad.
+ */
+function cs_sperre_aufraeumen(array $k): void
+{
+    $ordner = cs_sperre_ordner(false);
+    if ($ordner === null) {
+        return;
+    }
+    if ($k['aktiv'] !== true || !cs_sperre_an($k)) {
+        $ok = cs_sperre_loeschen($ordner . DIRECTORY_SEPARATOR . 'anfragen.json');
+        $ok = cs_sperre_loeschen($ordner . DIRECTORY_SEPARATOR . 'schluessel.bin') && $ok;
+        if ($ok && !@rmdir($ordner)) {
+            clearstatcache(true, $ordner);
+            $ok = !@is_dir($ordner); // eine gleichzeitige Anfrage war schneller
+        }
+        if (!$ok) {
+            cs_log('Sperrliste konnte nicht ganz geloescht werden');
+        }
+        return;
+    }
+    $handle = cs_sperre_datei_oeffnen($ordner, false);
+    if ($handle === null) {
+        return; // keine Sperrliste vorhanden (oder nicht benutzbar): nichts aufzuräumen
+    }
+    try {
+        cs_sperre_ablegen($handle, $ordner, cs_sperre_lesen($handle, time()));
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
+/**
+ * Privater Ordner (0700) im temporären Verzeichnis, eindeutig pro
+ * Website-Ordner. Ein Symlink gilt nie; ein Ordner mit anderen Rechten nur,
+ * wenn er sich auf 0700 setzen lässt. Mit $anlegen = false wird ein fehlender
+ * Ordner nicht angelegt (null).
+ */
+function cs_sperre_ordner(bool $anlegen = true): ?string
 {
     $basis = rtrim(sys_get_temp_dir(), '/\\');
     if ($basis === '') {
         return null;
     }
     $ordner = $basis . DIRECTORY_SEPARATOR . 'cs-anfrage-' . substr(hash('sha256', __DIR__), 0, 16);
+    clearstatcache(true, $ordner);
     if (@is_link($ordner)) {
         return null;
     }
     if (!@is_dir($ordner)) {
+        if (!$anlegen) {
+            return null;
+        }
         $alteMaske = umask(0077);
         @mkdir($ordner, 0700);
         umask($alteMaske);
@@ -674,7 +787,110 @@ function cs_sperre_schluessel(string $ordner): ?string
     return null;
 }
 
-/** IPv4 unverändert, IPv6 auf das /64-Netz gekürzt (ein Anschluss hat meist ein ganzes /64). */
+/**
+ * Öffnet die Sperrliste anfragen.json im privaten Ordner und sperrt sie
+ * exklusiv; einem Symlink wird nie gefolgt. Hat eine gleichzeitige Anfrage die
+ * Datei gelöscht, während hier auf die Sperre gewartet wurde, gehört der
+ * Handle zu einer Datei ohne Namen; dann wird neu geöffnet.
+ * @return resource|null gesperrter Handle; null, wenn die Datei fehlt
+ *                       ($anlegen = false) oder sich nicht öffnen oder
+ *                       sperren lässt
+ */
+function cs_sperre_datei_oeffnen(string $ordner, bool $anlegen)
+{
+    $datei = $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
+    for ($versuch = 0; $versuch < 3; $versuch++) {
+        clearstatcache(true, $datei);
+        if (@is_link($datei)) {
+            return null;
+        }
+        $alteMaske = umask(0077);
+        $handle = @fopen($datei, $anlegen ? 'c+b' : 'r+b');
+        umask($alteMaske);
+        if ($handle === false) {
+            return null;
+        }
+        if (!@flock($handle, LOCK_EX)) {
+            fclose($handle);
+            return null;
+        }
+        clearstatcache(true, $datei);
+        $offen = @fstat($handle);
+        $name = @lstat($datei);
+        if (is_array($offen) && is_array($name) && $offen['dev'] === $name['dev'] && $offen['ino'] === $name['ino']) {
+            return $handle;
+        }
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+    return null;
+}
+
+/**
+ * Liest die gesperrte Liste und behält nur gültige Einträge der letzten
+ * Stunde (Schlüssel aus 64 Hex-Zeichen, Zeitstempel als ganze Zahlen).
+ * @param resource $handle
+ * @return array<string, list<int>>
+ */
+function cs_sperre_lesen($handle, int $jetzt): array
+{
+    rewind($handle);
+    $inhalt = stream_get_contents($handle);
+    $liste = (is_string($inhalt) && $inhalt !== '') ? json_decode($inhalt, true) : [];
+    $aktuell = [];
+    foreach (is_array($liste) ? $liste : [] as $wert => $zeiten) {
+        if (!is_string($wert) || preg_match('/^[0-9a-f]{64}$/', $wert) !== 1 || !is_array($zeiten)) {
+            continue;
+        }
+        $gueltig = array_values(array_filter($zeiten, static fn (mixed $z): bool => is_int($z) && $z > $jetzt - 3600 && $z <= $jetzt + 60));
+        if ($gueltig !== []) {
+            $aktuell[$wert] = $gueltig;
+        }
+    }
+    return $aktuell;
+}
+
+/**
+ * Schreibt die Liste in die noch gesperrte Datei zurück. Eine leere Liste
+ * bleibt nicht liegen: Dann wird die Datei gelöscht.
+ * @param resource $handle
+ */
+function cs_sperre_ablegen($handle, string $ordner, array $liste): void
+{
+    if ($liste === []) {
+        cs_sperre_loeschen($ordner . DIRECTORY_SEPARATOR . 'anfragen.json');
+        return;
+    }
+    $json = json_encode($liste, JSON_UNESCAPED_SLASHES);
+    if (is_string($json)) {
+        ftruncate($handle, 0);
+        rewind($handle);
+        fwrite($handle, $json);
+        fflush($handle);
+    }
+}
+
+/**
+ * Löscht eine der beiden Dateien im privaten Ordner. Einem Symlink wird nie
+ * gefolgt, er bleibt stehen. Rückgabe: true, wenn danach nichts mehr unter
+ * dem Namen liegt (auch wenn eine gleichzeitige Anfrage schneller war).
+ */
+function cs_sperre_loeschen(string $pfad): bool
+{
+    clearstatcache(true, $pfad);
+    if (!@is_link($pfad) && @is_file($pfad)) {
+        @unlink($pfad);
+        clearstatcache(true, $pfad);
+    }
+    return !@is_link($pfad) && !@file_exists($pfad);
+}
+
+/**
+ * Kennung für die Grenze pro Adresse: IPv4 unverändert, IPv6 auf das /56-Netz
+ * gekürzt. Privatanschlüsse erhalten oft ein /56 oder /48 und damit viele
+ * /64-Netze; gegen viele Adressen zugleich hilft die Gesamtgrenze.
+ * IPv4-gemappte Adressen (::ffff:a.b.c.d) zählen wie IPv4.
+ */
 function cs_ip_kennung(): string
 {
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
@@ -685,7 +901,7 @@ function cs_ip_kennung(): string
                 $ipv4 = @inet_ntop(substr($binaer, 12));
                 return is_string($ipv4) ? $ipv4 : $ip;
             }
-            return bin2hex(substr($binaer, 0, 8)) . '::/64';
+            return bin2hex(substr($binaer, 0, 7)) . '::/56';
         }
     }
     return $ip;
@@ -884,27 +1100,48 @@ function cs_adresse_gueltig(string $adresse): bool
 // ===========================================================================
 
 /**
- * @return array{fehler:?string, code:int, dateien:list<array{pfad:string,endung:string,typ:string}>}
- *         fehler: null, 'anzahl', 'typ', 'unvollstaendig', 'groesse', 'gesamt' oder 'server'
+ * Angekündigte Zahl der Fotos aus dem Feld «fotos_anzahl» (nur Ziffern).
+ * Fehlt es oder ist es ungültig, gilt 0.
  */
-function cs_fotos_pruefen(array $g): array
+function cs_fotos_angekuendigt(array $post): int
+{
+    $wert = $post['fotos_anzahl'] ?? '';
+    return (is_string($wert) && preg_match('/^\d{1,3}$/D', $wert) === 1) ? (int) $wert : 0;
+}
+
+/**
+ * Prüft die Fotos gegen die wirksamen Grenzen und gegen die angekündigte Zahl.
+ * Ist file_uploads aus oder max_file_uploads überschritten, verwirft PHP
+ * Dateien, ohne dass sie in $_FILES auftauchen; erst der Vergleich mit der
+ * Ankündigung zeigt dann, dass Fotos fehlen ('fehlen').
+ * @return array{fehler:?string, code:int, dateien:list<array{pfad:string,endung:string,typ:string}>}
+ *         fehler: null, 'anzahl', 'fehlen', 'typ', 'unvollstaendig', 'groesse', 'gesamt' oder 'server'
+ */
+function cs_fotos_pruefen(array $g, int $angekuendigt): array
 {
     $ergebnis = ['fehler' => null, 'code' => 0, 'dateien' => []];
-    if (!isset($_FILES['fotos'])) {
-        return $ergebnis;
-    }
-    $plaetze = cs_foto_plaetze($_FILES['fotos']);
-    if ($plaetze === null) {
-        $ergebnis['fehler'] = 'typ';
+    // Mehr Fotos angekündigt, als möglich sind (bei 0: gar keine).
+    if ($angekuendigt > $g['dateien']) {
+        $ergebnis['fehler'] = 'anzahl';
         return $ergebnis;
     }
     $belegt = [];
-    foreach ($plaetze as $platz) {
-        if ($platz['error'] !== UPLOAD_ERR_NO_FILE) { // leeres Dateifeld: kein Foto gewählt
-            $belegt[] = $platz;
+    if (isset($_FILES['fotos'])) {
+        $plaetze = cs_foto_plaetze($_FILES['fotos']);
+        if ($plaetze === null) {
+            $ergebnis['fehler'] = 'typ';
+            return $ergebnis;
+        }
+        foreach ($plaetze as $platz) {
+            if ($platz['error'] !== UPLOAD_ERR_NO_FILE) { // leeres Dateifeld: kein Foto gewählt
+                $belegt[] = $platz;
+            }
         }
     }
     if ($belegt === []) {
+        if ($angekuendigt > 0) {
+            $ergebnis['fehler'] = 'fehlen'; // angekündigt, aber keines angekommen
+        }
         return $ergebnis;
     }
 
@@ -917,6 +1154,11 @@ function cs_fotos_pruefen(array $g): array
     }
     if (count($belegt) > $g['dateien']) {
         $ergebnis['fehler'] = 'anzahl';
+        return $ergebnis;
+    }
+    // Weniger angekommen als angekündigt: PHP hat Dateien verworfen.
+    if (count($belegt) < $angekuendigt) {
+        $ergebnis['fehler'] = 'fehlen';
         return $ergebnis;
     }
 
@@ -1225,16 +1467,13 @@ function cs_nachricht_text(array $n): string
 // Versand
 // ===========================================================================
 
+/** Versand nur über angemeldetes SMTP (kein mail(), siehe Kopf dieser Datei). */
 function cs_versenden(array $k, array $n): void
 {
     // Testbetrieb: Nachricht in den Ordner schreiben statt senden.
     $testordner = (string) getenv('CS_ANFRAGE_TESTORDNER');
     if ($testordner !== '') {
         cs_testordner_schreiben($testordner, cs_nachricht_text($n));
-        return;
-    }
-    if ($k['versand'] === 'mail') {
-        cs_mail_senden($k, $n);
         return;
     }
     cs_smtp_senden($k, $n);
@@ -1249,29 +1488,6 @@ function cs_testordner_schreiben(string $ordner, string $nachricht): void
     $pfad = rtrim($ordner, '/\\') . DIRECTORY_SEPARATOR . 'anfrage-' . $zeit . '-' . bin2hex(random_bytes(4)) . '.eml';
     if (@file_put_contents($pfad, $nachricht, LOCK_EX) !== strlen($nachricht)) {
         throw new CsVersandFehler('testordner');
-    }
-}
-
-/** PHP mail(): nicht empfohlen (siehe Kopf dieser Datei). Kopfzeilen mit CRLF getrennt. */
-function cs_mail_senden(array $k, array $n): void
-{
-    $betreff = '';
-    $kopf = [];
-    foreach ($n['kopf'] as [$name, $wert]) {
-        if ($name === 'To') {
-            continue; // setzt mail() selbst
-        }
-        if ($name === 'Subject') {
-            $betreff = $wert; // setzt mail() selbst
-            continue;
-        }
-        $kopf[] = $name . ': ' . $wert;
-    }
-    // mail() hängt selbst einen Zeilenumbruch an den Inhalt an; ohne das letzte
-    // CRLF kommt die Nachricht genau so an wie bei SMTP.
-    $koerper = str_ends_with($n['koerper'], "\r\n") ? substr($n['koerper'], 0, -2) : $n['koerper'];
-    if (!function_exists('mail') || @mail($k['empfaenger'], $betreff, $koerper, implode("\r\n", $kopf)) !== true) {
-        throw new CsVersandFehler('mail');
     }
 }
 
@@ -1671,6 +1887,15 @@ function cs_rohtext(mixed $wert, int $max, bool $mehrzeilig = false): string
 // ===========================================================================
 // Start
 // ===========================================================================
+
+// Zuerst die Sperrliste aufräumen: so geschieht es bei jedem Aufruf, für jede
+// Methode und vor jeder Antwort (die Antworten beenden die Ausführung).
+// Ein Fehler dabei hält die Anfrage nicht auf.
+try {
+    cs_sperre_aufraeumen($konfig);
+} catch (Throwable) {
+    cs_log('Sperrliste: Aufraeumen fehlgeschlagen');
+}
 
 try {
     cs_ausfuehren($konfig);
