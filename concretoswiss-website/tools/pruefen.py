@@ -92,11 +92,13 @@ WA_LINK = re.compile(r'https://wa\.me/[0-9]{8,15}')
 # Zeichen entfernt, Zeichen ausserhalb von ASCII nach NFKC (ausser freistehenden Akzenten, siehe
 # nfkc_zeichen), über Inline-Tags hinweg, nicht aber über Blockgrenzen («Whats</p><p>App» zählt
 # nicht). Ein Endtag ohne offenes Element zählt wie im Browser nicht als Grenze, ausser «</p>»
-# (der Browser setzt dort einen leeren Absatz).
+# (der Browser setzt dort einen leeren Absatz); </body> und </html> zählen nie.
 # Gegenstelle: Dieselben Regeln stehen in tools/kontakt_eintragen.py (WHATSAPP_BEZUG, UNSICHTBAR,
 # INLINE, _normalisieren, seitentext). Dieses Werkzeug importiert es nicht (es läuft auch allein und
 # mit python3 -I); bei einer Änderung deshalb beide Dateien nachführen. Gewollte Abweichung: Nur
-# tools/kontakt_eintragen.py liest auch %-kodierte Attribute (w%61.me), vorsichtshalber.
+# tools/kontakt_eintragen.py liest auch %-kodierte Attribute (w%61.me), vorsichtshalber. Bei
+# fehlerhaftem HTML (fehlende oder verirrte Endtags) bauen die beiden Werkzeuge die Seite
+# verschieden vereinfacht auf; dort können sie voneinander und vom Browser abweichen.
 WHATSAPP_TEXT = re.compile(r'whats[\s\-\u2010\u2011]*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)',
                            re.IGNORECASE)
 # Zeichenreferenzen wie in html.unescape (&#87; &#x57; &shy; &amp; …, auch ohne Semikolon); dieselbe
@@ -452,7 +454,8 @@ def attribut_zeilen(roh, zeile):
 
 class DomParser(HTMLParser):
     """Baut das leichte DOM. Leere Elemente, fehlende </p>, </li>, </dd>, </td> und
-    überzählige Endtags werden wie im Browser behandelt (vereinfacht)."""
+    überzählige Endtags werden wie im Browser behandelt (vereinfacht). </body> und </html>
+    übergeht der Browser ganz, auch mitten im Text; hier also auch."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -483,8 +486,8 @@ class DomParser(HTMLParser):
             self.stapel.append(knoten)
 
     def handle_endtag(self, tag):
-        if tag in LEERE_ELEMENTE:
-            return
+        if tag in LEERE_ELEMENTE or tag in ('body', 'html'):
+            return      # </body> und </html> schliessen im Browser nichts («Whats</body>App»)
         for i in range(len(self.stapel) - 1, 0, -1):
             if self.stapel[i].tag == tag:
                 del self.stapel[i:]
@@ -810,9 +813,12 @@ def nfkc_zeichen(zeichen):
     """NFKC eines Zeichens (vollbreite Buchstaben, Ligaturen, geschütztes Leerzeichen …), ausser
     bei freistehenden Akzenten wie «´» (U+00B4, oft statt eines Apostrophs getippt) oder «¨»:
     Ihre NFKC-Form beginnt mit einem Leerzeichen und trennte ein Wort («Let´s» würde «Let ́s»).
-    Sie bleiben, wie sie sind. Dieselbe Regel wie _nfkc_zeichen in tools/kontakt_eintragen.py."""
+    Sie bleiben, wie sie sind. Das gilt nicht für Wortzeichen (Buchstaben wie U+037A oder die
+    arabischen Einzelformen U+FE70 …): Unverändert würden sie die Wortgrenzen der Suchmuster
+    aufheben («SUVA» + U+037A würde nicht erkannt). Dieselbe Regel wie _nfkc_zeichen in
+    tools/kontakt_eintragen.py."""
     n = unicodedata.normalize('NFKC', zeichen)
-    return zeichen if len(n) > 1 and n[0] == ' ' else n
+    return zeichen if len(n) > 1 and n[0] == ' ' and not zeichen.isalnum() else n
 
 
 def _bereinigen(roh, stellen, durchgaenge=0):
@@ -1786,8 +1792,9 @@ def whatsapp_bezuege(seite):
     hidden, nicht in <template>; Kommentare, <script> und <style> zählen nicht. Was in einem schon
     genannten Element steht, zählt nicht noch einmal. Platzhaltertext wie «WhatsApp-Nummer folgt»
     meldet schon die Prüfung «Platzhalter» als FEHLER; er zählt hier nicht. Erkannt wird WhatsApp
-    nach denselben Regeln wie in tools/kontakt_eintragen.py (siehe WHATSAPP_TEXT); dieses meldet
-    nach --ohne-whatsapp aber auch verborgene Stellen, mit dem Vermerk «(verborgen)»."""
+    nach denselben Regeln wie in tools/kontakt_eintragen.py (siehe WHATSAPP_TEXT; bei
+    fehlerhaftem HTML nur ungefähr); dieses meldet nach --ohne-whatsapp aber auch verborgene
+    Stellen, mit dem Vermerk «(verborgen)»."""
     funde = []
     genannt = set()
 

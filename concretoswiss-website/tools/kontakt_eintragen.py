@@ -48,8 +48,10 @@ Zeichenreferenzen (&#87;, &shy;, auch doppelt kodiert wie &amp;#87;), mit unsich
 (Whats<wbr>App, Whats<span>App</span>), dazu Links auf wa.me, api.whatsapp.com und whatsapp:.
 Nicht erkannt werden etwa gleich aussehende Buchstaben anderer Schriften, ein Wort, das ein
 Block-Tag teilt (<p>Whats</p><p>App</p>), sowie WhatsApp in Bildern oder in Text, den Skripte
-oder Stile erzeugen. Kommentare zählen nicht. tools/pruefen.py erkennt WhatsApp nach denselben
-Regeln (dort WHATSAPP_TEXT); bei Änderungen beide Werkzeuge nachführen.
+oder Stile erzeugen. Kommentare zählen nicht. Bei gültigem HTML erkennt tools/pruefen.py WhatsApp
+nach denselben Regeln (dort WHATSAPP_TEXT). Bei fehlerhaftem HTML (fehlende oder verirrte
+Endtags) können die beiden Werkzeuge voneinander und vom Browser abweichen. Bei Änderungen beide
+Werkzeuge nachführen.
 
 Ohne --schreiben ist es ein Probelauf: Er zeigt die Änderungen als Diff und schreibt nichts.
 Zeilen in Warnungen gelten für die Seite nach dem Schreiben; im Probelauf steht dann «(nach dem
@@ -426,8 +428,9 @@ def element_ende(text, liste, k):
     Gibt (inhalt_stop, stop) zurück: inhalt_stop ist der Beginn des Endtags, stop die Position
     direkt danach. Berücksichtigt verschachtelte Elemente (auch mit demselben Namen), Elemente
     ohne Endtag (img, br, input …), «/>» in SVG, Kommentare und Skripte. Weggelassene Endtags
-    sind nur dort erlaubt, wo HTML sie erlaubt (</li>, </p>, </td> …). Passt etwas nicht
-    zusammen, gibt es einen HtmlFehler statt einer Vermutung.
+    sind nur dort erlaubt, wo HTML sie erlaubt (</li>, </p>, </td> …). Ein verirrtes </body> oder
+    </html> schliesst wie im Browser kein Element. Passt etwas nicht zusammen, gibt es einen
+    HtmlFehler statt einer Vermutung.
     """
     st = liste[k]
     if st.name in LEERE_ELEMENTE or (st.selbst and st.name in FREMD):
@@ -447,6 +450,7 @@ def element_ende(text, liste, k):
             if stapel[i] in grenzen:
                 return
 
+    body_html = None            # erstes verirrtes </body> oder </html>, siehe unten
     for t in liste[k + 1:]:
         if t.art == 'start':
             if t.name in LEERE_ELEMENTE:
@@ -484,11 +488,19 @@ def element_ende(text, liste, k):
                     return t.start, t.stop
             elif t.name in ('p', 'br'):
                 continue                    # </p> ohne <p> und </br> erzeugen nur leere Elemente
+            elif t.name in ('body', 'html'):
+                # Der Browser übergeht </body> und </html>: Sie schliessen kein Element
+                # («<p>Whats</body>App</p>» ist ein Absatz «WhatsApp»)
+                body_html = body_html or t
             elif all(x in OPTIONALES_ENDE for x in stapel):
                 return _implizites_ende(text, t.start)     # z. B. </ul> nach <li> ohne </li>
             else:
                 raise HtmlFehler(f'</{t.name}> in Zeile {zeile(text, t.start)} passt nicht: '
                                  f'<{stapel[-1]}> ist noch offen.')
+    if body_html is not None and all(x in OPTIONALES_ENDE for x in stapel):
+        # Etwa <p> ohne </p> als Letztes vor </body>: Im Browser reicht es bis ans Ende der Seite;
+        # hier endet es vor </body>, damit </body> und </html> nie zum Element gehören
+        return _implizites_ende(text, body_html.start)
     raise HtmlFehler(f'Zu <{st.name}> in Zeile {zeile(text, st.start)} fehlt das Endtag.')
 
 
@@ -556,9 +568,11 @@ def ist_whatsapp_inhalt(t):
 def _nfkc_zeichen(zeichen):
     """NFKC eines Zeichens, ausser bei freistehenden Akzenten wie «´» (U+00B4) oder «¨»: Ihre
     NFKC-Form beginnt mit einem Leerzeichen und trennte ein Wort. Sie bleiben, wie sie sind.
-    Dieselbe Regel wie nfkc_zeichen in tools/pruefen.py."""
+    Das gilt nicht für Wortzeichen (Buchstaben wie U+037A oder die arabischen Einzelformen
+    U+FE70 …): Unverändert würden sie die Wortgrenzen der Suchmuster aufheben («wa.me» + U+037A
+    würde nicht erkannt). Dieselbe Regel wie nfkc_zeichen in tools/pruefen.py."""
     n = unicodedata.normalize('NFKC', zeichen)
-    return zeichen if len(n) > 1 and n[0] == ' ' else n
+    return zeichen if len(n) > 1 and n[0] == ' ' and not zeichen.isalnum() else n
 
 
 def _normalisieren(roh, stellen):
@@ -611,9 +625,11 @@ def seitentext(text, liste=None):
     Skripte, Stile und die Tags von Inline-Elementen (INLINE) fehlen, trennen also kein Wort;
     <br> zählt als Leerraum, jedes andere Tag als Grenze (TRENNER). Ein Endtag ohne offenes
     Element gleichen Namens übergeht der Browser («Whats</div>App» zeigt «WhatsApp»), hier also
-    auch; nur </p> setzt er als leeren Absatz (Grenze) und </br> als Zeilenumbruch. Gezählt wird
-    vereinfacht je Name; ein vom Browser stillschweigend geschlossenes Element gilt hier weiter
-    als offen, sein Endtag also als Grenze (vorsichtig: eher eine Grenze zu viel).
+    auch; nur </p> setzt er als leeren Absatz (Grenze) und </br> als Zeilenumbruch. </body> und
+    </html> übergeht er immer, auch mitten im Text; sie fehlen deshalb hier ganz.
+    Gezählt wird vereinfacht je Name: Ein Element, das der Browser stillschweigend schliesst,
+    gilt hier weiter als offen, sein späteres Endtag also als Grenze. Bei fehlerhaftem HTML kann
+    so eine Stelle übersehen werden, die der Browser zeigt.
     """
     if liste is None:
         liste = tags(text)
@@ -629,7 +645,9 @@ def seitentext(text, liste=None):
     for t in liste:
         if t.start > pos:
             stueck(t.start)
-        if t.art in ('start', 'end') and t.name not in INLINE and t.name not in ('script', 'style'):
+        if t.art == 'end' and t.name in ('body', 'html'):
+            pass                # übergeht der Browser: kein Element zu, keine Grenze
+        elif t.art in ('start', 'end') and t.name not in INLINE and t.name not in ('script', 'style'):
             if t.art == 'start':
                 if t.name not in LEERE_ELEMENTE and not (t.selbst and t.name in FREMD):
                     offen[t.name] = offen.get(t.name, 0) + 1
@@ -1145,7 +1163,8 @@ def _jsonld_bezuege(text, t):
 def _ende_gleicher_art(liste, k):
     """Ende (Position nach dem Endtag) des Elements liste[k] beim nächsten Endtag gleichen Namens
     auf derselben Tiefe, gezählt nur über Tags dieses Namens; None, wenn es keines gibt. Ersatz,
-    wenn element_ende am fehlerhaften HTML im Element scheitert."""
+    wenn element_ende am fehlerhaften HTML im Element scheitert; nur für Elemente, deren Endtag
+    nicht wegfallen darf (sonst schliesst der Browser sie oft schon früher)."""
     name, tiefe = liste[k].name, 0
     for t in liste[k + 1:]:
         if t.name != name or t.art not in ('start', 'end'):
@@ -1160,11 +1179,41 @@ def _ende_gleicher_art(liste, k):
     return None
 
 
+def _p_ende_im_browser(liste, k):
+    """Wo der Browser das <p> liste[k] schliesst, wenn element_ende an fehlerhaftem HTML darin
+    scheitert (etwa <p hidden>alt <span>x <div>…): am Anfang des nächsten Starttags aus
+    P_SCHLIESSER oder am Ende von </p>. None, wenn sich das ohne den ganzen Baum nicht sicher
+    sagen lässt (ein Element aus P_GRENZE, FREMD oder <select> im Absatz, ein Endtag, das zu
+    keinem Element im Absatz gehört)."""
+    offen = []
+    for t in liste[k + 1:]:
+        if t.art == 'start':
+            if t.name in P_SCHLIESSER:
+                return t.start
+            if t.name in LEERE_ELEMENTE:
+                continue
+            if t.name in P_GRENZE or t.name in FREMD or t.name == 'select':
+                return None
+            offen.append(t.name)
+        elif t.art == 'end':
+            if t.name in offen:
+                del offen[len(offen) - 1 - offen[::-1].index(t.name):]
+            elif t.name == 'p':
+                return t.stop
+            elif t.name not in ('br', 'body', 'html'):
+                return None
+    return None
+
+
 def verborgene_bereiche(text, liste):
     """Lage (Anfang, Ende) der Elemente, deren Inhalt der Browser nicht zeigt: <template>,
     Elemente mit hidden und Platzhalter (data-platzhalter), wie sichtbar_live() in tools/pruefen.py,
-    dazu <input type="hidden">. Enthält ein solches Element fehlerhaftes HTML, reicht es bis zum
-    nächsten Endtag gleichen Namens auf derselben Tiefe (_ende_gleicher_art)."""
+    dazu <input type="hidden">. Enthält ein solches Element fehlerhaftes HTML, an dem element_ende
+    scheitert, reicht es bei Elementen mit Pflicht-Endtag (div, section …) bis zum nächsten Endtag
+    gleichen Namens auf derselben Tiefe (_ende_gleicher_art). Ein <p> endet dann, wo der Browser
+    es schliesst (_p_ende_im_browser); andere Elemente, deren Endtag wegfallen darf (li, td …),
+    und ein <p>, bei dem das unsicher ist, gelten nur mit ihrem Starttag als verborgen. Im Zweifel
+    nennt whatsapp_bezuege eine Stelle also ohne «(verborgen)»."""
     bereiche = []
     for k, t in enumerate(liste):
         if t.art != 'start' or not (
@@ -1175,7 +1224,12 @@ def verborgene_bereiche(text, liste):
         try:
             stop = element_ende(text, liste, k)[1]
         except HtmlFehler:
-            stop = _ende_gleicher_art(liste, k) or t.stop
+            if t.name == 'p':
+                stop = _p_ende_im_browser(liste, k) or t.stop
+            elif t.name in OPTIONALES_ENDE:
+                stop = t.stop
+            else:
+                stop = _ende_gleicher_art(liste, k) or t.stop
         bereiche.append((t.start, stop))
     return bereiche
 
@@ -1573,8 +1627,12 @@ def main(argv=None):
             text = '; '.join(neu_teile) + (f' (schon aktuell: {"; ".join(aktuell)})' if aktuell else '')
         elif aktuell:
             text = 'bereits aktuell: ' + '; '.join(aktuell)
-        else:
+        elif auftrag.nummern:
             text = 'keine Kontakt-Stellen'
+        elif p.name in wa_reste:        # ohne Nummern-Option geht es nur um WhatsApp
+            text = 'keine WhatsApp-Platzhalter, aber WhatsApp-Stellen (siehe Warnungen)'
+        else:
+            text = 'keine WhatsApp-Stellen'
         print(f'  {p.name:<{breite}}  {text}')
     if uebrige:
         print('Weitere offene Platzhalter (nicht Teil dieses Werkzeugs): '
