@@ -2083,7 +2083,10 @@ html:not(.js) [data-copy-draft] {
   width: 4.2%;
   height: 5.4%;
   background-color: #8a837f;
+  /* dieselbe Quelle wie .tex-slab, damit der Browser die Textur nur einmal lädt */
   background-image: url("../img/beton-flaeche-1000.webp");
+  background-image: -webkit-image-set(url("../img/beton-flaeche-1000.webp") 1x, url("../img/beton-flaeche.webp") 2x);
+  background-image: image-set(url("../img/beton-flaeche-1000.webp") 1x, url("../img/beton-flaeche.webp") 2x);
   background-size: 900% 700%;
   background-position: 40% 60%;
   box-shadow: inset -3px -2px 0 rgba(0, 0, 0, 0.16), 3px 2px 5px rgba(24, 21, 20, 0.25);
