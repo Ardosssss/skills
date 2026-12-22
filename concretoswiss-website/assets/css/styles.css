@@ -262,8 +262,11 @@ p {
   font-size: 0.9375rem;
 }
 
+/* padding-block wirkt erst ab drei Zeilen (bei 1–2 Zeilen gilt die
+   Mindesthöhe) und lässt einer umbrochenen Beschriftung Luft zum Rand. */
 .btn--block {
   width: 100%;
+  padding-block: 8px;
 }
 
 /* Sehr schmale Handys (unter 360 px): lange Beschriftungen dürfen umbrechen */
@@ -273,6 +276,16 @@ p {
   }
 
   .btn--block .nowrap {
+    white-space: normal;
+  }
+}
+
+/* Darüber bleibt die Gruppe zusammen, solange sie in eine Zeile passt. Mit
+   grösseren Buchstaben- und Wortabständen (WCAG 1.4.12) bricht sie in sich
+   um, statt über den Knopf hinauszuragen. */
+@media (min-width: 360px) {
+  .btn--block .nowrap {
+    display: inline-block;
     white-space: normal;
   }
 }
@@ -2906,9 +2919,13 @@ fieldset[aria-invalid="true"] .chip__body {
   min-width: 0;
 }
 
+/* overflow-wrap: anywhere trennt ein Wort nur, wenn es allein nicht in die
+   Zeile passt (etwa «Diamanttechnik» bei 320 px mit grösseren Textabständen,
+   WCAG 1.4.12), und zählt auch bei der Breite der Spalte. */
 .svc__title {
   font-size: clamp(2.25rem, 8.6vw, 3.5rem);
   letter-spacing: -0.024em;
+  overflow-wrap: anywhere;
 }
 
 .svc__note {
