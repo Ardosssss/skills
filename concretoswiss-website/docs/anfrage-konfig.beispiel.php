@@ -197,8 +197,9 @@ return [
     // Proxy oder CDN, scheinen alle Anfragen von wenigen Adressen zu kommen;
     // dann die Zahl erhöhen oder 0 setzen. Steht nur diese Grenze auf 0, bildet
     // anfrage.php keinen Wert aus der IP-Adresse mehr und speichert nur die
-    // Zeitpunkte aller Anfragen. Dann den Satz zum Prüfwert in Abschnitt 5 der
-    // Datenschutzerklärung anpassen, wie es docs/LIVEGANG.md im Abschnitt
+    // Zeitpunkte aller Anfragen. Sobald die Prüfwerte von vorher gelöscht
+    // sind, die Sätze zum Prüfwert und zum Löschen in Abschnitt 5 der
+    // Datenschutzerklärung ersetzen, wie es docs/LIVEGANG.md im Abschnitt
     // «Formular-Versand über die Website einschalten», Schritt 6, beschreibt,
     // und den Stand nachführen.
     // Ist diese oder die folgende Grenze eingeschaltet und die Sperrliste nicht
