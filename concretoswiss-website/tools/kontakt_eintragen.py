@@ -8,15 +8,24 @@ Die Seiten tragen für Telefon und WhatsApp Platzhalter:
 dasselbe mit "whatsapp", dazu in index.html das JSON-LD-Objekt HomeAndConstructionBusiness.
 
 Das Werkzeug ändert nur diese Stellen, alles andere bleibt Zeichen für Zeichen gleich:
-  - hidden und data-platzhalter fallen bei den Platzhaltern der eingetragenen Art weg,
+  - bei den Platzhaltern der eingetragenen Art fällt hidden weg; bei Telefon auch
+    data-platzhalter, bei WhatsApp wird daraus die bleibende Kennung data-kontakt-inhalt="whatsapp",
   - Links erhalten href="tel:+41…" bzw. href="https://wa.me/41…"; WhatsApp-Links zudem
     rel="noreferrer" (wie die Instagram-Links), falls sie noch kein rel tragen,
   - die Spans erhalten die Nummer in der Form 0XX XXX XX XX,
   - im JSON-LD steht danach "telephone": "+41 XX XXX XX XX" (direkt nach "email"),
-  - mit --ohne-whatsapp fallen alle WhatsApp-Platzhalter samt Inhalt weg.
-data-kontakt und data-kontakt-nummer bleiben stehen. Eine Nummer lässt sich deshalb später mit
-demselben Befehl ändern, und ein zweiter Lauf mit derselben Nummer ändert nichts.
+  - mit --ohne-whatsapp fallen alle WhatsApp-Platzhalter samt Inhalt weg, ebenso alle Elemente
+    mit data-kontakt-inhalt="whatsapp", also auch WhatsApp-Stellen, die schon eingetragen und
+    sichtbar sind (etwa die Absätze in Impressum und Datenschutzerklärung). Diese nennt das
+    Werkzeug mit Datei und Zeile.
+data-kontakt, data-kontakt-nummer und data-kontakt-inhalt bleiben stehen. Eine Nummer lässt sich
+deshalb später mit demselben Befehl ändern, und ein zweiter Lauf mit derselben Nummer ändert nichts.
 Ohne eine WhatsApp-Option bleiben die WhatsApp-Platzhalter, wie sie sind.
+
+Sichtbare WhatsApp-Stellen ohne Platzhalter und ohne data-kontakt-inhalt (von Hand eingefügt oder
+mit einer älteren Version dieses Werkzeugs freigeschaltet) entfernt --ohne-whatsapp nicht. Es nennt
+sie als Warnung mit Datei und Zeile zum Entfernen von Hand: Links, Nummern, Attribute und jeden
+Text, der WhatsApp nennt (etwa «Oder per WhatsApp:»), dazu WhatsApp im JSON-LD.
 
 Ohne --schreiben ist es ein Probelauf: Er zeigt die Änderungen als Diff und schreibt nichts.
 Bearbeitet werden alle *.html direkt im Ordner der Website (nicht in Unterordnern).
@@ -54,6 +63,16 @@ from pathlib import Path
 ARTEN = ('telefon', 'whatsapp', 'einsatzgebiet', 'ablauf', 'foto', 'referenz-muster', 'schadstoff-hinweis')
 NAMEN = {'telefon': 'Telefon', 'whatsapp': 'WhatsApp'}
 GESCHAEFT = 'HomeAndConstructionBusiness'
+
+# Bleibende Kennung freigeschalteter Inhalte: Beim Eintragen wird aus data-platzhalter="whatsapp"
+# data-kontakt-inhalt="whatsapp". So findet --ohne-whatsapp diese Stellen auch dann, wenn WhatsApp
+# schon eingetragen war. Telefon braucht keine Kennung, denn es gibt kein --ohne-telefon; dort
+# fallen hidden und data-platzhalter wie bisher ganz weg.
+KENNUNG = 'data-kontakt-inhalt'
+MIT_KENNUNG = ('whatsapp',)
+# WhatsApp in Text und Attributen: der Name oder ein Link auf wa.me bzw. www.wa.me (nicht etwa
+# «kiwa.media» oder «wa.me.example»)
+WHATSAPP_BEZUG = re.compile(r'whatsapp|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)', re.I)
 
 # Erste Ziffer nach +41: 2 bis 7 (Ortsnetze 021 bis 071, auch 058; Handy 075 bis 079). Mit 8 und 9
 # beginnen nur die Ortsnetze 081 (Graubünden) und 091 (Tessin); alle anderen 08x und 09x sind
@@ -194,8 +213,9 @@ def nummer_lesen(eingabe, was='Telefonnummer'):
 # ---------------------------------------------------------------- HTML lesen
 
 class Attr:
-    """Ein Attribut mit seiner Lage im Text (Name bis Ende des Werts) und der Lage des Werts."""
-    __slots__ = ('name', 'start', 'stop', 'wstart', 'wstop', 'quote', 'wert')
+    """Ein Attribut mit seiner Lage im Text (Name bis Ende des Werts), dem Ende des Namens (nstop)
+    und der Lage des Werts."""
+    __slots__ = ('name', 'start', 'nstop', 'stop', 'wstart', 'wstop', 'quote', 'wert')
 
 
 class Tag:
@@ -251,6 +271,7 @@ def _attribute(text, j):
         j += 1                       # erstes Zeichen gehört immer zum Namen (auch ein '=')
         while j < n and text[j] not in LEER and text[j] not in '/>=':
             j += 1
+        a.nstop = j
         a.name = text[a.start:j].lower()
         k = j
         while k < n and text[k] in LEER:
@@ -441,25 +462,67 @@ def platzhalter_art(t):
     return (t.wert('data-platzhalter') or '').strip()
 
 
+def ist_whatsapp_inhalt(t):
+    """WhatsApp-Platzhalter oder schon freigeschalteter WhatsApp-Inhalt (Kennung KENNUNG)."""
+    return platzhalter_art(t) == 'whatsapp' or (t.wert(KENNUNG) or '').strip() == 'whatsapp'
+
+
+def textbereiche(text, liste):
+    """Bereiche (start, stop) mit Text zwischen den Tags. Kommentare und der Inhalt von <script>
+    und <style> fehlen, denn sie erscheinen nicht auf der Seite."""
+    bereiche = []
+    pos = 0
+    for t in liste:
+        if t.start > pos:
+            bereiche.append((pos, t.start))
+        pos = max(pos, t.stop)
+        if t.art == 'start' and t.name in ('script', 'style') and t.inhalt:
+            pos = max(pos, t.inhalt[1])
+    if pos < len(text):
+        bereiche.append((pos, len(text)))
+    return bereiche
+
+
+def sichtbarer_text(text, bereiche, start, stop):
+    """Text zwischen start und stop ohne Tags, mit aufgelösten Entitäten und zusammengefasstem
+    Leerraum (bereiche aus textbereiche)."""
+    teile = [text[max(a, start):min(b, stop)] for a, b in bereiche if a < stop and b > start]
+    return ' '.join(html.unescape(''.join(teile)).split())
+
+
+def _kurz(s, laenge=60):
+    """s für eine Meldung, höchstens laenge Zeichen lang."""
+    return s if len(s) <= laenge else s[:laenge - 1].rstrip() + '…'
+
+
+def _beschreibung(was, inhalt):
+    return f'{was} «{_kurz(inhalt)}»' if inhalt else was
+
+
 # ---------------------------------------------------------------- Änderungen an einer Seite
 
 def whatsapp_entfernen(text):
-    """Entfernt jedes Element mit data-platzhalter="whatsapp" samt Inhalt.
+    """Entfernt jedes Element mit data-platzhalter="whatsapp" oder data-kontakt-inhalt="whatsapp"
+    samt Inhalt, also verborgene Platzhalter und schon freigeschaltete WhatsApp-Inhalte.
 
-    Bleibt auf der Zeile nur Leerraum übrig, fällt die ganze Zeile weg.
-    Gibt (neuer Text, Anzahl entfernter Elemente) zurück.
+    Bleibt auf der Zeile nur Leerraum übrig, fällt die ganze Zeile weg. Gibt (neuer Text, Anzahl
+    entfernter Platzhalter, entfernte freigeschaltete Inhalte) zurück; diese als Liste von (Zeile,
+    Beschreibung), die Zeile im Text vor dem Entfernen.
     """
     liste = tags(text)
     bereiche = []
     for k, t in enumerate(liste):
-        if t.art == 'start' and platzhalter_art(t) == 'whatsapp':
-            bereiche.append((t.start, element_ende(text, liste, k)[1]))
+        if t.art == 'start' and ist_whatsapp_inhalt(t):
+            bereiche.append((t.start, element_ende(text, liste, k)[1], t))
     aussen = []
-    for a, b in sorted(bereiche):
+    for a, b, t in sorted(bereiche, key=lambda x: x[0]):
         if aussen and a < aussen[-1][1]:
-            continue                  # liegt in einem Platzhalter, der ohnehin wegfällt
-        aussen.append((a, b))
-    for a, b in reversed(aussen):
+            continue                  # liegt in einem Element, das ohnehin wegfällt
+        aussen.append((a, b, t))
+    texte = textbereiche(text, liste)
+    frei = [(zeile(text, a), _beschreibung(f'<{t.name}>', sichtbarer_text(text, texte, t.stop, b)))
+            for a, b, t in aussen if platzhalter_art(t) != 'whatsapp']
+    for a, b, _ in reversed(aussen):
         zs = text.rfind('\n', 0, a) + 1             # Anfang der Zeile mit dem Starttag
         ze = text.find('\n', b)                      # Ende der Zeile mit dem Endtag
         ze = len(text) if ze < 0 else ze
@@ -467,11 +530,12 @@ def whatsapp_entfernen(text):
             text = text[:zs] + text[ze + 1:]
         else:
             text = text[:a] + text[b:]
-    return text, len(aussen)
+    return text, len(aussen) - len(frei), frei
 
 
-def attribute_entfernen(text, t, namen):
-    """Änderungen, die die Attribute namen samt Leerraum davor aus dem Starttag t entfernen.
+def attribute_entfernen(text, t, namen, ausser=None):
+    """Änderungen, die die Attribute namen samt Leerraum davor aus dem Starttag t entfernen
+    (das Attribut ausser bleibt stehen).
 
     Folgt nach einem entfernten Attribut direkt (ohne Leerraum) ein weiteres, bleibt ein
     Leerzeichen als Trenner stehen; sonst würde aus <li data-platzhalter="x"class="y"> ein
@@ -479,7 +543,7 @@ def attribute_entfernen(text, t, namen):
     """
     bereiche = []
     for a in t.attrs:
-        if a.name not in namen:
+        if a.name not in namen or a is ausser:
             continue
         s = a.start
         while s > t.start and text[s - 1] in LEER:          # samt Leerraum davor
@@ -492,14 +556,24 @@ def attribute_entfernen(text, t, namen):
 
 
 def platzhalter_freischalten(text, art):
-    """Entfernt hidden und data-platzhalter aus jedem Starttag mit data-platzhalter="<art>"."""
+    """Schaltet jedes Element mit data-platzhalter="<art>" frei: hidden fällt weg.
+
+    Bei den Arten in MIT_KENNUNG (WhatsApp) wird aus dem Namen data-platzhalter die Kennung
+    data-kontakt-inhalt; Wert und Anführungszeichen bleiben. Bei Telefon und bei einem Element,
+    das die Kennung schon trägt, fällt data-platzhalter ganz weg.
+    """
     aenderungen = []
     anzahl = 0
     for t in tags(text):
         if t.art != 'start' or platzhalter_art(t) != art:
             continue
         anzahl += 1
-        aenderungen += attribute_entfernen(text, t, ('hidden', 'data-platzhalter'))
+        erstes = t.attr('data-platzhalter')
+        if art in MIT_KENNUNG and t.attr(KENNUNG) is None:
+            aenderungen.append((erstes.start, erstes.nstop, KENNUNG))
+            aenderungen += attribute_entfernen(text, t, ('hidden', 'data-platzhalter'), ausser=erstes)
+        else:
+            aenderungen += attribute_entfernen(text, t, ('hidden', 'data-platzhalter'))
     return _anwenden(text, aenderungen), anzahl
 
 
@@ -757,9 +831,9 @@ class Auftrag:
 
 def seite_bearbeiten(datei, text, auftrag, warnungen):
     """Wendet alle Änderungen auf den Text einer Seite an; gibt (neuer Text, Bericht) zurück."""
-    bericht = {'entfernt': 0, 'jsonld': []}
+    bericht = {'entfernt': 0, 'entfernt_frei': [], 'jsonld': []}
     if auftrag.ohne_whatsapp:
-        text, bericht['entfernt'] = whatsapp_entfernen(text)
+        text, bericht['entfernt'], bericht['entfernt_frei'] = whatsapp_entfernen(text)
     for art, nummer in auftrag.nummern.items():
         text, sichtbar = platzhalter_freischalten(text, art)
         href = nummer.tel if art == 'telefon' else nummer.wa
@@ -773,19 +847,72 @@ def seite_bearbeiten(datei, text, auftrag, warnungen):
 
 
 def bestand(text):
-    """Was nach der Bearbeitung noch auf der Seite steht: Platzhalter je Art und die Zeilen
-    mit WhatsApp-Links oder -Nummern."""
+    """Platzhalter je Art, die nach der Bearbeitung noch auf der Seite stehen."""
     platzhalter = {}
-    whatsapp = []
     for t in tags(text):
-        if t.art != 'start':
-            continue
-        if t.attr('data-platzhalter') is not None:
+        if t.art == 'start' and t.attr('data-platzhalter') is not None:
             art = platzhalter_art(t)
             platzhalter[art] = platzhalter.get(art, 0) + 1
-        if 'whatsapp' in ((t.wert('data-kontakt') or '').strip(), (t.wert('data-kontakt-nummer') or '').strip()):
-            whatsapp.append(zeile(text, t.start))
-    return platzhalter, whatsapp
+    return platzhalter
+
+
+def whatsapp_bezuege(text):
+    """WhatsApp-Stellen, die nach --ohne-whatsapp noch auf der Seite stehen, als Liste von
+    (Zeile, Beschreibung), je Zeile ein Eintrag.
+
+    Gefunden werden Links und Nummern (data-kontakt, data-kontakt-nummer="whatsapp"), Elemente
+    mit einem Attribut, das WhatsApp oder wa.me nennt (href, title, aria-label, data-kontakt-inhalt
+    mit anderer Schreibweise …), Text, der WhatsApp nennt, und WhatsApp im JSON-LD. Kommentare,
+    Skripte und Stile zählen nicht. Was in einem schon genannten Element steht, erscheint nicht
+    noch einmal.
+    """
+    liste = tags(text)
+    texte = textbereiche(text, liste)
+    funde = []                  # (Position, Beschreibung)
+    genannt = []                # Lage der schon genannten Elemente
+
+    def in_genanntem(pos):
+        return any(a <= pos < b for a, b in genannt)
+
+    for k, t in enumerate(liste):
+        if t.art != 'start' or in_genanntem(t.start):
+            continue
+        if (t.wert('data-kontakt') or '').strip() == 'whatsapp':
+            was = 'Link' if t.name == 'a' else f'<{t.name} data-kontakt="whatsapp">'
+        elif (t.wert('data-kontakt-nummer') or '').strip() == 'whatsapp':
+            was = 'Nummer'
+        else:
+            # Ein übrig gebliebener Platzhalter (etwa ein Tippfehler) ist verborgen und wird
+            # schon als unbekannter Platzhalter gemeldet
+            attr = next((a for a in t.attrs if a.name != 'data-platzhalter' and WHATSAPP_BEZUG.search(a.wert)),
+                        None)
+            if attr is None:
+                continue
+            was = f'<{t.name} {attr.name}="{_kurz(attr.wert, 40)}">'
+        try:
+            stop = element_ende(text, liste, k)[1]
+        except HtmlFehler:
+            stop = t.stop
+        genannt.append((t.start, stop))
+        funde.append((t.start, _beschreibung(was, sichtbarer_text(text, texte, t.stop, stop))))
+    for a, b in texte:
+        for m in WHATSAPP_BEZUG.finditer(text, a, b):
+            if in_genanntem(m.start()):
+                continue
+            zs = text.rfind('\n', 0, m.start()) + 1
+            ze = text.find('\n', m.start())
+            ze = len(text) if ze < 0 else ze
+            funde.append((m.start(), _beschreibung('Text', sichtbarer_text(text, texte, zs, ze))))
+    for t in _ld_skripte(text):
+        m = WHATSAPP_BEZUG.search(text, t.inhalt[0], t.inhalt[1])
+        if m:
+            funde.append((m.start(), 'JSON-LD nennt WhatsApp'))
+    je_zeile = {}
+    for pos, was in sorted(funde, key=lambda f: f[0]):
+        eintraege = je_zeile.setdefault(zeile(text, pos), [])
+        if was not in eintraege:
+            eintraege.append(was)
+    return [(z, ', '.join(eintraege)) for z, eintraege in je_zeile.items()]
 
 
 def _mehrzahl(n, einzahl, mehrzahl):
@@ -795,8 +922,13 @@ def _mehrzahl(n, einzahl, mehrzahl):
 def bericht_text(b, auftrag):
     """Kurzer Bericht für eine Seite: (was geändert wird, was schon stimmt)."""
     neu, aktuell = [], []
+    teile = []
     if b['entfernt']:
-        neu.append(f'WhatsApp {b["entfernt"]} Platzhalter entfernt')
+        teile.append(f'{b["entfernt"]} Platzhalter')
+    if b['entfernt_frei']:
+        teile.append(_mehrzahl(len(b['entfernt_frei']), 'freigeschaltete Stelle', 'freigeschaltete Stellen'))
+    if teile:
+        neu.append('WhatsApp ' + ' und '.join(teile) + ' entfernt')
     for art in auftrag.nummern:
         x = b[art]
         teile = []
@@ -891,7 +1023,9 @@ def _parser():
     ap.add_argument('--whatsapp-wie-telefon', action='store_true',
                     help='für WhatsApp dieselbe Nummer wie bei --telefon verwenden')
     ap.add_argument('--ohne-whatsapp', action='store_true',
-                    help='alle WhatsApp-Platzhalter samt Inhalt entfernen')
+                    help='alle WhatsApp-Platzhalter und freigeschalteten WhatsApp-Inhalte '
+                         '(data-kontakt-inhalt="whatsapp") samt Inhalt entfernen; andere '
+                         'WhatsApp-Stellen nennt es zum Entfernen von Hand')
     ap.add_argument('--schreiben', action='store_true',
                     help='Änderungen wirklich schreiben (ohne: Probelauf mit Diff)')
     ap.add_argument('--ordner', default=str(Path(__file__).resolve().parent.parent),
@@ -995,20 +1129,34 @@ def main(argv=None):
         warnungen.append('Die WhatsApp-Nummer ist keine Handynummer (075 bis 079). Das geht nur, wenn sie '
                          'bei WhatsApp Business eingerichtet ist.')
     uebrige = {}
-    for pfad, _, _, neu, _ in ergebnisse:
-        platzhalter, wa_zeilen = bestand(neu)
-        for art, anzahl in platzhalter.items():
+    wa_reste = []                   # Seiten, auf denen nach --ohne-whatsapp noch WhatsApp steht
+    for pfad, _, alt, neu, _ in ergebnisse:
+        for art, anzahl in bestand(neu).items():
             if art not in ARTEN:
                 warnungen.append(f'{pfad.name}: unbekannter Platzhalter data-platzhalter="{art}" '
                                  f'(erlaubt: {", ".join(ARTEN)}).')
             elif art not in ('telefon', 'whatsapp'):
                 uebrige[art] = uebrige.get(art, 0) + anzahl
-        if args.ohne_whatsapp and wa_zeilen:
-            warnungen.append(f'{pfad.name}: WhatsApp-Stellen ausserhalb eines Platzhalters (Zeile '
-                             f'{", ".join(map(str, wa_zeilen))}); --ohne-whatsapp entfernt nur '
-                             'Platzhalter. Bitte von Hand entfernen.')
-    if args.ohne_whatsapp and not any(b['entfernt'] for *_, b in ergebnisse):
-        print('Hinweis: Keine WhatsApp-Platzhalter gefunden (schon entfernt?).')
+        if not args.ohne_whatsapp:
+            continue
+        stellen = whatsapp_bezuege(neu)
+        if stellen:
+            wa_reste.append(pfad.name)
+            wann = ' (Zeilen nach dem Schreiben)' if neu != alt and not args.schreiben else ''
+            warnungen.append(f'{pfad.name}: WhatsApp-Stellen ausserhalb eines Platzhalters{wann}. '
+                             '--ohne-whatsapp entfernt nur Platzhalter und freigeschaltete Inhalte '
+                             f'({KENNUNG}="whatsapp"); diese Stellen bitte von Hand entfernen, samt '
+                             'umgebenden Elementen, die dadurch leer werden (etwa <li> oder <div>):'
+                             + ''.join(f'\n    Zeile {z}: {was}' for z, was in stellen))
+    if args.ohne_whatsapp and not any(b['entfernt'] or b['entfernt_frei'] for *_, b in ergebnisse):
+        if wa_reste:
+            print('Hinweis: Keine WhatsApp-Platzhalter gefunden und keine freigeschalteten WhatsApp-Inhalte '
+                  f'({KENNUNG}="whatsapp"). WhatsApp steht aber noch auf den Seiten (siehe Warnungen); '
+                  'sie wurden wohl von Hand oder mit einer älteren Version dieses Werkzeugs bearbeitet.')
+        else:
+            print('Hinweis: Keine WhatsApp-Platzhalter gefunden (schon entfernt?).')
+    wa_rest = (f'WhatsApp steht noch auf {_mehrzahl(len(wa_reste), "Seite", "Seiten")} '
+               '(siehe Warnungen). Diese Stellen bitte von Hand entfernen.')
 
     geaendert = [(p, roh, alt, neu, b) for p, roh, alt, neu, b in ergebnisse if neu != alt]
     if not args.schreiben:
@@ -1030,15 +1178,26 @@ def main(argv=None):
     if uebrige:
         print('Weitere offene Platzhalter (nicht Teil dieses Werkzeugs): '
               + ', '.join(f'{art} {n}' for art, n in sorted(uebrige.items())))
+    frei = [(p.name, z, was) for p, *_, b in ergebnisse for z, was in b['entfernt_frei']]
+    if frei:
+        print(f'Freigeschaltete WhatsApp-Inhalte ({KENNUNG}="whatsapp"), die wegfallen '
+              '(Zeile vor dem Entfernen):')
+        for name, z, was in frei:
+            print(f'  {name}, Zeile {z}: {was}')
     for w in warnungen:
         print(f'Warnung: {w}', file=sys.stderr)
 
     if not geaendert:
-        print('Nichts zu ändern: Die Seiten entsprechen bereits diesen Angaben.')
+        if wa_reste:
+            print('Automatisch ist nichts zu ändern. ' + wa_rest)
+        else:
+            print('Nichts zu ändern: Die Seiten entsprechen bereits diesen Angaben.')
         return 0
     if not args.schreiben:
         print(f'{_mehrzahl(len(geaendert), "Datei würde", "Dateien würden")} geändert. Zum Schreiben '
               'denselben Befehl mit --schreiben ausführen.')
+        if wa_reste:
+            print('Auch danach gilt: ' + wa_rest)
         return 0
 
     for name in git_offen(ordner, [p.name for p, *_ in geaendert]):
@@ -1068,6 +1227,8 @@ def main(argv=None):
               'einmal ausführen; schon geschriebene Seiten bleiben dann, wie sie sind.', file=sys.stderr)
     if 'datenschutz.html' in geschrieben:
         print('Hinweis: Die Datenschutzerklärung hat sich geändert; bitte das Datum bei «Stand» nachführen.')
+    if wa_reste:
+        print('Noch offen: ' + wa_rest)
     return rueckgabe
 
 
