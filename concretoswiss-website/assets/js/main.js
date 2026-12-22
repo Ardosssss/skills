@@ -1778,9 +1778,11 @@
         out.push({ blob: shrunk, name: `foto-${index + 1}.${extension || 'jpg'}` });
       }
       const mb = 1024 * 1024;
-      if (out.some((item) => item.blob.size > limits.maxDateiMb * mb)
-        || out.reduce((sum, item) => sum + item.blob.size, 0) > limits.maxGesamtMb * mb) {
-        throw new Error('fotos-gross');
+      if (out.some((item) => item.blob.size > limits.maxDateiMb * mb)) {
+        throw new Error('foto-gross');
+      }
+      if (out.reduce((sum, item) => sum + item.blob.size, 0) > limits.maxGesamtMb * mb) {
+        throw new Error('fotos-gesamt');
       }
       return out;
     };
@@ -1799,8 +1801,12 @@
         photos = await preparePhotos(data.photos);
       } catch (error) {
         // Gemerkt wie eine Meldung des Servers: Sie bleibt bis zur nächsten
-        // Fotoauswahl stehen, auch wenn sich ein anderes Feld ändert.
-        const message = `Ein Foto ist zu gross. Erlaubt sind höchstens ${limits.maxDateiMb} MB pro Foto und ${limits.maxGesamtMb} MB insgesamt.`;
+        // Fotoauswahl stehen, auch wenn sich ein anderes Feld ändert. Die Texte
+        // sind dieselben wie in anfrage.php (fotos_groesse, fotos_gesamt).
+        const grenzen = `Erlaubt sind höchstens ${limits.maxDateiMb} MB pro Foto und ${limits.maxGesamtMb} MB insgesamt.`;
+        const message = error && error.message === 'fotos-gesamt'
+          ? `Die Fotos sind zusammen zu gross. ${grenzen}`
+          : `Ein Foto ist zu gross. ${grenzen}`;
         fields.fotos.server = { message, value: fieldValue.fotos(data) };
         setError('fotos', true, message);
         photoInput.focus();
