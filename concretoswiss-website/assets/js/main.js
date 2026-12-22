@@ -160,11 +160,13 @@
       sync(true);
     };
 
-    // Ohne Bewegung sofort zu, sonst kurz nach oben ausblenden
+    // Ohne Bewegung sofort zu, sonst kurz nach oben ausblenden. Der Fokus geht
+    // ohne Scrollen zurück: Der Knopf steht in der klebenden Kopfzeile, und mit
+    // scroll-padding-top würde der Browser die Seite sonst nach oben schieben.
     const close = ({ restoreFocus = false, instant = false } = {}) => {
       if (!menu.open || exit) return;
       sync(false);
-      if (restoreFocus) toggle.focus();
+      if (restoreFocus) toggle.focus({ preventScroll: true });
       if (instant || !canAnimate || prefersReduced()) {
         menu.open = false;
         return;
@@ -1603,14 +1605,23 @@
       return draft;
     };
 
-    // Rückmeldung unter dem Formular: Entwurf vorbereitet oder Versand gescheitert
+    // Rückmeldung unter dem Formular: Entwurf vorbereitet oder Versand gescheitert.
+    // Die Meldungen des Servers sind auch für die Antwortseite ohne Skript
+    // geschrieben: Beginnt eine mit dem Titelsatz, fällt er hier weg, und nennt
+    // sie die Adresse schon, nennt der Zusatz sie nicht noch einmal.
+    const FAIL_TITLE = 'Die Anfrage konnte gerade nicht gesendet werden.';
     const showResult = (kind, message) => {
       sent.hidden = true;
       result.hidden = false;
       result.classList.toggle('form-result--fehler', kind === 'fehler');
       if (kind === 'fehler') {
-        resultTitle.textContent = 'Die Anfrage konnte gerade nicht gesendet werden.';
-        resultText.textContent = `${message ? `${message} ` : ''}Sie können sie stattdessen per E-Mail senden: Entwurf öffnen oder Text kopieren und an ${EMAIL} senden. Fotos hängen Sie im E-Mail-Programm an.`;
+        let text = String(message || '').trim();
+        if (text.startsWith(FAIL_TITLE)) text = text.slice(FAIL_TITLE.length).trim();
+        const tail = text.includes(EMAIL)
+          ? 'Ihre Angaben sind als E-Mail-Entwurf vorbereitet: Entwurf öffnen oder Text kopieren. Fotos hängen Sie im E-Mail-Programm an.'
+          : `Sie können sie stattdessen per E-Mail senden: Entwurf öffnen oder Text kopieren und an ${EMAIL} senden. Fotos hängen Sie im E-Mail-Programm an.`;
+        resultTitle.textContent = FAIL_TITLE;
+        resultText.textContent = text ? `${text} ${tail}` : tail;
         mailLabel.textContent = 'Entwurf öffnen';
       } else {
         resultTitle.textContent = 'Ihr Entwurf ist vorbereitet.';
@@ -1775,7 +1786,11 @@
       try {
         photos = await preparePhotos(data.photos);
       } catch (error) {
-        setError('fotos', true, `Ein Foto ist zu gross. Erlaubt sind höchstens ${limits.maxDateiMb} MB pro Foto und ${limits.maxGesamtMb} MB insgesamt.`);
+        // Gemerkt wie eine Meldung des Servers: Sie bleibt bis zur nächsten
+        // Fotoauswahl stehen, auch wenn sich ein anderes Feld ändert.
+        const message = `Ein Foto ist zu gross. Erlaubt sind höchstens ${limits.maxDateiMb} MB pro Foto und ${limits.maxGesamtMb} MB insgesamt.`;
+        fields.fotos.server = { message, value: fieldValue.fotos(data) };
+        setError('fotos', true, message);
         photoInput.focus();
         return;
       }
@@ -1830,9 +1845,11 @@
         return;
       }
 
-      // 422 mit «felder»: Meldungen an den Feldern, gemerkt mit dem gesendeten Wert.
-      // Ohne «felder» (etwa «zu_schnell») gilt der allgemeine Fehlerweg unten.
-      if (response && response.status === 422 && answer && answer.felder) {
+      // 422 mit «felder» (Angaben prüfen) und 413 mit «felder» (Fotos zu gross):
+      // Meldungen an den Feldern, gemerkt mit dem gesendeten Wert. Unverändert
+      // erneut absenden geht dann nicht an den Server. Ohne «felder» (etwa
+      // «zu_schnell») gilt der allgemeine Fehlerweg unten.
+      if (response && (response.status === 422 || response.status === 413) && answer && answer.felder) {
         const order = ['leistung', 'projektort', 'beschreibung', 'fotos', 'name', 'telefon', 'email', 'kontakt'];
         const targets = { leistung: boxes[0], projektort: place, beschreibung: description, fotos: photoInput, name: nameInput, telefon: phoneInput, email: mailInput, kontakt: phoneInput };
         const keys = order.filter((key) => answer.felder[key]);
@@ -1887,11 +1904,25 @@
       highlight(box.nextElementSibling);
     };
 
+    // Dank und Fehlerkasten gelten nur für die letzte Absendung: Jede neue blendet
+    // sie zuerst aus, damit weder beim Senden noch neben neuen Feldmeldungen eine
+    // alte Rückmeldung oder ein alter Entwurf stehen bleibt. Lag der Fokus darin
+    // (Safari fokussiert angeklickte Knöpfe nicht), geht er auf den Absendeknopf,
+    // statt mit dem Ausblenden verloren zu gehen.
+    const hideFeedback = () => {
+      const active = document.activeElement;
+      const inside = Boolean(active) && (sent.contains(active) || result.contains(active));
+      sent.hidden = true;
+      result.hidden = true;
+      if (inside) submit.focus({ preventScroll: true });
+    };
+
     let sending = false;
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (sending) return;
       attempted = true;
+      hideFeedback();
       const data = values();
       const invalid = validate(data);
       if (invalid.length) {
@@ -2303,7 +2334,10 @@
     if (!bar) return;
     const narrow = window.matchMedia('(max-width: 719px)');
     const header = $('.site-header');
-    const request = $('#anfrage');
+    // Abschnitt mit dem Anfrageformular, nur über das Formular gesucht: Auf
+    // datenschutz.html trägt eine Überschrift ebenfalls die id «anfrage».
+    const form = $('[data-request-form]');
+    const request = form && (form.closest('#anfrage') || form);
     let requestInView = false;
     let typing = false;
     let frame = 0;

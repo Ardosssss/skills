@@ -1902,6 +1902,9 @@ html:not(.js) [data-copy-draft] {
 }
 
 .kos__knob:focus-visible {
+  /* Mit Fokus bleibt an den Enden Platz für den Rahmen (3 + 3 px), sonst
+     schneidet der Rand der Bildfläche ihn ab. Ohne Fokus unverändert. */
+  left: clamp(32px, var(--pos), calc(100% - 32px));
   outline: 3px solid var(--c-text);
   outline-offset: 3px;
 }
@@ -4163,6 +4166,31 @@ html:not(.js) .mark__hint {
   pointer-events: none;
 }
 
+/* Nur Entwurfsansicht: Die Marke verdeckt keine Nachbarn. Über Textblöcken
+   steht sie ganz über der ersten Zeile, bei den Musterkarten der Referenzen
+   über der Karte statt im Bild (dafür mehr Abstand zwischen den Reihen), in
+   der Leiste nicht breiter als der eigene Knopf. */
+p.is-platzhalter > .platzhalter-marke,
+.cta-band__tel.is-platzhalter > .platzhalter-marke {
+  top: auto;
+  bottom: calc(100% - 2px);
+}
+
+.is-entwurf .refs__grid {
+  row-gap: 32px;
+}
+
+.ref.is-platzhalter > .platzhalter-marke {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.cta-leiste .platzhalter-marke {
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ---------- Telefon und WhatsApp (sobald eingetragen) ---------- */
 
 /* Eine Nummer bricht nie mitten in den Ziffern um */
@@ -4686,6 +4714,12 @@ html:not(.js) .mark__hint {
 
   .tabs.is-ready .tabs__indicator {
     transition: none;
+  }
+
+  /* Auswahlpunkt der Reiter: nur überblenden, ohne Grössenwechsel */
+  .tab__radio::after {
+    transform: none;
+    transition: opacity 200ms var(--ease-out);
   }
 
   /* Menü ohne Einblenden: direkt da */
