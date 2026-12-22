@@ -126,7 +126,8 @@ RewriteBase /
 # demselben Pfad und denselben Parametern:
 #   - alle Aufrufe über http,
 #   - alle Aufrufe über www.concretoswiss.ch, concretoswiss.com oder
-#     www.concretoswiss.com.
+#     www.concretoswiss.com, auch mit einem Punkt am Ende des Namens
+#     (etwa concretoswiss.ch.).
 #   Beispiel: http://www.concretoswiss.com/referenzen.html?x=1
 #             wird zu https://concretoswiss.ch/referenzen.html?x=1
 # Andere Adressen (etwa eine Vorschauadresse des Anbieters) bleiben
@@ -161,7 +162,7 @@ RewriteBase /
 #
 # --- Anfang Block Hauptadresse ---
 # RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
-# RewriteCond %{HTTP_HOST} ^(www\.)?concretoswiss\.(ch|com)$ [NC]
+# RewriteCond %{HTTP_HOST} ^(www\.)?concretoswiss\.(ch|com)\.?$ [NC]
 # RewriteCond %{HTTPS} off [OR]
 # RewriteCond %{HTTP_HOST} !^concretoswiss\.ch$ [NC]
 # RewriteRule (.*) https://concretoswiss.ch/$1 [R=301,L]
