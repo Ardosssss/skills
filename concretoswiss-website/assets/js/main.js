@@ -861,7 +861,7 @@
   function createDiamant(scene) {
     const whole = $('.dia__whole', scene);
     const lineSvg = $('.dia__line', scene);
-    const lines = $$('.dia__line line', scene);
+    const lines = $$('.dia__line path', scene);
     const track = $('.dia__spark-track', scene);
     const spark = $('.dia__spark', scene);
     const halfA = $('.dia__half--a', scene);
@@ -1390,6 +1390,7 @@
     const photoCount = $('[data-foto-anzahl]', form);
     const trap = $('#website', form);
     const submit = $('[data-submit]', form);
+    const submitIcon = $('[data-submit-icon] use', submit);
     const notice = $('[data-service-notice]', form);
     const result = $('[data-form-result]', form);
     const resultTitle = $('[data-result-title]', form);
@@ -1693,6 +1694,8 @@
     // Versandart umschalten: Texte, Knopf und Fotofeld. Sätze zu Fotos stehen im
     // HTML in zwei Fassungen (data-fotos="mit" und "ohne"); hier wird nur
     // umgeschaltet. Meldet der Server 0 Fotos, bleibt das Fotofeld verborgen.
+    // Der Absendeknopf hat ein einziges Symbol (hidden ist an svg nicht
+    // zulässig): Brief für den E-Mail-Entwurf, Pfeil für den Versand.
     const setMode = (next) => {
       mode = next;
       const withPhotos = photosAllowed();
@@ -1701,6 +1704,7 @@
           && (!el.dataset.fotos || (el.dataset.fotos === 'mit') === withPhotos);
         el.toggleAttribute('hidden', !fits);
       });
+      if (submitIcon) submitIcon.setAttribute('href', mode === 'server' ? '#i-arrow' : '#i-mail');
       photoField.hidden = !withPhotos;
       if (!withPhotos) {
         photoInput.value = '';
@@ -1785,7 +1789,7 @@
       form.setAttribute('aria-busy', String(busy));
       if (busy) submit.setAttribute('aria-disabled', 'true');
       else submit.removeAttribute('aria-disabled');
-      const label = $('[data-modus="server"]:not(svg)', submit);
+      const label = $('span[data-modus="server"]', submit);
       if (label) label.textContent = busy ? 'Wird gesendet …' : 'Anfrage senden';
     };
 

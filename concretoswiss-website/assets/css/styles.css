@@ -1782,7 +1782,9 @@ html:not(.js) [data-copy-draft] {
   opacity: 0;
 }
 
-.dia__line line {
+/* Schnittlinie als path: pathLength ist an line nicht zulässiges HTML */
+.dia__line path {
+  fill: none;
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
