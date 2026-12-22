@@ -7,7 +7,7 @@ Alle Skripte laufen mit Python 3. Für die Website selbst braucht es keines: Die
 | `01` bis `07` | Emblem, Masken, Texturen, Wandbilder und Vorschaubild der Website erzeugen, siehe «Bilder der Website erzeugen» | Pakete aus `requirements.txt`, Quellbild, EDSR-Modell |
 | `08_referenzbilder.py` | Fotos eines Referenzprojekts aufbereiten und die Karte für `referenzen.html` ausgeben | Pillow |
 | `09_fotoplatz.py` | Ein Foto für einen Fotoplatz (Startseite, Wer wir sind) aufbereiten und das `<img>` ausgeben | Pillow (und `08_referenzbilder.py` daneben) |
-| `kontakt_eintragen.py` | Telefon und WhatsApp auf allen Seiten eintragen oder WhatsApp wieder entfernen; ohne `--schreiben` nur ein Probelauf | nur Python ab 3.9 |
+| `kontakt_eintragen.py` | Telefon und WhatsApp auf allen Seiten eintragen oder WhatsApp endgültig entfernen (`--ohne-whatsapp`, zurück nur über Git); ohne `--schreiben` nur ein Probelauf | nur Python ab 3.9 |
 | `pruefen.py` | Die Website vor dem Hochladen prüfen; liest nur, ändert nichts | nur Python ab 3.9 |
 
 Die Werkzeuge 08, 09, `kontakt_eintragen.py` und `pruefen.py` laufen im Ordner der Website (`python3 tools/…`). Anleitungen stehen im README der Website («Referenzen ergänzen», «Echte Fotos einsetzen», «Telefon und WhatsApp eintragen»), die Reihenfolge bis zum Livegang in `../docs/LIVEGANG.md`. Jedes Werkzeug zeigt mit `--help` alle Optionen. Pillow allein lässt sich so installieren:
