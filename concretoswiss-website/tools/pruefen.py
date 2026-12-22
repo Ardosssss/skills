@@ -50,6 +50,7 @@ import posixpath
 import re
 import sys
 import traceback
+import unicodedata
 import xml.etree.ElementTree as ET
 from html import unescape
 from html.parser import HTMLParser
@@ -79,10 +80,22 @@ WHATSAPP_HOSTS = frozenset({'wa.me', 'www.wa.me', 'api.whatsapp.com', 'web.whats
 # Gültiger WhatsApp-Link für die Prüfung «WhatsApp»: https://wa.me/ und 8 bis 15 Ziffern, wie
 # tools/kontakt_eintragen.py ihn setzt (ob die Nummer schweizerisch ist, prüft «Kontakt»)
 WA_LINK = re.compile(r'https://wa\.me/[0-9]{8,15}')
-# WhatsApp im Text: der Name ohne Gross/Klein, auch mit Leerraum («Whats App»), oder ein Verweis
-# auf wa.me bzw. www.wa.me (nicht etwa «kiwa.media»), wie in tools/kontakt_eintragen.py.
-# Unsichtbare Trennzeichen («Whats&shy;App») entfernt vorher Bereinigt bzw. nennt_whatsapp().
-WHATSAPP_TEXT = re.compile(r'whats\s*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)', re.IGNORECASE)
+# WhatsApp im Text: der Name in jeder Gross- und Kleinschreibung, auch mit Leerraum oder Bindestrich
+# (auch U+2010, U+2011) zwischen «Whats» und «App», oder ein Verweis auf wa.me bzw. www.wa.me (nicht
+# etwa «kiwa.media» oder «wa.me.example»). Gesucht wird im bereinigten Text (Bereinigt,
+# TextIndex.suchtext): Zeichenreferenzen aufgelöst, auch doppelt kodierte wie &amp;#87;, unsichtbare
+# Zeichen entfernt, Zeichen ausserhalb von ASCII nach NFKC, über Inline-Tags hinweg, nicht aber über
+# Blockgrenzen («Whats</p><p>App» zählt nicht).
+# Gegenstelle: Dieselben Regeln stehen in tools/kontakt_eintragen.py (WHATSAPP_BEZUG, UNSICHTBAR,
+# INLINE, _normalisieren, seitentext). Dieses Werkzeug importiert es nicht (es läuft auch allein und
+# mit python3 -I); bei einer Änderung deshalb beide Dateien nachführen.
+WHATSAPP_TEXT = re.compile(r'whats[\s\-\u2010\u2011]*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)',
+                           re.IGNORECASE)
+# Zeichenreferenzen wie in html.unescape (&#87; &#x57; &shy; &amp; …, auch ohne Semikolon); dieselbe
+# wie ZEICHENREFERENZ in tools/kontakt_eintragen.py
+ZEICHENREFERENZ = re.compile(r'&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\t\n\f <&#;]{1,32};?)')
+# Grenze im Suchtext für WhatsApp (Blockelemente): Über sie hinweg passt kein Suchmuster
+GRENZE = '\x00'
 
 PLATZHALTER_ARTEN = ('telefon', 'whatsapp', 'einsatzgebiet', 'ablauf', 'foto',
                      'referenz-muster', 'schadstoff-hinweis')
@@ -177,9 +190,13 @@ TECHNISCHES_ZERTIFIKAT = re.compile(
     r'\b(?:TLS|SSL|STARTTLS|HTTPS?|Let.?s.?Encrypt|localhost|CN=|cafile|openssl|SMTP|Domain|'
     r'DNS|Hosting|Browser)\b|https?://|selbst\s+(?:signiert|ausgestellt)\w*', re.IGNORECASE)
 VERNEINUNG_DAVOR = re.compile(r'\bkein(?:e[mnrs]?)?\s+$', re.IGNORECASE)
-# Unsichtbare Zeichen, die ein Wort trennen können, ohne dass man es sieht
-# (weiches Trennzeichen &shy;, Breite-null-Zeichen, Wortverbinder, BOM)
-UNSICHTBAR = re.compile('[\u00ad\u200b\u200c\u200d\u2060\ufeff]')
+# Unsichtbare Zeichen, die ein Wort trennen können, ohne dass man es sieht: alle Formatzeichen
+# (Unicode-Kategorie Cf, darunter das weiche Trennzeichen &shy;, Breite-null-Zeichen, Wortverbinder,
+# BOM und Richtungsmarken), dazu diese hier (Grapheme Joiner, Hangul-Füllzeichen,
+# Variantenselektoren); siehe unsichtbar(). Dieselbe Regel wie UNSICHTBAR in
+# tools/kontakt_eintragen.py.
+UNSICHTBAR = frozenset('\u034f\u115f\u1160\u3164\uffa0' + ''.join(map(chr, range(0xfe00, 0xfe10))))
+_NICHT_ASCII = re.compile(r'[^\x00-\x7f]+')
 
 # Überbleibsel aus Entwürfen, die nie sichtbar sein dürfen
 UEBERBLEIBSEL = (
@@ -509,6 +526,7 @@ class TextIndex:
 
     def __init__(self, teile):
         self.starts, self.zeilen, self.texte, self.knoten = [], [], [], []
+        self.grenzen = []   # bei Trennern das Element, an dessen Anfang oder Ende er steht
         pos = 0
         for teil in teile:
             text, zeile = teil[0], teil[1]
@@ -516,8 +534,31 @@ class TextIndex:
             self.zeilen.append(zeile)
             self.texte.append(text)
             self.knoten.append(teil[2] if len(teil) > 2 else None)
+            self.grenzen.append(teil[3] if len(teil) > 3 else None)
             pos += len(text)
         self.s = ''.join(self.texte)
+        self._bereinigt = self._suchtext = None
+
+    def bereinigt(self):
+        """Der Text ohne unsichtbare Zeichen (Bereinigt), Stellen wie in s."""
+        if self._bereinigt is None:
+            self._bereinigt = Bereinigt(self.s)
+        return self._bereinigt
+
+    def suchtext(self):
+        """Text für die Suche nach WhatsApp, wie seitentext() in tools/kontakt_eintragen.py:
+        jedes Textstück für sich bereinigt, mit einer Zeichenreferenz-Auflösung mehr als im
+        Parser (so zählt auch &amp;#87;). Inline-Elemente trennen kein Wort, <br> zählt als
+        Leerraum, jede andere Elementgrenze als GRENZE. Stellen (orig) wie in s."""
+        if self._suchtext is None:
+            stuecke = []
+            for start, zeile, text, grenze in zip(self.starts, self.zeilen, self.texte,
+                                                  self.grenzen):
+                if zeile is None:
+                    text = ' ' if grenze is not None and grenze.tag == 'br' else GRENZE
+                stuecke.append((start, text))
+            self._suchtext = Bereinigt(stuecke=stuecke, zeichenreferenzen=1)
+        return self._suchtext
 
     def _teil(self, offset):
         i = bisect.bisect_right(self.starts, offset) - 1
@@ -539,7 +580,7 @@ class TextIndex:
 
 def sichtbare_teile(dokument):
     """Textstücke (Text, Zeile, Element) in Dokumentreihenfolge, ohne script und style;
-    Blöcke getrennt."""
+    Blöcke getrennt durch Trenner ('\\n', None, None, Element am Anfang oder Ende)."""
     teile = []
     stapel = [(dokument, iter(dokument.kinder))]
     while stapel:
@@ -548,7 +589,7 @@ def sichtbare_teile(dokument):
         if kind is None:
             stapel.pop()
             if knoten is not dokument and knoten.tag not in INLINE_ELEMENTE:
-                teile.append(('\n', None))
+                teile.append(('\n', None, None, knoten))
             continue
         if isinstance(kind, Text):
             teile.append((kind.text, kind.zeile, knoten))
@@ -556,7 +597,7 @@ def sichtbare_teile(dokument):
         if kind.tag in UNSICHTBARE_ELEMENTE:
             continue
         if kind.tag not in INLINE_ELEMENTE:
-            teile.append(('\n', None))
+            teile.append(('\n', None, None, kind))
         stapel.append((kind, iter(kind.kinder)))
     return teile
 
@@ -746,34 +787,82 @@ def maskiere(text, muster_liste):
     return text
 
 
-class Bereinigt:
-    """Text ohne unsichtbare Trennzeichen (&shy; usw.), mit Rückweg zu den Positionen im
-    ursprünglichen Text. «Ver&shy;sicherung» ist für den Leser ein Wort, also auch hier."""
+def unsichtbar(zeichen):
+    """True für Zeichen, die ein Wort nicht sichtbar trennen (Kategorie Cf und UNSICHTBAR)."""
+    return unicodedata.category(zeichen) == 'Cf' or zeichen in UNSICHTBAR
 
-    def __init__(self, text):
-        self._sauber_starts = None
-        if not UNSICHTBAR.search(text):
-            self.s = text
-            return
-        stuecke, self._orig_starts, self._sauber_starts = [], [], []
-        pos = laenge = 0
-        for m in UNSICHTBAR.finditer(text):
-            self._orig_starts.append(pos)
-            self._sauber_starts.append(laenge)
-            stuecke.append(text[pos:m.start()])
-            laenge += m.start() - pos
-            pos = m.end()
-        self._orig_starts.append(pos)
-        self._sauber_starts.append(laenge)
-        stuecke.append(text[pos:])
-        self.s = ''.join(stuecke)
+
+def _bereinigen(roh, stellen, durchgaenge=0):
+    """(Text, Herkunft je Zeichen): Zeichenreferenzen durchgaenge-mal aufgelöst, unsichtbare
+    Zeichen entfernt, andere Zeichen ausserhalb von ASCII nach NFKC (vollbreite Buchstaben,
+    geschütztes Leerzeichen). stellen[i] ist die Herkunft von roh[i]; Zeichen aus einer
+    Zeichenreferenz stammen von deren «&». Dieselben Regeln wie _normalisieren in
+    tools/kontakt_eintragen.py (dort zwei Durchgänge auf dem Quelltext, hier liefert der Parser
+    Text und Attribute schon einmal aufgelöst)."""
+    for _ in range(durchgaenge):
+        if '&' not in roh:
+            break
+        teile, neu, i = [], [], 0
+        for m in ZEICHENREFERENZ.finditer(roh):
+            teile.append(roh[i:m.start()])
+            neu.extend(stellen[i:m.start()])
+            ersatz = unescape(m.group())
+            teile.append(ersatz)
+            neu.extend([stellen[m.start()]] * len(ersatz))
+            i = m.end()
+        teile.append(roh[i:])
+        neu.extend(stellen[i:])
+        roh, stellen = ''.join(teile), neu
+    if roh.isascii():
+        return roh, list(stellen)
+    teile, neu, i = [], [], 0
+    for m in _NICHT_ASCII.finditer(roh):
+        teile.append(roh[i:m.start()])
+        neu.extend(stellen[i:m.start()])
+        for k in range(m.start(), m.end()):
+            if not unsichtbar(roh[k]):
+                n = unicodedata.normalize('NFKC', roh[k])
+                teile.append(n)
+                neu.extend([stellen[k]] * len(n))
+        i = m.end()
+    teile.append(roh[i:])
+    neu.extend(stellen[i:])
+    return ''.join(teile), neu
+
+
+class Bereinigt:
+    """Text, wie ihn der Leser liest, mit Rückweg zu den Positionen im ursprünglichen Text:
+    ohne unsichtbare Zeichen (&shy;, Breite-null-Zeichen usw., siehe unsichtbar()), Zeichen
+    ausserhalb von ASCII nach NFKC (etwa vollbreite Buchstaben). «Ver&shy;sicherung» ist für den
+    Leser ein Wort, also auch hier.
+
+    zeichenreferenzen: so oft werden Zeichenreferenzen aufgelöst, die noch im Text stehen; 1 für
+    Text und Attribute aus dem Parser (so zählt auch doppelt kodiertes &amp;#87;), 2 für Rohtext.
+    stuecke statt text: Liste von (Stelle, Text); jedes Stück wird für sich bereinigt, keine
+    Zeichenreferenz reicht über eine Stückgrenze, und orig() nennt die Stellen der Stücke."""
+
+    def __init__(self, text='', zeichenreferenzen=0, stuecke=None):
+        self._herkunft = None
+        if stuecke is None:
+            self._ende = len(text)
+            if text.isascii() and not (zeichenreferenzen and '&' in text):
+                self.s = text
+                return
+            stuecke = [(0, text)]
+        teile, herkunft, self._ende = [], [], 0
+        for start, stueck in stuecke:
+            z, h = _bereinigen(stueck, range(start, start + len(stueck)), zeichenreferenzen)
+            teile.append(z)
+            herkunft.extend(h)
+            self._ende = start + len(stueck)
+        self.s = ''.join(teile)
+        self._herkunft = herkunft
 
     def orig(self, i):
         """Position im ursprünglichen Text zur Position i im bereinigten Text."""
-        if self._sauber_starts is None:
+        if self._herkunft is None:
             return i
-        j = bisect.bisect_right(self._sauber_starts, i) - 1
-        return self._orig_starts[j] + (i - self._sauber_starts[j])
+        return self._herkunft[i] if i < len(self._herkunft) else self._ende
 
     def bereich(self, m):
         """(Start, Ende) eines Treffers im ursprünglichen Text."""
@@ -1617,10 +1706,26 @@ def pruefe_kontakt(ctx):
 
 # WhatsApp über alle Seiten: genannt nur mit Link, verlinkt nur mit Datenschutzerklärung
 
-def nennt_whatsapp(text):
-    """True, wenn der Text WhatsApp nennt (WHATSAPP_TEXT, ohne unsichtbare Trennzeichen).
-    Entitäten wie &shy; hat der Parser in Text und Attributen schon aufgelöst."""
-    return WHATSAPP_TEXT.search(UNSICHTBAR.sub('', text)) is not None
+def nennt_whatsapp(text, zeichenreferenzen=1):
+    """True, wenn der Text WhatsApp nennt (WHATSAPP_TEXT im bereinigten Text, siehe Bereinigt).
+    Text und Attribute hat der Parser schon einmal aufgelöst; hier wird noch einmal aufgelöst,
+    wie beim zweiten Durchgang in tools/kontakt_eintragen.py. Rohtext (JSON-LD): zweimal."""
+    return WHATSAPP_TEXT.search(Bereinigt(text, zeichenreferenzen).s) is not None
+
+
+# JSON-Zeichenkette im Rohtext, um die Zeile eines Werts zu finden (auch mit \u-Escapes)
+_JSON_ZEICHENKETTE = re.compile(r'"(?:[^"\\]|\\.)*"', re.DOTALL)
+
+
+def json_stelle(inhalt, wert):
+    """Stelle der JSON-Zeichenkette mit diesem Wert im Rohtext inhalt, sonst -1."""
+    for m in _JSON_ZEICHENKETTE.finditer(inhalt):
+        try:
+            if json.loads(m.group()) == wert:
+                return m.start()
+        except ValueError:
+            continue
+    return -1
 
 
 def ist_whatsapp_link(knoten):
@@ -1657,7 +1762,9 @@ def whatsapp_bezuege(seite):
     Sichtbar heisst wie in sichtbar_live(): nicht in einem Platzhalter, nicht in einem Element mit
     hidden, nicht in <template>; Kommentare, <script> und <style> zählen nicht. Was in einem schon
     genannten Element steht, zählt nicht noch einmal. Platzhaltertext wie «WhatsApp-Nummer folgt»
-    meldet schon die Prüfung «Platzhalter» als FEHLER; er zählt hier nicht."""
+    meldet schon die Prüfung «Platzhalter» als FEHLER; er zählt hier nicht. Erkannt wird WhatsApp
+    nach denselben Regeln wie in tools/kontakt_eintragen.py (siehe WHATSAPP_TEXT); dieses meldet
+    nach --ohne-whatsapp aber auch verborgene Stellen, mit dem Vermerk «(verborgen)»."""
     funde = []
     genannt = set()
 
@@ -1675,21 +1782,24 @@ def whatsapp_bezuege(seite):
         funde.append((k.zeile, f'<{k.tag}>' + (f' «{kurz(text, 50)}»' if text else '')))
 
     idx = seite.textindex()
-    bereinigt = Bereinigt(idx.s)   # «Whats&shy;App» ist für den Leser ein Wort
-    platzhaltertexte = [m.span() for m in PLATZHALTERTEXT.finditer(idx.s)]
-    for m in WHATSAPP_TEXT.finditer(bereinigt.s):
-        a, e = bereinigt.bereich(m)
+    such = idx.suchtext()   # «Whats&shy;App» ist für den Leser ein Wort, «Whats</p><p>App» nicht
+    bereinigt = idx.bereinigt()
+    platzhaltertexte = [bereinigt.bereich(m) for m in PLATZHALTERTEXT.finditer(bereinigt.s)]
+    for m in WHATSAPP_TEXT.finditer(such.s):
+        a, e = such.bereich(m)
         el = idx.element(a)
         if el is None or not sichtbar_live(el) or in_genanntem(el):
             continue
         if any(s < e and a < t for s, t in platzhaltertexte):
             continue   # meldet melde_sichtbare_platzhalter
-        if hat_vorfahr(el, lambda v: 'data-kontakt-nummer' in v.attrs and 'folgt' in v.text().lower()):
+        if hat_vorfahr(el, lambda v: 'data-kontakt-nummer' in v.attrs
+                       and 'folgt' in Bereinigt(v.text()).s.lower()):
             continue   # meldet pruefe_platzhalter
         # Auszug aus der Zeile der Fundstelle (ohne Text benachbarter Elemente)
-        anfang = bereinigt.s.rfind('\n', 0, m.start()) + 1
-        ende = bereinigt.s.find('\n', m.end())
-        zeile_text = bereinigt.s[anfang:ende if ende >= 0 else len(bereinigt.s)]
+        anfang = max(such.s.rfind('\n', 0, m.start()), such.s.rfind(GRENZE, 0, m.start())) + 1
+        ende = min([x for x in (such.s.find('\n', m.end()), such.s.find(GRENZE, m.end()))
+                    if x >= 0] or [len(such.s)])
+        zeile_text = such.s[anfang:ende]
         funde.append((idx.zeile(a), '«' + ausschnitt(zeile_text, m.start() - anfang,
                                                      m.end() - anfang, 25) + '»'))
 
@@ -1701,7 +1811,8 @@ def whatsapp_bezuege(seite):
             if wert and nennt_whatsapp(wert) and sichtbar_live(k) and not in_genanntem(k):
                 funde.append((k.zeile_von(attr), f'{attr}="{kurz(wert, 40)}"'))
 
-    # Das JSON-LD zeigen Suchmaschinen an; dort löst niemand Entitäten auf, deshalb hier unescape
+    # Das JSON-LD zeigen Suchmaschinen an. Der Parser löst darin keine Zeichenreferenzen auf;
+    # gesucht wird trotzdem wie in tools/kontakt_eintragen.py, mit zweimal aufgelösten
     for k in seite.elemente:
         if (k.tag != 'script' or in_vorlage(k)
                 or (k.attrs.get('type') or '').strip().lower() != 'application/ld+json'):
@@ -1712,8 +1823,8 @@ def whatsapp_bezuege(seite):
         except ValueError:
             continue   # meldet die Prüfung «JSON-LD»
         for _, wert in jsonld_texte(daten):
-            if nennt_whatsapp(unescape(wert)):
-                i = inhalt.find(wert)
+            if nennt_whatsapp(wert, zeichenreferenzen=2):
+                i = json_stelle(inhalt, wert)
                 funde.append((start + inhalt.count('\n', 0, i) if i >= 0 else k.zeile,
                               f'JSON-LD «{kurz(wert, 40)}»'))
                 break
@@ -1730,12 +1841,13 @@ def datenschutz_nennt_whatsapp(seite):
     """True, wenn die Seite WhatsApp sichtbar im Hauptinhalt nennt (in <main>, ohne <main> auf
     der ganzen Seite), ausserhalb von WhatsApp-Links. Die Links in Menü und Fusszeile
     («WhatsApp: 0XX …») sind Kontaktangaben, keine Erklärung. Ein sichtbarer offener Prüfvermerk
-    zu WhatsApp zählt als Erwähnung; ihn meldet schon die Prüfung «Rechtstexte»."""
+    zu WhatsApp zählt als Erwähnung; ihn meldet schon die Prüfung «Rechtstexte». Gesucht wird
+    im Suchtext der Seite (TextIndex.suchtext) wie in whatsapp_bezuege()."""
     idx = seite.textindex()
-    bereinigt = Bereinigt(idx.s)
+    such = idx.suchtext()
     mit_main = any(k.tag == 'main' for k in seite.elemente)
-    for m in WHATSAPP_TEXT.finditer(bereinigt.s):
-        el = idx.element(bereinigt.orig(m.start()))
+    for m in WHATSAPP_TEXT.finditer(such.s):
+        el = idx.element(such.orig(m.start()))
         if el is None or not sichtbar_live(el) or hat_vorfahr(el, ist_whatsapp_link):
             continue
         if mit_main and not hat_vorfahr(el, lambda v: v.tag == 'main'):
@@ -2249,7 +2361,8 @@ def _fotoplatz_teil(knoten):
 def melde_sichtbare_platzhalter(ctx, seite):
     """FEHLER für Platzhalterinhalt ausserhalb eines verborgenen Platzhalters, etwa wenn beim
     Freischalten ein Fotoplatz ohne Foto stehen bleibt oder der Text des Einsatzgebiets nicht
-    ersetzt wurde. Jede Stelle einmal: ein Fotoplatz als Ganzes, sonst der Text."""
+    ersetzt wurde. Jede Stelle einmal: ein Fotoplatz als Ganzes, sonst der Text. Gesucht wird im
+    bereinigten Text: «fol&shy;gen» liest der Besucher als «folgen»."""
     b = ctx.b
     gemeldet = set()
     for k in seite.elemente:
@@ -2259,8 +2372,8 @@ def melde_sichtbare_platzhalter(ctx, seite):
             klasse = next(c for c in k.klassen() if c in FOTOPLATZ_KLASSEN)
             was = f'<{k.tag} class="{klasse}">'
             tipp = ' Den Rahmen durch das Foto ersetzen oder den Platz ohne Foto löschen.'
-        elif 'data-einsatzgebiet' in k.attrs and re.search(r'\bfolg(?:en|t)\b', k.text(),
-                                                            re.IGNORECASE):
+        elif 'data-einsatzgebiet' in k.attrs and re.search(r'\bfolg(?:en|t)\b',
+                                                            Bereinigt(k.text()).s, re.IGNORECASE):
             was = f'<{k.tag} data-einsatzgebiet>'
             tipp = ' Zuerst die bestätigten Orte und Regionen eintragen.'
         else:
@@ -2268,7 +2381,7 @@ def melde_sichtbare_platzhalter(ctx, seite):
         if not sichtbar_live(k):
             continue
         gemeldet.add(k)
-        text = ' '.join(k.text().split())
+        text = ' '.join(Bereinigt(k.text()).s.split())
         zitat = f' «{kurz(text, 90)}»' if text else ''
         b.fehler('Platzhalter', seite.name, k.zeile,
                  f'{was}{zitat} steht ausserhalb eines Platzhalters und wäre auf der '
@@ -2276,13 +2389,15 @@ def melde_sichtbare_platzhalter(ctx, seite):
     # Platzhaltertexte auch ausserhalb dieser Elemente; in einem Element mit
     # data-kontakt-nummer meldet pruefe_platzhalter den Text schon
     idx = seite.textindex()
-    for m in PLATZHALTERTEXT.finditer(idx.s):
-        el = idx.element(m.start())
+    bereinigt = idx.bereinigt()
+    for m in PLATZHALTERTEXT.finditer(bereinigt.s):
+        a = bereinigt.orig(m.start())
+        el = idx.element(a)
         if el is None or not sichtbar_live(el):
             continue
         if hat_vorfahr(el, lambda v: v in gemeldet or 'data-kontakt-nummer' in v.attrs):
             continue   # schon gemeldet
-        b.fehler('Platzhalter', seite.name, idx.zeile(m.start()),
+        b.fehler('Platzhalter', seite.name, idx.zeile(a),
                  f'«{" ".join(m.group(0).split())}» steht ausserhalb eines Platzhalters und '
                  'wäre auf der Live-Website sichtbar.')
 
@@ -2339,7 +2454,7 @@ def pruefe_platzhalter(ctx):
                              f'<a data-kontakt="whatsapp"> mit href «{kurz(h, 40)}» – erwartet '
                              'https://wa.me/41…')
             if 'data-kontakt-nummer' in k.attrs and platzhalter_von(k) is None:
-                text = ' '.join(k.text().split())
+                text = ' '.join(Bereinigt(k.text()).s.split())
                 if 'folgt' in text.lower():
                     b.fehler('Platzhalter', seite.name, k.zeile,
                              f'«{text}» steht ausserhalb eines Platzhalters und wäre auf der '

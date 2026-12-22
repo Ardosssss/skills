@@ -20,7 +20,13 @@ Das Werkzeug ändert nur diese Stellen, alles andere bleibt Zeichen für Zeichen
     Werkzeug mit Datei und Zeile.
 data-kontakt, data-kontakt-nummer und data-kontakt-inhalt bleiben stehen. Eine Nummer lässt sich
 deshalb später mit demselben Befehl ändern, und ein zweiter Lauf mit derselben Nummer ändert nichts.
-Ohne eine WhatsApp-Option bleiben die WhatsApp-Platzhalter, wie sie sind.
+
+WhatsApp noch offen? --telefon allein (ohne WhatsApp-Option) lässt die WhatsApp-Plätze verborgen
+und vorbereitet; --whatsapp oder --whatsapp-wie-telefon schaltet sie später frei.
+--ohne-whatsapp mit --schreiben löscht sie dagegen endgültig: Das Werkzeug kann sie nicht wieder
+anlegen. Ein späteres --whatsapp oder --whatsapp-wie-telefon bricht dann mit Exit-Code 2 ab und
+schreibt nichts, auch nicht die Telefonnummer. Zurück kommen die Stellen nur aus der
+Versionsgeschichte, im Ordner der Website: git log, dann git restore --source=<Commit davor> -- '*.html'.
 
 Widersprüchliche Kennungen meldet das Werkzeug als Warnung mit Datei und Zeile:
   - Trägt ein WhatsApp-Platzhalter schon data-kontakt-inhalt mit einem anderen oder leeren Wert
@@ -28,17 +34,22 @@ Widersprüchliche Kennungen meldet das Werkzeug als Warnung mit Datei und Zeile:
   - Ein Platzhalter einer anderen Art (etwa telefon) mit data-kontakt-inhalt="whatsapp" bleibt
     unverändert: Er wird weder freigeschaltet noch von --ohne-whatsapp entfernt.
 
-Sichtbare WhatsApp-Stellen ohne Platzhalter und ohne data-kontakt-inhalt (von Hand eingefügt oder
-mit einer älteren Version dieses Werkzeugs freigeschaltet) entfernt --ohne-whatsapp nicht. Es nennt
-sie als Warnung mit Datei und Zeile zum Entfernen von Hand: Links und Nummern (data-kontakt,
+WhatsApp-Stellen ohne Platzhalter und ohne data-kontakt-inhalt (von Hand eingefügt oder mit einer
+älteren Version dieses Werkzeugs freigeschaltet) entfernt --ohne-whatsapp nicht. Es nennt sie als
+Warnung mit Datei und Zeile zum Entfernen von Hand: Links und Nummern (data-kontakt,
 data-kontakt-nummer), Text und Attribute (href, title, aria-label, alt, content …), die WhatsApp
-oder wa.me nennen, und WhatsApp im JSON-LD. Erkannt wird «WhatsApp» in jeder Gross- und
-Kleinschreibung, mit Leerraum oder Bindestrich zwischen «Whats» und «App», mit Zeichenreferenzen
-(&#87;, &shy;, auch doppelt kodiert wie &amp;#87;), mit unsichtbaren Zeichen (weiches
-Trennzeichen, Nullbreitenzeichen) und über Inline-Tags hinweg (Whats<wbr>App, Whats<span>App</span>),
-dazu Links auf wa.me, api.whatsapp.com und whatsapp:. Nicht erkannt werden etwa gleich aussehende
-Buchstaben anderer Schriften, ein Wort, das ein Block-Tag teilt (<p>Whats</p><p>App</p>), sowie
-WhatsApp in Bildern oder in Text, den Skripte oder Stile erzeugen. Kommentare zählen nicht.
+oder wa.me nennen, und WhatsApp im JSON-LD. Genannt werden auch verborgene Stellen (in <template>,
+in einem Element mit hidden, in einem Platzhalter einer anderen Art, in <input type="hidden">),
+denn Skripte oder spätere Freischaltungen können sie einblenden; sie tragen den Vermerk
+«(verborgen)». tools/pruefen.py bewertet dagegen nur sichtbare Stellen. Erkannt wird «WhatsApp»
+in jeder Gross- und Kleinschreibung, mit Leerraum oder Bindestrich zwischen «Whats» und «App», mit
+Zeichenreferenzen (&#87;, &shy;, auch doppelt kodiert wie &amp;#87;), mit unsichtbaren Zeichen
+(weiches Trennzeichen, Nullbreitenzeichen), in Vollbreite und über Inline-Tags hinweg
+(Whats<wbr>App, Whats<span>App</span>), dazu Links auf wa.me, api.whatsapp.com und whatsapp:.
+Nicht erkannt werden etwa gleich aussehende Buchstaben anderer Schriften, ein Wort, das ein
+Block-Tag teilt (<p>Whats</p><p>App</p>), sowie WhatsApp in Bildern oder in Text, den Skripte
+oder Stile erzeugen. Kommentare zählen nicht. tools/pruefen.py erkennt WhatsApp nach denselben
+Regeln (dort WHATSAPP_TEXT); bei Änderungen beide Werkzeuge nachführen.
 
 Ohne --schreiben ist es ein Probelauf: Er zeigt die Änderungen als Diff und schreibt nichts.
 Zeilen in Warnungen gelten für die Seite nach dem Schreiben; im Probelauf steht dann «(nach dem
@@ -49,6 +60,8 @@ Beispiele (im Ordner der Website; NUMMER durch die bestätigte Nummer ersetzen):
   python3 tools/kontakt_eintragen.py --telefon "NUMMER"
   python3 tools/kontakt_eintragen.py --telefon "NUMMER" --whatsapp-wie-telefon --schreiben
   python3 tools/kontakt_eintragen.py --telefon "NUMMER" --ohne-whatsapp --schreiben
+Das erste zeigt im Probelauf, wie nur die Telefonnummer eingetragen würde; WhatsApp bleibt
+verborgen und vorbereitet. Das dritte löscht die WhatsApp-Plätze endgültig (siehe oben).
 
 Nummern: Schweizer Festnetz- und Handynummern (Ortsnetze 021 bis 091, auch 058, und Handy 07x),
 geschrieben als 0XX XXX XX XX, +41 XX XXX XX XX, 0041 XX XXX XX XX oder +41 (0)XX XXX XX XX, mit
@@ -58,7 +71,8 @@ Service- und Mehrwertnummern (0800, 084x, 086x, 0878, 090x …): Sie werden ande
 (0800 XXX XXX), kosten Anrufende teils Geld und taugen nicht für WhatsApp.
 
 Exit-Codes: 0 in Ordnung, 1 eine Seite liess sich nicht bearbeiten oder schreiben,
-2 ungültige Angaben (zum Beispiel eine ungültige Nummer).
+2 ungültige Angaben (zum Beispiel eine ungültige Nummer oder eine WhatsApp-Nummer, obwohl keine
+Seite mehr eine WhatsApp-Stelle hat).
 """
 import argparse
 import difflib
@@ -69,6 +83,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unicodedata
 from bisect import bisect_left
 from pathlib import Path
@@ -91,11 +106,15 @@ MIT_KENNUNG = ('whatsapp',)
 # oder Bindestrich zwischen «Whats» und «App», oder ein Link auf wa.me bzw. www.wa.me (nicht etwa
 # «kiwa.media» oder «wa.me.example»). Gesucht wird im normalisierten Text (_normalisieren); dort
 # enthalten auch api.whatsapp.com und whatsapp: den Namen.
+# Gegenstelle: tools/pruefen.py erkennt WhatsApp nach denselben Regeln (WHATSAPP_TEXT, UNSICHTBAR,
+# INLINE_ELEMENTE, _bereinigen, TextIndex.suchtext). Es importiert dieses Werkzeug nicht (es läuft
+# auch allein und mit python3 -I); bei einer Änderung deshalb beide Dateien nachführen.
 WHATSAPP_BEZUG = re.compile(r'whats[\s\-\u2010\u2011]*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)', re.I)
 # Zeichenreferenzen wie in html.unescape (&#87; &#x57; &shy; &amp; …, auch ohne Semikolon)
 ZEICHENREFERENZ = re.compile(r'&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\t\n\f <&#;]{1,32};?)')
 # Unsichtbare Zeichen, die ein Wort nicht trennen: alle Formatzeichen (Kategorie Cf, darunter das
 # weiche Trennzeichen U+00AD und U+200B, U+200C, U+200D, U+2060, U+FEFF), dazu diese hier
+# (dieselbe Menge wie UNSICHTBAR in tools/pruefen.py)
 UNSICHTBAR = frozenset('\u034f\u115f\u1160\u3164\uffa0' + ''.join(map(chr, range(0xfe00, 0xfe10))))
 # Inline-Elemente: Ihre Tags trennen im Text kein Wort (Whats<wbr>App, Whats<span>App</span>);
 # dieselbe Liste wie INLINE_ELEMENTE in tools/pruefen.py
@@ -1097,6 +1116,25 @@ def _jsonld_bezuege(text, t):
     return [a0 + pos for pos, wert in _json_texte(baum) if _nennt_whatsapp(_normal(wert))]
 
 
+def verborgene_bereiche(text, liste):
+    """Lage (Anfang, Ende) der Elemente, deren Inhalt der Browser nicht zeigt: <template>,
+    Elemente mit hidden und Platzhalter (data-platzhalter), wie sichtbar_live() in tools/pruefen.py,
+    dazu <input type="hidden">."""
+    bereiche = []
+    for k, t in enumerate(liste):
+        if t.art != 'start' or not (
+                t.name == 'template' or t.attr('hidden') is not None
+                or t.attr('data-platzhalter') is not None
+                or (t.name == 'input' and (t.wert('type') or '').strip().lower() == 'hidden')):
+            continue
+        try:
+            stop = element_ende(text, liste, k)[1]
+        except HtmlFehler:
+            stop = t.stop
+        bereiche.append((t.start, stop))
+    return bereiche
+
+
 def whatsapp_bezuege(text):
     """WhatsApp-Stellen, die nach --ohne-whatsapp noch auf der Seite stehen, als Liste von
     (Zeile, Beschreibung), je Zeile ein Eintrag.
@@ -1109,14 +1147,22 @@ def whatsapp_bezuege(text):
     Skripte und Stile zählen nicht. Was in einem schon genannten Element steht, erscheint nicht
     noch einmal. Die Zeile ist die des Fundes: bei Text die seines ersten Zeichens (bei einer
     Zeichenreferenz die ihres «&»), bei einem Attribut die des Attributs.
+
+    Auch verborgene Stellen zählen (verborgene_bereiche: <template>, hidden, Platzhalter einer
+    anderen Art, <input type="hidden">), denn Skripte oder spätere Freischaltungen können sie
+    einblenden. Ihre Beschreibung endet mit « (verborgen)».
     """
     liste = tags(text)
     seite = seitentext(text, liste)
-    funde = []                  # (Position, Beschreibung)
+    verborgen = verborgene_bereiche(text, liste)
+    funde = []                  # (Position, Beschreibung, verborgen)
     genannt = []                # Lage der schon genannten Elemente
 
     def in_genanntem(pos):
         return any(a <= pos < b for a, b in genannt)
+
+    def ist_verborgen(pos):
+        return any(a <= pos < b for a, b in verborgen)
 
     for k, t in enumerate(liste):
         if t.art != 'start' or in_genanntem(t.start):
@@ -1142,7 +1188,7 @@ def whatsapp_bezuege(text):
         except HtmlFehler:
             stop = t.stop
         genannt.append((t.start, stop))
-        funde.append((ort, _beschreibung(was, _ausschnitt(seite, t.stop, stop))))
+        funde.append((ort, _beschreibung(was, _ausschnitt(seite, t.stop, stop)), ist_verborgen(t.start)))
     zeichen, stellen = seite
     for m in WHATSAPP_BEZUG.finditer(zeichen):
         pos = stellen[m.start()]
@@ -1151,16 +1197,33 @@ def whatsapp_bezuege(text):
         zs = text.rfind('\n', 0, pos) + 1
         ze = text.find('\n', stellen[m.end() - 1])
         ze = len(text) if ze < 0 else ze
-        funde.append((pos, _beschreibung('Text', _ausschnitt(seite, zs, ze))))
+        funde.append((pos, _beschreibung('Text', _ausschnitt(seite, zs, ze)), ist_verborgen(pos)))
     for t in _ld_skripte(text):
         for pos in _jsonld_bezuege(text, t):
-            funde.append((pos, 'JSON-LD nennt WhatsApp'))
+            funde.append((pos, 'JSON-LD nennt WhatsApp', ist_verborgen(t.start)))
     je_zeile = {}
-    for pos, was in sorted(funde, key=lambda f: f[0]):
+    for pos, was, versteckt in sorted(funde, key=lambda f: f[0]):
+        if versteckt:
+            was += ' (verborgen)'
         eintraege = je_zeile.setdefault(zeile(text, pos), [])
         if was not in eintraege:
             eintraege.append(was)
     return [(z, ', '.join(eintraege)) for z, eintraege in je_zeile.items()]
+
+
+def hat_whatsapp_stelle(text):
+    """True, wenn die Seite eine Stelle hat, an der dieses Werkzeug WhatsApp eintragen kann: einen
+    WhatsApp-Platzhalter oder freigeschalteten WhatsApp-Inhalt (ist_whatsapp_inhalt), einen Link
+    <a data-kontakt="whatsapp"> oder ein Element mit data-kontakt-nummer="whatsapp"."""
+    for t in tags(text):
+        if t.art != 'start':
+            continue
+        if (ist_whatsapp_inhalt(t)
+                or (t.name == 'a' and (t.wert('data-kontakt') or '').strip() == 'whatsapp')
+                or (t.name not in LEERE_ELEMENTE
+                    and (t.wert('data-kontakt-nummer') or '').strip() == 'whatsapp')):
+            return True
+    return False
 
 
 def _mehrzahl(n, einzahl, mehrzahl):
@@ -1238,6 +1301,10 @@ class _Hilfe(argparse.RawDescriptionHelpFormatter):
     def add_usage(self, usage, actions, groups, prefix=None):
         return super().add_usage(usage, actions, groups, 'Aufruf: ')
 
+    def _split_lines(self, text, width):
+        # Optionen wie --ohne-whatsapp nicht am Bindestrich umbrechen
+        return textwrap.wrap(' '.join(text.split()), width, break_on_hyphens=False)
+
 
 class _Parser(argparse.ArgumentParser):
     """argparse mit deutschen Fehlermeldungen (die häufigsten werden übersetzt)."""
@@ -1266,15 +1333,20 @@ def _parser():
     ap._optionals.title = 'Optionen'
     ap.add_argument('-h', '--help', action='help', help='diese Hilfe anzeigen und beenden')
     ap.add_argument('--telefon', metavar='NUMMER',
-                    help='Telefonnummer in der Form 0XX XXX XX XX (Schreibweise wie oben beschrieben)')
-    ap.add_argument('--whatsapp', metavar='NUMMER', help='WhatsApp-Nummer eintragen')
+                    help='Telefonnummer in der Form 0XX XXX XX XX (weitere Schreibweisen oben); allein, '
+                         'ohne WhatsApp-Option, bleiben die WhatsApp-Plätze verborgen und vorbereitet')
+    ap.add_argument('--whatsapp', metavar='NUMMER',
+                    help='WhatsApp-Nummer eintragen; Exit-Code 2, wenn keine Seite mehr eine '
+                         'WhatsApp-Stelle hat (nach --ohne-whatsapp)')
     ap.add_argument('--whatsapp-wie-telefon', action='store_true',
-                    help='für WhatsApp dieselbe Nummer wie bei --telefon verwenden')
+                    help='für WhatsApp dieselbe Nummer wie bei --telefon verwenden; Exit-Code 2 wie '
+                         'bei --whatsapp')
     ap.add_argument('--ohne-whatsapp', action='store_true',
                     help='alle WhatsApp-Platzhalter und freigeschalteten WhatsApp-Inhalte '
-                         '(data-kontakt-inhalt="whatsapp") samt Inhalt entfernen; andere '
-                         'WhatsApp-Stellen nennt es zum Entfernen von Hand (was es dabei erkennt '
-                         'und was nicht, steht oben)')
+                         '(data-kontakt-inhalt="whatsapp") samt Inhalt entfernen; mit --schreiben '
+                         'endgültig, zurück nur aus der Versionsgeschichte (siehe oben). Andere '
+                         'WhatsApp-Stellen nennt es zum Entfernen von Hand, verborgene mit '
+                         '«(verborgen)» (was es dabei erkennt und was nicht, steht oben)')
     ap.add_argument('--schreiben', action='store_true',
                     help='Änderungen wirklich schreiben (ohne: Probelauf mit Diff)')
     ap.add_argument('--ordner', default=str(Path(__file__).resolve().parent.parent),
@@ -1366,10 +1438,36 @@ def main(argv=None):
         print('Es wurde nichts geschrieben. Bitte die genannten Stellen prüfen.', file=sys.stderr)
         return 1
 
+    # WhatsApp-Nummer, aber keine Seite hat noch eine WhatsApp-Stelle: Die Plätze wurden wohl mit
+    # --ohne-whatsapp gelöscht. Dann nichts schreiben, auch nicht die Telefonnummer, damit der Fehler
+    # nicht in einem halb erledigten Lauf untergeht.
+    if 'whatsapp' in nummern and not any(hat_whatsapp_stelle(alt) for _, _, alt, _, _ in ergebnisse):
+        option = '--whatsapp-wie-telefon' if args.whatsapp_wie_telefon else '--whatsapp NUMMER'
+        print(f'Fehler: Keine Seite hat eine Stelle für WhatsApp (keinen WhatsApp-Platzhalter, keinen '
+              f'freigeschalteten WhatsApp-Inhalt mit {KENNUNG}="whatsapp", keinen Link mit '
+              'data-kontakt="whatsapp" und keine Nummer mit data-kontakt-nummer="whatsapp"). '
+              'Wahrscheinlich wurden die WhatsApp-Stellen mit --ohne-whatsapp entfernt. Das ist '
+              'endgültig: Dieses Werkzeug kann sie nicht wieder anlegen.\n'
+              'Zurück kommen sie nur aus der Versionsgeschichte, im Ordner der Website:\n'
+              "    git log --oneline -- '*.html'\n"
+              "    git restore --source=<Commit davor> -- '*.html'\n"
+              '<Commit davor> ist in der Liste von git log der Eintrag unter dem Commit, der den Lauf '
+              'mit --ohne-whatsapp enthält (oder kurz: <jener Commit>~1). Das setzt alle Seiten auf '
+              'jenen Stand zurück; spätere Änderungen an den Seiten danach mit git diff prüfen und '
+              'wieder einfügen. Ist der Lauf noch nicht committet (auch wenn schon mit git add '
+              "vorgemerkt): git restore --source=HEAD --staged --worktree -- '*.html'; das verwirft "
+              'aber auch alle anderen nicht committeten Änderungen an den Seiten.\n'
+              + ('Es wurde nichts geschrieben, auch nicht die Telefonnummer. Nur die Telefonnummer '
+                 f'eintragen: denselben Befehl ohne {option}.' if 'telefon' in nummern
+                 else 'Es wurde nichts geschrieben.'), file=sys.stderr)
+        return 2
+
     # Hinweise über alle Seiten
     for art in nummern:
         if not any(b[art]['sichtbar'] or b[art]['links'] or b[art]['nummern'] for *_, b in ergebnisse):
-            zusatz = ' Wurden sie mit --ohne-whatsapp entfernt?' if art == 'whatsapp' else ''
+            # Bei WhatsApp gibt es hier nur noch freigeschaltete Inhalte ohne Link und Nummer
+            zusatz = (f' Es gibt nur freigeschaltete WhatsApp-Inhalte ({KENNUNG}="whatsapp") ohne Link '
+                      'und ohne Nummer.' if art == 'whatsapp' else '')
             warnungen.append(f'Keine Stellen für {NAMEN[art]} gefunden (data-platzhalter, data-kontakt oder '
                              f'data-kontakt-nummer="{art}").{zusatz}')
     if 'telefon' in nummern and not any(b['jsonld'] for *_, b in ergebnisse):
@@ -1396,11 +1494,16 @@ def main(argv=None):
         if stellen:
             wa_reste.append(pfad.name)
             wann = ' (Zeilen nach dem Schreiben)' if neu != alt and not args.schreiben else ''
+            verborgen = any('(verborgen)' in was for _, was in stellen)
             warnungen.append(f'{pfad.name}: WhatsApp-Stellen ausserhalb eines Platzhalters{wann}. '
                              '--ohne-whatsapp entfernt nur Platzhalter und freigeschaltete Inhalte '
                              f'({KENNUNG}="whatsapp"); diese Stellen bitte von Hand entfernen, samt '
                              'umgebenden Elementen, die dadurch leer werden (etwa <li> oder <div>):'
-                             + ''.join(f'\n    Zeile {z}: {was}' for z, was in stellen))
+                             + ''.join(f'\n    Zeile {z}: {was}' for z, was in stellen)
+                             + ('\n    «(verborgen)»: im Browser nicht sichtbar (in <template>, unter '
+                                'hidden, in einem Platzhalter einer anderen Art oder in <input '
+                                'type="hidden">); Skripte oder eine spätere Freischaltung können '
+                                'sie aber einblenden.' if verborgen else ''))
     if args.ohne_whatsapp and not any(b['entfernt'] or b['entfernt_frei'] for *_, b in ergebnisse):
         if wa_reste:
             print('Hinweis: Keine WhatsApp-Platzhalter gefunden und keine freigeschalteten WhatsApp-Inhalte '
