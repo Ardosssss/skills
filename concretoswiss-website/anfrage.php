@@ -153,7 +153,7 @@ const CS_TEXT = [
     'fotos_groesse'        => 'Ein Foto ist zu gross. Erlaubt sind höchstens %d MB pro Foto und %d MB insgesamt.',
     'fotos_gesamt'         => 'Die Fotos sind zusammen zu gross. Erlaubt sind höchstens %d MB pro Foto und %d MB insgesamt.',
     'fotos_unvollstaendig' => 'Ein Foto wurde nicht vollständig übertragen. Bitte wählen Sie es noch einmal aus.',
-    'fotos_fehlen'         => 'Die Fotos sind nicht vollständig angekommen. Bitte senden Sie die Anfrage noch einmal oder schicken Sie die Fotos per E-Mail an concretoswiss@gmail.com.',
+    'fotos_fehlen'         => 'Die Fotos sind nicht vollständig angekommen. Bitte wählen Sie die Fotos noch einmal aus und senden Sie die Anfrage erneut oder schicken Sie sie per E-Mail an concretoswiss@gmail.com.',
     'zu_schnell'           => 'Bitte warten Sie einen Moment und senden Sie die Anfrage dann noch einmal.',
     'pruefen'              => 'Bitte prüfen Sie die markierten Angaben.',
     'inaktiv'              => 'Der Versand über die Website ist noch nicht eingeschaltet. Bitte senden Sie Ihre Anfrage per E-Mail an concretoswiss@gmail.com.',
@@ -468,7 +468,8 @@ function cs_ausfuehren(array $k): void
  * Formular bietet keine an. Dasselbe gilt, wenn upload_max_filesize unter
  * 1 MB liegt oder post_max_size nach Abzug der Reserve von 64 KB: Status und
  * Meldungen nennen ganze MB, und aufgerundet nennten sie eine Grenze, die PHP
- * gar nicht zulässt. Die MB-Werte sind dann 0 (abgerundet). Mit passenden
+ * gar nicht zulässt. Dann sind es ebenfalls 0 Fotos, und die MB-Werte haben
+ * keine Bedeutung (der zu kleine Wert ist abgerundet 0). Mit passenden
  * Server-Einstellungen sind es genau die konfigurierten Werte.
  */
 function cs_grenzen(array $k): array
@@ -603,8 +604,10 @@ function cs_zu_schnell(array $post): bool
 //                   und dann per rename an ihren Platz gesetzt (atomar).
 // Lesen, Schreiben und Löschen der Liste sowie das Anlegen des Schlüssels
 // geschehen nur, solange sperre.lock exklusiv gesperrt ist (LOCK_EX). Einzige
-// Ausnahme ist der Löschzweig, wenn die Sperrdatei schon fehlt (siehe
-// cs_sperre_alles_loeschen).
+// Ausnahme ist der Löschzweig, wenn sich die Sperrdatei nicht sperren lässt:
+// weil sie fehlt oder weil unter dem Namen keine gewöhnliche Datei liegt, die
+// sich öffnen lässt (Symlink, Ordner, fremde Rechte). Dann kann auch keine
+// Anfrage die Liste benutzen (siehe cs_sperre_alles_loeschen).
 
 /** Ist mindestens eine der beiden Grenzen eingeschaltet? */
 function cs_sperre_an(array $k): bool
@@ -689,9 +692,10 @@ function cs_sperre_beachten(array $k, bool $zaehlen): void
  * Lässt sich die Sperrliste benutzen? Legt dafür bei Bedarf den privaten
  * Ordner, die Sperrdatei und den Schlüssel an, sperrt die Sperrdatei und
  * prüft, dass unter dem Namen der Liste (und ihrer Zwischendatei) nichts
- * anderes als eine gewöhnliche Datei liegt. Die Liste selbst legt sie nicht
- * an. Läuft beim Laden der Konfiguration (cs_konfig_versandbereit), daher
- * ohne eigene Konstanten.
+ * anderes als eine gewöhnliche Datei liegt und dass sich eine vorhandene
+ * Liste lesen lässt. So meldet ?status=1 «aktiv»: false, statt dass jeder
+ * POST mit 503 endet. Die Liste selbst legt sie nicht an. Läuft beim Laden
+ * der Konfiguration (cs_konfig_versandbereit), daher ohne eigene Konstanten.
  */
 function cs_sperre_benutzbar(): bool
 {
@@ -702,7 +706,8 @@ function cs_sperre_benutzbar(): bool
     }
     try {
         $liste = $ordner . DIRECTORY_SEPARATOR . 'anfragen.json';
-        return cs_sperre_schluessel($ordner) !== null && cs_sperre_name_ok($liste) && cs_sperre_name_ok($liste . '.neu');
+        return cs_sperre_schluessel($ordner) !== null && cs_sperre_name_ok($liste) && cs_sperre_name_ok($liste . '.neu')
+            && cs_sperre_lesbar($liste);
     } finally {
         cs_sperre_freigeben($sperre);
     }
@@ -758,12 +763,14 @@ function cs_sperre_aufraeumen(array $k): void
  * Löschzweig von cs_sperre_aufraeumen: löscht Liste, Schlüssel, die
  * Zwischendateien und zuletzt die Sperrdatei, dann den leeren Ordner. Er läuft
  * nur, wenn die Konfiguration den Versand ausschaltet oder keine Grenze gilt;
- * dann schreibt keine Anfrage mehr in die Liste. Besteht die Sperrdatei, wird
- * unter ihrer Sperre gelöscht (falls eine Anfrage noch mit der vorherigen
- * Konfiguration läuft); angelegt wird sie dafür nicht, sonst legten
- * gleichzeitige Aufrufe sie einander immer wieder neu an. Einem Symlink wird
- * nie gefolgt, er bleibt stehen; dann bleibt auch der Ordner, und es gibt
- * einen Protokolleintrag ohne Pfad.
+ * dann schreibt keine Anfrage mehr in die Liste. Lässt sich die Sperrdatei
+ * sperren, wird unter ihrer Sperre gelöscht (falls eine Anfrage noch mit der
+ * vorherigen Konfiguration läuft); angelegt wird sie dafür nicht, sonst
+ * legten gleichzeitige Aufrufe sie einander immer wieder neu an. Fehlt sie
+ * oder lässt sie sich nicht sperren (Symlink, Ordner, fremde Rechte), wird
+ * ohne Sperre gelöscht: Dann kann auch keine Anfrage die Liste benutzen.
+ * Einem Symlink wird nie gefolgt, er bleibt stehen; dann bleibt auch der
+ * Ordner, und es gibt einen Protokolleintrag ohne Pfad.
  */
 function cs_sperre_alles_loeschen(string $ordner): void
 {
@@ -1043,6 +1050,25 @@ function cs_sperre_name_ok(string $pfad): bool
     clearstatcache(true, $pfad);
     $name = @lstat($pfad);
     return $name === false || ($name['mode'] & 0170000) === 0100000;
+}
+
+/**
+ * Lässt sich die Datei zum Lesen öffnen (nach cs_sperre_name_ok, also kein
+ * Symlink)? Fehlt sie, ja. Ausgewertet wird sie hier nicht, sonst käme eine
+ * beschädigte Liste doppelt ins Protokoll.
+ */
+function cs_sperre_lesbar(string $pfad): bool
+{
+    clearstatcache(true, $pfad);
+    if (@lstat($pfad) === false) {
+        return true;
+    }
+    $handle = @fopen($pfad, 'rb');
+    if ($handle === false) {
+        return false;
+    }
+    fclose($handle);
+    return true;
 }
 
 /**

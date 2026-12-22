@@ -107,10 +107,10 @@
  * privaten Ordner an, mit der Sperrliste, einem geheimen Schlüssel und einer
  * leeren Sperrdatei, über die sich gleichzeitige Aufrufe abstimmen. Ist
  * mindestens eine Grenze eingeschaltet und die Sperrliste nicht benutzbar
- * (kein privater Ordner, keine Sperrdatei oder kein Schlüssel), bleibt der
- * Versand ausgeschaltet: Das Formular öffnet den E-Mail-Entwurf, und das
- * Fehlerprotokoll meldet «Versand bleibt ausgeschaltet: Sperrliste nicht
- * benutzbar …». Lässt sich die Liste beim Senden nicht schreiben, geht die
+ * (kein privater Ordner, keine Sperrdatei, kein Schlüssel oder eine Liste,
+ * die sich nicht lesen lässt), bleibt der Versand ausgeschaltet: Das
+ * Formular öffnet den E-Mail-Entwurf, und das Fehlerprotokoll meldet
+ * «Versand bleibt ausgeschaltet: Sperrliste nicht benutzbar …». Lässt sich die Liste beim Senden nicht schreiben, geht die
  * Anfrage nicht hinaus; das Formular bietet den E-Mail-Entwurf an, und das
  * Fehlerprotokoll meldet «Anfrage nicht gesendet: Sperrliste nicht
  * benutzbar». Ist der Inhalt der Liste beschädigt, beginnt sie neu
