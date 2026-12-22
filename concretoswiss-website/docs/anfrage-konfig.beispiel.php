@@ -60,9 +60,10 @@
  * concretoswiss@gmail.com; «Antworten» geht an die Adresse der Besucherin
  * oder des Besuchers (Reply-To). Es braucht kein weiteres Postfach.
  * Ohne Anmeldung sendet anfrage.php nie, zu keinem Server: 'smtp_benutzer'
- * und 'smtp_passwort' sind Pflicht. Fehlt eines, bleibt der Versand
- * ausgeschaltet, und das Fehlerprotokoll meldet «Versand bleibt
- * ausgeschaltet: smtp_benutzer fehlt» bzw. «… smtp_passwort fehlt».
+ * und 'smtp_passwort' sind Pflicht. Fehlt eines (auch ein Wert nur aus
+ * Leerzeichen gilt als fehlend), bleibt der Versand ausgeschaltet, und das
+ * Fehlerprotokoll meldet «Versand bleibt ausgeschaltet: smtp_benutzer fehlt»
+ * bzw. «… smtp_passwort fehlt».
  *
  * - Server: smtp.gmail.com, Port 587 mit STARTTLS oder Port 465 mit
  *   implizitem TLS; Anmeldung mit der vollen Adresse und einem App-Passwort.

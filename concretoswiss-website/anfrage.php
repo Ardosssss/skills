@@ -92,7 +92,8 @@ unset($konfigDatei, $kandidat);
  * Gmail-Konto selbst (From = To = concretoswiss@gmail.com, Reply-To =
  * Besucherin oder Besucher). 'smtp_benutzer' und 'smtp_passwort' sind
  * Pflicht, für jeden Host, auch für einen Testserver auf demselben Rechner:
- * Fehlt eines, bleibt der Versand aus, und es gibt keine SMTP-Verbindung.
+ * Fehlt eines (auch ein Wert nur aus Leerzeichen gilt als fehlend), bleibt
+ * der Versand aus, und es gibt keine SMTP-Verbindung.
  * - Gmail-SMTP für Apps: smtp.gmail.com, Port 587 (STARTTLS) oder 465
  *   (implizites TLS), Anmeldung mit der vollen Adresse und einem App-Passwort
  *   (laut Google-Hilfe, vor dem Einrichten prüfen). Mit
@@ -271,6 +272,18 @@ function cs_konfig_laden(array $standard, ?string $datei): array
 }
 
 /**
+ * Besteht der Wert nur aus Leerraum? Dazu zählen auch Unicode-Leerzeichen und
+ * unsichtbare Formatzeichen, etwa das geschützte Leerzeichen (U+00A0) oder das
+ * Leerzeichen ohne Breite (U+200B), wie sie beim Einfügen aus einer Webseite
+ * mitkommen können. Ungültiges UTF-8 gilt nicht als Leerraum. Der Wert selbst
+ * bleibt, wie er ist.
+ */
+function cs_nur_leerraum(string $wert): bool
+{
+    return trim($wert) === '' || preg_match('/\A[\s\p{Z}\p{Cf}]*\z/u', $wert) === 1;
+}
+
+/**
  * Eingeschaltet heisst auch: Der Versand kann funktionieren. Fehlt etwas
  * Nötiges, bleibt der Versand aus. Dann meldet ?status=1 «aktiv»: false, und
  * das Formular bleibt beim E-Mail-Entwurf, statt jede Anfrage (samt Fotos) mit
@@ -278,7 +291,10 @@ function cs_konfig_laden(array $standard, ?string $datei): array
  * SMTP-Anmeldung, bei jedem Host: Eine Ausnahme für einen Server auf
  * demselben Rechner liesse dort einen Mailserver ohne Anmeldung zu (etwa
  * localhost:25 beim Hosting), und die Nachricht mit dem Absender @gmail.com
- * ginge über einen fremden Server hinaus. Dazu gehört auch die Sperrliste:
+ * ginge über einen fremden Server hinaus. Ein Wert nur aus Leerraum
+ * (Leerzeichen, auch geschützte oder unsichtbare, siehe cs_nur_leerraum) gilt
+ * als fehlend; geändert wird der Wert dabei nicht, ein Passwort darf
+ * Leerzeichen enthalten. Dazu gehört auch die Sperrliste:
  * Ist mindestens eine Grenze eingeschaltet, muss sie benutzbar sein
  * (fail-closed), sonst gäbe es gar keine Begrenzung. Ins Protokoll kommt nur,
  * was fehlt, nie ein Wert und nie ein Pfad. Ausgeschaltet wird nur 'aktiv';
@@ -304,10 +320,10 @@ function cs_konfig_versandbereit(array $k): array
     } elseif (!extension_loaded('openssl')) {
         $mangel = 'die PHP-Erweiterung openssl fehlt (TLS)';
     }
-    if ($mangel === null && $k['smtp_benutzer'] === '') {
+    if ($mangel === null && cs_nur_leerraum($k['smtp_benutzer'])) {
         $mangel = 'smtp_benutzer fehlt';
     }
-    if ($mangel === null && $k['smtp_passwort'] === '') {
+    if ($mangel === null && cs_nur_leerraum($k['smtp_passwort'])) {
         $mangel = 'smtp_passwort fehlt';
     }
     if ($mangel === null && cs_sperre_an($k) && !cs_sperre_benutzbar()) {
@@ -1748,14 +1764,19 @@ function cs_smtp_senden(#[\SensitiveParameter] array $k, array $n): void
         throw new CsVersandFehler('konfig');
     }
     // Ohne Anmeldung wird nie gesendet, zu keinem Host: Fehlt Benutzer oder
-    // Passwort, gibt es keine Verbindung (wie beim Laden der Konfiguration).
+    // Passwort oder besteht einer davon nur aus Leerraum, gibt es keine
+    // Verbindung (wie beim Laden der Konfiguration). Die Werte selbst bleiben,
+    // wie sie sind.
     $benutzer = $k['smtp_benutzer'];
     $passwort = $k['smtp_passwort'];
-    if ($benutzer === '' || $passwort === '') {
+    if (cs_nur_leerraum($benutzer) || cs_nur_leerraum($passwort)) {
         throw new CsVersandFehler('konfig');
     }
     if (strtolower($host) === 'smtp.gmail.com') {
-        // Falls das App-Passwort mit Leerzeichen eingefügt wurde: Leerzeichen entfernen.
+        // Falls das App-Passwort mit Leerzeichen eingefügt wurde: Leerzeichen
+        // entfernen. Leer wird es dadurch nie: Ein Passwort nur aus Leerraum
+        // ist oben schon abgelehnt, jedes andere behält ein Zeichen, das kein
+        // Leerzeichen ist.
         $passwort = str_replace(' ', '', $passwort);
     }
 
