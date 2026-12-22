@@ -665,7 +665,7 @@
         <div class="request__intro">
           <p class="eyebrow"><svg class="cut-mark" aria-hidden="true"><use href="#i-cut"/></svg>Anfrage</p>
           <h2 class="section-title" id="request-title" tabindex="-1">Projekt anfragen</h2>
-          <p class="section-lead">Wenige Angaben genügen: Leistung, Projektort, eine kurze Beschreibung und wie wir Sie erreichen. <span data-modus="mail">Daraus entsteht ein E-Mail-Entwurf an T&amp;G ConcretoSwiss, den Sie vor dem Senden prüfen und mit Fotos ergänzen können.</span><span data-modus="server" hidden>Die Anfrage geht direkt an T&amp;G ConcretoSwiss, Fotos können Sie mitschicken.</span></p>
+          <p class="section-lead">Wenige Angaben genügen: Leistung, Projektort, eine kurze Beschreibung und wie wir Sie erreichen. <span data-modus="mail">Daraus entsteht ein E-Mail-Entwurf an T&amp;G ConcretoSwiss, den Sie vor dem Senden prüfen und mit Fotos ergänzen können.</span><span data-modus="server" data-fotos="mit" hidden>Die Anfrage geht direkt an T&amp;G ConcretoSwiss, Fotos können Sie mitschicken.</span><span data-modus="server" data-fotos="ohne" hidden>Die Anfrage geht direkt an T&amp;G ConcretoSwiss. Fotos senden Sie bei Bedarf separat per E-Mail an concretoswiss@gmail.com.</span></p>
           <p class="request__gebiet" data-platzhalter="einsatzgebiet" hidden>Einsatzgebiet: <span data-einsatzgebiet>Orte und Regionen folgen</span></p>
         </div>
 
@@ -712,7 +712,7 @@
 
           <div class="field field--fotos" data-foto-feld hidden>
             <label class="field__label" for="fotos">Fotos <span class="field__optional">freiwillig</span></label>
-            <p class="field__hint" id="fotos-hint">Bis 5 Fotos (JPEG, PNG, WebP oder HEIC). Grosse Bilder verkleinert Ihr Browser vor dem Senden.</p>
+            <p class="field__hint" id="fotos-hint">Bis <span data-foto-anzahl>5 Fotos</span> (JPEG, PNG, WebP oder HEIC). Grosse Bilder verkleinert Ihr Browser vor dem Senden.</p>
             <input class="input input--file" id="fotos" name="fotos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple aria-describedby="fotos-hint">
             <ul class="foto-liste" data-foto-liste hidden></ul>
             <button class="btn btn--small foto-leeren" type="button" data-fotos-leeren hidden>Fotos entfernen</button>
@@ -752,7 +752,8 @@
             <span data-modus="server" hidden>Anfrage senden</span>
           </button>
           <p class="form-note" data-modus="mail">Ihre Angaben werden nicht über diese Website übertragen. Ihr E-Mail-Programm öffnet einen Entwurf an concretoswiss@gmail.com, den Sie selbst absenden; Fotos hängen Sie dort an. Mehr dazu in der <a href="datenschutz.html#anfrage">Datenschutzerklärung</a>.</p>
-          <p class="form-note" data-modus="server" hidden>Ihre Angaben und Fotos werden über diese Website an T&amp;G ConcretoSwiss gesendet (E-Mail an concretoswiss@gmail.com). Mehr dazu in der <a href="datenschutz.html#anfrage">Datenschutzerklärung</a>.</p>
+          <p class="form-note" data-modus="server" data-fotos="mit" hidden>Ihre Angaben und Fotos werden über diese Website an T&amp;G ConcretoSwiss gesendet (E-Mail an concretoswiss@gmail.com). Mehr dazu in der <a href="datenschutz.html#anfrage">Datenschutzerklärung</a>.</p>
+          <p class="form-note" data-modus="server" data-fotos="ohne" hidden>Ihre Angaben werden über diese Website an T&amp;G ConcretoSwiss gesendet (E-Mail an concretoswiss@gmail.com). Mehr dazu in der <a href="datenschutz.html#anfrage">Datenschutzerklärung</a>.</p>
 
           <div class="form-result form-result--ok" data-form-sent tabindex="-1" hidden>
             <p class="form-result__title">Vielen Dank. Ihre Anfrage wurde gesendet.</p>

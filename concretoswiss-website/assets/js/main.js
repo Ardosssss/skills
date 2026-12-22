@@ -1385,6 +1385,7 @@
     const photoInput = $('#fotos', form);
     const photoList = $('[data-foto-liste]', form);
     const photoClear = $('[data-fotos-leeren]', form);
+    const photoCount = $('[data-foto-anzahl]', form);
     const trap = $('#website', form);
     const submit = $('[data-submit]', form);
     const notice = $('[data-service-notice]', form);
@@ -1398,9 +1399,21 @@
     let lastDraft = '';
     let mode = 'mail';
     let limits = { maxDateien: 5, maxDateiMb: 8, maxGesamtMb: 15 };
-    const startedAt = Date.now();
+    let photoPicks = 0;
 
-    // Feld, Fehlermeldung und die Elemente, die als ungültig gelten
+    // Zeitfalle: Gesendet wird die Dauer seit dem Start (performance.now, nicht
+    // die Uhrzeit des Geräts), frühestens nach SEND_MIN_MS. Der Server lehnt
+    // Anfragen unter 3 s ab.
+    const SEND_MIN_MS = 3200;
+    const clock = () => (window.performance && typeof window.performance.now === 'function'
+      ? window.performance.now()
+      : Date.now());
+    const startedAt = clock();
+    const elapsed = () => Math.max(0, Math.floor(clock() - startedAt));
+
+    // Feld, Fehlermeldung und die Elemente, die als ungültig gelten.
+    // standard: Text der Meldung im HTML; server: Meldung des Servers (422)
+    // samt dem Wert, für den sie gilt.
     const fields = {
       leistung: { targets: [fieldset], error: $('#leistung-error', form) },
       projektort: { targets: [place], error: $('#projektort-error', form) },
@@ -1411,11 +1424,17 @@
       email: { targets: [mailInput], error: $('#email-error', form) },
       kontakt: { targets: [phoneInput, mailInput], error: $('#kontakt-error', form) },
     };
+    Object.keys(fields).forEach((key) => {
+      const entry = fields[key];
+      entry.standard = entry.error ? entry.error.textContent : '';
+      entry.server = null;
+    });
 
+    // Ohne Text gilt wieder der Standardtext, auch beim Ausblenden
     const setError = (key, on, message) => {
       const entry = fields[key];
       if (!entry || !entry.error) return;
-      if (message) entry.error.textContent = message;
+      entry.error.textContent = message || entry.standard;
       entry.error.hidden = !on;
       entry.targets.forEach((target) => {
         if (!target) return;
@@ -1430,22 +1449,86 @@
       });
     };
 
+    // Alle Meldungen zurücksetzen, auch die gemerkten des Servers
+    const clearErrors = () => {
+      Object.keys(fields).forEach((key) => {
+        fields[key].server = null;
+        setError(key, false);
+      });
+    };
+
+    // Fotos gehen nur über die Website und nur, wenn der Server welche annimmt
+    const photosAllowed = () => mode === 'server' && limits.maxDateien > 0;
+
+    // E-Mail-Adresse nach derselben Regel wie anfrage.php: nur ASCII, höchstens
+    // 254 Zeichen. Vor dem @ 1 bis 64 Zeichen, kein Punkt am Anfang oder Ende und
+    // keine zwei hintereinander. Danach Labels aus Buchstaben, Ziffern und
+    // Bindestrich (nicht am Rand, höchstens 63 Zeichen), mindestens ein Punkt; die
+    // Endung beginnt mit einem Buchstaben. Eine Domain mit Umlauten
+    // (info@bäckerei-müller.ch) wird vorher in die ASCII-Form xn--… umgewandelt.
+    // Chromium tut das bei type="email" selbst, andere Browser nicht unbedingt.
+    const MAIL_LOCAL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/;
+    const MAIL_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+    const MAIL_UMLAUT = 'Bitte prüfen Sie die E-Mail-Adresse. Vor dem @ sind keine Umlaute möglich.';
+    const NOT_ASCII = /[^\x00-\x7f]/;
+    const mailAscii = (value) => {
+      const at = value.lastIndexOf('@');
+      const domain = value.slice(at + 1);
+      if (at < 1 || !NOT_ASCII.test(domain) || /[\s/?#@:\\[\]%]/.test(domain)) return value;
+      try {
+        return `${value.slice(0, at)}@${new URL(`http://${domain}`).hostname}`;
+      } catch (error) {
+        return value;
+      }
+    };
+    const mailOk = (value) => {
+      const at = value.lastIndexOf('@');
+      const local = value.slice(0, at);
+      const labels = value.slice(at + 1).split('.');
+      return at > 0 && value.length <= 254 && local.length <= 64 && MAIL_LOCAL.test(local)
+        && labels.length > 1 && labels.every((label) => MAIL_LABEL.test(label))
+        && /^[A-Za-z]/.test(labels[labels.length - 1]);
+    };
+    // Umlaute (und andere Zeichen ausserhalb ASCII) vor dem @ haben eine eigene Meldung
+    const mailMessage = (value) => {
+      const at = value.lastIndexOf('@');
+      return at > 0 && NOT_ASCII.test(value.slice(0, at)) ? MAIL_UMLAUT : '';
+    };
+
+    // Werte so, wie sie gesendet werden: die E-Mail-Adresse in ASCII-Form
     const values = () => ({
       services: boxes.filter((box) => box.checked).map((box) => box.value),
       place: place.value.trim(),
       text: description.value.trim(),
       name: nameInput.value.trim(),
       phone: phoneInput.value.trim(),
-      mail: mailInput.value.trim(),
-      photos: mode === 'server' && photoInput.files ? Array.from(photoInput.files) : [],
+      mail: mailAscii(mailInput.value.trim()),
+      photos: photosAllowed() && photoInput.files ? Array.from(photoInput.files) : [],
+      photoPick: photoPicks,
     });
 
+    // Wert eines Felds, für den eine Meldung des Servers gilt. Fotos: Namen und
+    // Grössen; jede neue Auswahl im Dateidialog zählt als neuer Wert.
+    const fieldValue = {
+      leistung: (data) => data.services.join('\n'),
+      projektort: (data) => data.place,
+      beschreibung: (data) => data.text,
+      fotos: (data) => [data.photoPick].concat(data.photos.map((file) => `${file.name} ${file.size}`)).join('\n'),
+      name: (data) => data.name,
+      telefon: (data) => data.phone,
+      email: (data) => data.mail,
+      kontakt: (data) => `${data.phone}\n${data.mail}`,
+    };
+
     const PHONE_OK = /^[0-9 +()/.-]{6,40}$/;
-    const MAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const digits = (value) => value.replace(/\D/g, '').length;
 
     const photoProblem = (files) => {
-      if (files.length > limits.maxDateien) return `Bitte wählen Sie höchstens ${limits.maxDateien} Fotos.`;
+      if (files.length > limits.maxDateien) {
+        return limits.maxDateien === 1
+          ? 'Bitte wählen Sie höchstens 1 Foto.'
+          : `Bitte wählen Sie höchstens ${limits.maxDateien} Fotos.`;
+      }
       if (files.some((file) => file.type && !/^image\//.test(file.type))) {
         return 'Bitte laden Sie nur Fotos im Format JPEG, PNG, WebP oder HEIC hoch.';
       }
@@ -1455,21 +1538,31 @@
       return '';
     };
 
-    // Prüft alle Felder; gibt die Elemente in der Reihenfolge des Formulars zurück
+    // Prüft alle Felder; gibt die Elemente in der Reihenfolge des Formulars zurück.
+    // Eine Meldung des Servers bleibt mit Text und aria-invalid stehen, bis sich
+    // der Wert genau ihres Felds ändert; bis dahin gilt das Feld als ungültig.
     const validate = (data) => {
       const invalid = [];
       const check = (key, bad, target, message) => {
+        const entry = fields[key];
+        if (entry.server && entry.server.value === fieldValue[key](data)) {
+          setError(key, true, entry.server.message);
+          invalid.push(target);
+          return;
+        }
+        entry.server = null;
         setError(key, bad, message);
         if (bad) invalid.push(target);
       };
       check('leistung', data.services.length === 0, boxes[0]);
       check('projektort', !data.place, place);
       check('beschreibung', !data.text, description);
-      const photoMessage = mode === 'server' ? photoProblem(data.photos) : '';
+      const photoMessage = photosAllowed() ? photoProblem(data.photos) : '';
       check('fotos', Boolean(photoMessage), photoInput, photoMessage);
       check('name', !data.name, nameInput);
       check('telefon', Boolean(data.phone) && (!PHONE_OK.test(data.phone) || digits(data.phone) < 6), phoneInput);
-      check('email', Boolean(data.mail) && !MAIL_OK.test(data.mail), mailInput);
+      const mailBad = Boolean(data.mail) && !mailOk(data.mail);
+      check('email', mailBad, mailInput, mailBad ? mailMessage(data.mail) : '');
       check('kontakt', !data.phone && !data.mail, phoneInput);
       return invalid;
     };
@@ -1568,19 +1661,29 @@
       photoClear.hidden = files.length === 0;
       revalidate();
     };
-    photoInput.addEventListener('change', renderPhotos);
+    photoInput.addEventListener('change', () => {
+      photoPicks += 1;
+      renderPhotos();
+    });
     photoClear.addEventListener('click', () => {
       photoInput.value = '';
       renderPhotos();
       photoInput.focus();
     });
 
-    // Versandart umschalten: Texte, Knopf und Fotofeld
+    // Versandart umschalten: Texte, Knopf und Fotofeld. Sätze zu Fotos stehen im
+    // HTML in zwei Fassungen (data-fotos="mit" und "ohne"); hier wird nur
+    // umgeschaltet. Meldet der Server 0 Fotos, bleibt das Fotofeld verborgen.
     const setMode = (next) => {
       mode = next;
-      $$('[data-modus]', section).forEach((el) => el.toggleAttribute('hidden', el.dataset.modus !== mode));
-      photoField.hidden = mode !== 'server';
-      if (mode !== 'server') {
+      const withPhotos = photosAllowed();
+      $$('[data-modus]', section).forEach((el) => {
+        const fits = el.dataset.modus === mode
+          && (!el.dataset.fotos || (el.dataset.fotos === 'mit') === withPhotos);
+        el.toggleAttribute('hidden', !fits);
+      });
+      photoField.hidden = !withPhotos;
+      if (!withPhotos) {
         photoInput.value = '';
         renderPhotos();
       }
@@ -1600,11 +1703,19 @@
         .then((response) => (response.ok ? response.json() : null))
         .then((status) => {
           if (!status || status.aktiv !== true) return;
+          // Nur gültige Zahlen übernehmen, sonst gilt der Standard. maxDateien 0
+          // heisst: keine Fotos über die Website.
+          const count = (value, fallback) => (Number.isInteger(value) && value >= 0 ? value : fallback);
+          const size = (value, fallback) => (Number.isFinite(value) && value > 0 ? value : fallback);
           limits = {
-            maxDateien: Number(status.maxDateien) || limits.maxDateien,
-            maxDateiMb: Number(status.maxDateiMb) || limits.maxDateiMb,
-            maxGesamtMb: Number(status.maxGesamtMb) || limits.maxGesamtMb,
+            maxDateien: count(status.maxDateien, limits.maxDateien),
+            maxDateiMb: size(status.maxDateiMb, limits.maxDateiMb),
+            maxGesamtMb: size(status.maxGesamtMb, limits.maxGesamtMb),
           };
+          // Hinweis «Bis 5 Fotos …» an die gemeldete Anzahl anpassen
+          if (photoCount && limits.maxDateien > 0) {
+            photoCount.textContent = limits.maxDateien === 1 ? '1 Foto' : `${limits.maxDateien} Fotos`;
+          }
           setMode('server');
         })
         .catch(() => { /* kein Server-Versand: E-Mail-Entwurf bleibt */ })
@@ -1668,6 +1779,11 @@
         photoInput.focus();
         return;
       }
+      // Zeitfalle: frühestens SEND_MIN_MS nach dem Start senden. Den Rest wartet
+      // das Formular ab, der Knopf zeigt solange «Wird gesendet …».
+      while (elapsed() < SEND_MIN_MS) {
+        await new Promise((resolve) => { window.setTimeout(resolve, SEND_MIN_MS - elapsed()); });
+      }
       const body = new FormData();
       body.append('name', data.name);
       body.append('telefon', data.phone);
@@ -1676,8 +1792,9 @@
       body.append('projektort', data.place);
       body.append('beschreibung', data.text);
       body.append('website', trap ? trap.value : '');
-      body.append('gestartet', String(startedAt));
+      body.append('fotos_anzahl', String(photos.length));
       photos.forEach((photo) => body.append('fotos[]', photo.blob, photo.name));
+      body.append('dauer', String(elapsed()));
 
       const controller = 'AbortController' in window ? new AbortController() : null;
       const timer = window.setTimeout(() => controller && controller.abort(), 90000);
@@ -1699,23 +1816,30 @@
       }
 
       if (response && response.ok && answer && answer.ok) {
+        // Zuerst die Prüfung abschalten: Das geleerte Formular zeigt keine Meldungen
+        attempted = false;
         form.reset();
         renderPhotos();
         updateCounter();
         boxes.forEach((box) => delete box.dataset.auto);
         notice.textContent = '';
-        attempted = false;
+        clearErrors();
         result.hidden = true;
         sent.hidden = false;
         sent.focus();
         return;
       }
 
+      // 422 mit «felder»: Meldungen an den Feldern, gemerkt mit dem gesendeten Wert.
+      // Ohne «felder» (etwa «zu_schnell») gilt der allgemeine Fehlerweg unten.
       if (response && response.status === 422 && answer && answer.felder) {
         const order = ['leistung', 'projektort', 'beschreibung', 'fotos', 'name', 'telefon', 'email', 'kontakt'];
         const targets = { leistung: boxes[0], projektort: place, beschreibung: description, fotos: photoInput, name: nameInput, telefon: phoneInput, email: mailInput, kontakt: phoneInput };
         const keys = order.filter((key) => answer.felder[key]);
-        keys.forEach((key) => setError(key, true, answer.felder[key]));
+        keys.forEach((key) => {
+          fields[key].server = { message: String(answer.felder[key]), value: fieldValue[key](data) };
+          setError(key, true, fields[key].server.message);
+        });
         if (keys.length) {
           targets[keys[0]].focus();
           return;
@@ -2123,12 +2247,16 @@
      7. Platzhalter und Anfrage-Leiste
      Platzhalter sind Inhalte, die der Inhaber noch liefert
      (Telefon, WhatsApp, Einsatzgebiet, Fotos …). Sie stehen mit
-     hidden und data-platzhalter im Quelltext. Auf concretoswiss.ch
-     bleiben sie verborgen. Lokal, in einer Vorschau oder mit
-     ?platzhalter in der Adresse erscheinen sie markiert;
-     ?platzhalter=0 blendet sie überall aus.
+     hidden und data-platzhalter im Quelltext und bleiben
+     verborgen. Markiert erscheinen sie nur in der Entwurfsansicht:
+     mit ?platzhalter in der Adresse oder ohne Zusatz, wenn die
+     Seite lokal läuft (Datei vom Computer, localhost, Namen auf
+     .localhost, 127.x.x.x, ::1). Jede andere Adresse zeigt ohne
+     Zusatz die Live-Ansicht, auch technische Vorschauadressen des
+     Hosters, Übersetzungsdienste und Archive. ?platzhalter=0
+     blendet die Platzhalter überall aus.
      ------------------------------------------------------- */
-  const LIVE_HOST = /(^|\.)concretoswiss\.(ch|com)$/i;
+  const LOCAL_HOST = /^(?:localhost|.+\.localhost|127(?:\.\d{1,3}){3}|::1|\[::1\])?$/;
   const PLATZHALTER_TEXT = {
     telefon: 'Platzhalter: Telefonnummer',
     whatsapp: 'Platzhalter: WhatsApp (optional)',
@@ -2142,7 +2270,10 @@
   const draftView = () => {
     const flag = urlParam('platzhalter');
     if (flag !== null) return flag !== '0';
-    return !LIVE_HOST.test(window.location.hostname);
+    if (window.location.protocol === 'file:') return true;
+    // Gross- und Kleinschreibung und ein Punkt am Ende (localhost.) zählen nicht
+    const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
+    return LOCAL_HOST.test(host);
   };
 
   function initPlaceholders() {

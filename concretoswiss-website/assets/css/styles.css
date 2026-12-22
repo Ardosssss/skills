@@ -4234,7 +4234,6 @@ html:not(.js) .mark__hint {
    erscheint nach dem Einstieg und verschwindet beim Anfrageformular,
    bei offenem Menü und während der Eingabe (Bildschirmtastatur). */
 .cta-leiste {
-  --cta-leiste-h: 68px;
   position: fixed;
   right: 0;
   bottom: 0;
@@ -4300,9 +4299,12 @@ html:not(.js) .mark__hint {
 }
 
 @media (max-width: 719px) {
-  /* Platz unter der Fusszeile, damit die Leiste nichts verdeckt */
+  /* Platz beim Scrollen zu einem Fokus und unter der Fusszeile, damit die
+     Leiste nichts verdeckt. --cta-leiste-h ist ihre Höhe ohne Safe Area
+     (10 + 48 + 10 px und 1 px Linie oben); die Safe Area kommt dazu. */
   html.has-cta-leiste {
-    scroll-padding-bottom: calc(var(--cta-leiste-h, 68px) + 12px);
+    --cta-leiste-h: 69px;
+    scroll-padding-bottom: calc(var(--cta-leiste-h) + 12px + env(safe-area-inset-bottom, 0px));
   }
 
   html.has-cta-leiste .site-footer {
@@ -4387,8 +4389,11 @@ html:not(.js) .mark__hint {
   cursor: pointer;
 }
 
+/* Lange Dateinamen werden mit … gekürzt und machen die Seite nicht breiter:
+   Spalte minmax(0, 1fr) und min-width: 0 lassen Liste und Einträge schrumpfen. */
 .foto-liste {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 12px 0 0;
   padding: 0;
@@ -4401,6 +4406,7 @@ html:not(.js) .mark__hint {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   padding: 8px 12px;
   background: var(--c-bg-deep);
   border: 1px solid var(--c-line);
