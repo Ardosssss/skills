@@ -123,6 +123,7 @@ In der Entwurfsansicht stehen zusätzlich zwei Musterkarten, eine mit Foto und e
 
 - Die Zahl der Projekte pro Leistung zählt das Skript selbst. Der Filter erscheint, sobald mindestens zwei Leistungen vertreten sind.
 - Ein Klick auf ein Bild öffnet die Bildansicht: alle Bilder des Projekts, blättern mit Pfeilen, Pfeiltasten oder Wischen, schliessen mit Escape, dem Knopf oder Tippen neben das Bild.
+- Die Bilder laden erst kurz bevor sie ins Bild kommen (`loading="lazy"`, so gibt sie Werkzeug 08 aus). Ausgenommen ist die oberste Reihe, die gleich zu sehen ist: Das Skript lädt sie sofort, am Handy eine Karte, ab 720 px zwei, ab 1100 px drei, bei einem Filter aus der Adresse die ersten sichtbaren.
 
 ### Referenzen ergänzen
 
