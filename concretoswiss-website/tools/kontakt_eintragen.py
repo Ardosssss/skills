@@ -22,12 +22,27 @@ data-kontakt, data-kontakt-nummer und data-kontakt-inhalt bleiben stehen. Eine N
 deshalb später mit demselben Befehl ändern, und ein zweiter Lauf mit derselben Nummer ändert nichts.
 Ohne eine WhatsApp-Option bleiben die WhatsApp-Platzhalter, wie sie sind.
 
+Widersprüchliche Kennungen meldet das Werkzeug als Warnung mit Datei und Zeile:
+  - Trägt ein WhatsApp-Platzhalter schon data-kontakt-inhalt mit einem anderen oder leeren Wert
+    (oder das Attribut mehrfach), steht danach genau einmal data-kontakt-inhalt="whatsapp" dort.
+  - Ein Platzhalter einer anderen Art (etwa telefon) mit data-kontakt-inhalt="whatsapp" bleibt
+    unverändert: Er wird weder freigeschaltet noch von --ohne-whatsapp entfernt.
+
 Sichtbare WhatsApp-Stellen ohne Platzhalter und ohne data-kontakt-inhalt (von Hand eingefügt oder
 mit einer älteren Version dieses Werkzeugs freigeschaltet) entfernt --ohne-whatsapp nicht. Es nennt
-sie als Warnung mit Datei und Zeile zum Entfernen von Hand: Links, Nummern, Attribute und jeden
-Text, der WhatsApp nennt (etwa «Oder per WhatsApp:»), dazu WhatsApp im JSON-LD.
+sie als Warnung mit Datei und Zeile zum Entfernen von Hand: Links und Nummern (data-kontakt,
+data-kontakt-nummer), Text und Attribute (href, title, aria-label, alt, content …), die WhatsApp
+oder wa.me nennen, und WhatsApp im JSON-LD. Erkannt wird «WhatsApp» in jeder Gross- und
+Kleinschreibung, mit Leerraum oder Bindestrich zwischen «Whats» und «App», mit Zeichenreferenzen
+(&#87;, &shy;, auch doppelt kodiert wie &amp;#87;), mit unsichtbaren Zeichen (weiches
+Trennzeichen, Nullbreitenzeichen) und über Inline-Tags hinweg (Whats<wbr>App, Whats<span>App</span>),
+dazu Links auf wa.me, api.whatsapp.com und whatsapp:. Nicht erkannt werden etwa gleich aussehende
+Buchstaben anderer Schriften, ein Wort, das ein Block-Tag teilt (<p>Whats</p><p>App</p>), sowie
+WhatsApp in Bildern oder in Text, den Skripte oder Stile erzeugen. Kommentare zählen nicht.
 
 Ohne --schreiben ist es ein Probelauf: Er zeigt die Änderungen als Diff und schreibt nichts.
+Zeilen in Warnungen gelten für die Seite nach dem Schreiben; im Probelauf steht dann «(nach dem
+Schreiben)» dabei. Nur die Liste der entfernten WhatsApp-Stellen nennt die Zeile davor.
 Bearbeitet werden alle *.html direkt im Ordner der Website (nicht in Unterordnern).
 
 Beispiele (im Ordner der Website; NUMMER durch die bestätigte Nummer ersetzen):
@@ -55,7 +70,9 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+from bisect import bisect_left
 from pathlib import Path
+from urllib.parse import unquote
 
 # ---------------------------------------------------------------- Konstanten
 
@@ -70,9 +87,21 @@ GESCHAEFT = 'HomeAndConstructionBusiness'
 # fallen hidden und data-platzhalter wie bisher ganz weg.
 KENNUNG = 'data-kontakt-inhalt'
 MIT_KENNUNG = ('whatsapp',)
-# WhatsApp in Text und Attributen: der Name oder ein Link auf wa.me bzw. www.wa.me (nicht etwa
-# «kiwa.media» oder «wa.me.example»)
-WHATSAPP_BEZUG = re.compile(r'whatsapp|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)', re.I)
+# WhatsApp in Text und Attributen: der Name in jeder Gross- und Kleinschreibung, auch mit Leerraum
+# oder Bindestrich zwischen «Whats» und «App», oder ein Link auf wa.me bzw. www.wa.me (nicht etwa
+# «kiwa.media» oder «wa.me.example»). Gesucht wird im normalisierten Text (_normalisieren); dort
+# enthalten auch api.whatsapp.com und whatsapp: den Namen.
+WHATSAPP_BEZUG = re.compile(r'whats[\s\-\u2010\u2011]*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)', re.I)
+# Zeichenreferenzen wie in html.unescape (&#87; &#x57; &shy; &amp; …, auch ohne Semikolon)
+ZEICHENREFERENZ = re.compile(r'&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\t\n\f <&#;]{1,32};?)')
+# Unsichtbare Zeichen, die ein Wort nicht trennen: alle Formatzeichen (Kategorie Cf, darunter das
+# weiche Trennzeichen U+00AD und U+200B, U+200C, U+200D, U+2060, U+FEFF), dazu diese hier
+UNSICHTBAR = frozenset('\u034f\u115f\u1160\u3164\uffa0' + ''.join(map(chr, range(0xfe00, 0xfe10))))
+# Inline-Elemente: Ihre Tags trennen im Text kein Wort (Whats<wbr>App, Whats<span>App</span>);
+# dieselbe Liste wie INLINE_ELEMENTE in tools/pruefen.py
+INLINE = frozenset('a abbr acronym b bdi bdo big blink cite code data del dfn em font i ins kbd label '
+                   'mark nobr q s samp small span strike strong sub sup time tt u var wbr'.split())
+TRENNER = '\x00'        # Grenze im Seitentext (Block-Tags): Über sie hinweg passt kein Suchmuster
 
 # Erste Ziffer nach +41: 2 bis 7 (Ortsnetze 021 bis 071, auch 058; Handy 075 bis 079). Mit 8 und 9
 # beginnen nur die Ortsnetze 081 (Graubünden) und 091 (Tessin); alle anderen 08x und 09x sind
@@ -442,12 +471,18 @@ def element_ende(text, liste, k):
     raise HtmlFehler(f'Zu <{st.name}> in Zeile {zeile(text, st.start)} fehlt das Endtag.')
 
 
-def _anwenden(text, aenderungen):
-    """Ersetzt die Bereiche (start, stop, neu); sie dürfen sich nicht überlappen."""
+def _anwenden(text, aenderungen, schritte=None):
+    """Ersetzt die Bereiche (start, stop, neu); sie dürfen sich nicht überlappen.
+
+    schritte (eine Liste) erhält die sortierten Änderungen dieses Schritts. Damit rechnet
+    seite_bearbeiten Stellen aus früheren Schritten in den fertigen Text um (_verschieben).
+    """
     aenderungen = sorted(aenderungen, key=lambda x: (x[0], x[1]))
     for (a1, b1, _), (a2, _, _) in zip(aenderungen, aenderungen[1:]):
         if a2 < b1:
             raise HtmlFehler(f'Zwei Änderungen überlappen sich in Zeile {zeile(text, a2)}.')
+    if schritte is not None:
+        schritte.append(aenderungen)
     teile = []
     pos = 0
     for a, b, neu in aenderungen:
@@ -458,40 +493,130 @@ def _anwenden(text, aenderungen):
     return ''.join(teile)
 
 
+def _verschieben(pos, aenderungen):
+    """Stelle pos im Text vor den Änderungen (sortiert, aus _anwenden) → dieselbe Stelle danach.
+    Liegt pos in einem ersetzten Bereich, zählt der Anfang des Ersatzes."""
+    delta = 0
+    for a, b, neu in aenderungen:
+        if b <= pos:
+            delta += len(neu) - (b - a)
+        elif a <= pos:
+            return a + delta
+        else:
+            break
+    return pos + delta
+
+
 def platzhalter_art(t):
     return (t.wert('data-platzhalter') or '').strip()
 
 
+def kennung_widerspruch(t):
+    """Art der Kennung (aus MIT_KENNUNG), die ein Platzhalter einer anderen Art trägt, etwa ein
+    Telefon-Platzhalter mit data-kontakt-inhalt="whatsapp" (auch als doppeltes Attribut); sonst
+    None. Solche Elemente lässt das Werkzeug unverändert, statt zu raten, wozu sie gehören."""
+    art = platzhalter_art(t)
+    if not art:
+        return None
+    for a in t.attrs:
+        if a.name == KENNUNG and a.wert.strip() in MIT_KENNUNG and a.wert.strip() != art:
+            return a.wert.strip()
+    return None
+
+
 def ist_whatsapp_inhalt(t):
-    """WhatsApp-Platzhalter oder schon freigeschalteter WhatsApp-Inhalt (Kennung KENNUNG)."""
-    return platzhalter_art(t) == 'whatsapp' or (t.wert(KENNUNG) or '').strip() == 'whatsapp'
+    """WhatsApp-Platzhalter oder schon freigeschalteter WhatsApp-Inhalt (Kennung KENNUNG), aber
+    kein Platzhalter einer anderen Art (kennung_widerspruch)."""
+    if platzhalter_art(t) == 'whatsapp':
+        return True
+    return (t.wert(KENNUNG) or '').strip() == 'whatsapp' and kennung_widerspruch(t) is None
 
 
-def textbereiche(text, liste):
-    """Bereiche (start, stop) mit Text zwischen den Tags. Kommentare und der Inhalt von <script>
-    und <style> fehlen, denn sie erscheinen nicht auf der Seite."""
-    bereiche = []
+def _normalisieren(roh, stellen):
+    """Text für die Suche nach WhatsApp: Zeichenreferenzen aufgelöst, und zwar zweimal (also auch
+    doppelt kodierte wie &amp;#87;), unsichtbare Zeichen (Kategorie Cf und UNSICHTBAR) weggelassen,
+    andere Zeichen ausserhalb von ASCII nach NFKC (vollbreite Buchstaben, geschütztes Leerzeichen).
+
+    stellen[i] ist die Herkunft von roh[i] im Quelltext. Gibt (Text, Herkunft je Zeichen) zurück;
+    Zeichen aus einer Zeichenreferenz stammen von deren «&».
+    """
+    for _ in range(2):
+        if '&' not in roh:
+            break
+        teile, neu = [], []
+        i = 0
+        for m in ZEICHENREFERENZ.finditer(roh):
+            teile.append(roh[i:m.start()])
+            neu.extend(stellen[i:m.start()])
+            ersatz = html.unescape(m.group())      # wie html.unescape für den ganzen Text
+            teile.append(ersatz)
+            neu.extend([stellen[m.start()]] * len(ersatz))
+            i = m.end()
+        teile.append(roh[i:])
+        neu.extend(stellen[i:])
+        roh, stellen = ''.join(teile), neu
+    if roh.isascii():
+        return roh, list(stellen)
+    teile, neu = [], []
+    for c, s in zip(roh, stellen):
+        if c.isascii():
+            teile.append(c)
+            neu.append(s)
+        elif unicodedata.category(c) != 'Cf' and c not in UNSICHTBAR:
+            n = unicodedata.normalize('NFKC', c)
+            teile.append(n)
+            neu.extend([s] * len(n))
+    return ''.join(teile), neu
+
+
+def _normal(wert):
+    """wert normalisiert wie der Seitentext, ohne Herkunft."""
+    return _normalisieren(wert, [0] * len(wert))[0]
+
+
+def seitentext(text, liste=None):
+    """Text der Seite für die Suche nach WhatsApp: (Text, Herkunft je Zeichen im Quelltext).
+
+    Jedes Stück Text zwischen zwei Tags ist für sich normalisiert (_normalisieren). Kommentare,
+    Skripte, Stile und die Tags von Inline-Elementen (INLINE) fehlen, trennen also kein Wort;
+    <br> zählt als Leerraum, jedes andere Tag als Grenze (TRENNER).
+    """
+    if liste is None:
+        liste = tags(text)
+    zeichen, stellen = [], []
     pos = 0
+
+    def stueck(bis):
+        z, s = _normalisieren(text[pos:bis], range(pos, bis))
+        zeichen.append(z)
+        stellen.extend(s)
+
     for t in liste:
         if t.start > pos:
-            bereiche.append((pos, t.start))
+            stueck(t.start)
+        if t.art in ('start', 'end') and t.name not in INLINE and t.name not in ('script', 'style'):
+            zeichen.append(' ' if t.name == 'br' else TRENNER)
+            stellen.append(t.start)
         pos = max(pos, t.stop)
         if t.art == 'start' and t.name in ('script', 'style') and t.inhalt:
             pos = max(pos, t.inhalt[1])
     if pos < len(text):
-        bereiche.append((pos, len(text)))
-    return bereiche
+        stueck(len(text))
+    return ''.join(zeichen), stellen
 
 
-def sichtbarer_text(text, bereiche, start, stop):
-    """Text zwischen start und stop ohne Tags, mit aufgelösten Entitäten und zusammengefasstem
-    Leerraum (bereiche aus textbereiche)."""
-    teile = [text[max(a, start):min(b, stop)] for a, b in bereiche if a < stop and b > start]
-    return ' '.join(html.unescape(''.join(teile)).split())
+def _ausschnitt(seite, von, bis):
+    """Sichtbarer Text aus dem Bereich [von, bis) des Quelltexts mit zusammengefasstem Leerraum
+    (seite aus seitentext)."""
+    zeichen, stellen = seite
+    i, j = bisect_left(stellen, von), bisect_left(stellen, bis)
+    return ' '.join(zeichen[i:j].replace(TRENNER, ' ').split())
 
 
 def _kurz(s, laenge=60):
-    """s für eine Meldung, höchstens laenge Zeichen lang."""
+    """s für eine Meldung: Leerraum (auch Zeilenumbrüche) als ein Leerzeichen, damit jede Meldung
+    eine Zeile bleibt, und höchstens laenge Zeichen lang."""
+    s = re.sub(r'\s+', ' ', s)
     return s if len(s) <= laenge else s[:laenge - 1].rstrip() + '…'
 
 
@@ -503,7 +628,8 @@ def _beschreibung(was, inhalt):
 
 def whatsapp_entfernen(text):
     """Entfernt jedes Element mit data-platzhalter="whatsapp" oder data-kontakt-inhalt="whatsapp"
-    samt Inhalt, also verborgene Platzhalter und schon freigeschaltete WhatsApp-Inhalte.
+    samt Inhalt, also verborgene Platzhalter und schon freigeschaltete WhatsApp-Inhalte. Ein
+    Platzhalter einer anderen Art mit data-kontakt-inhalt="whatsapp" bleibt (kennung_widerspruch).
 
     Bleibt auf der Zeile nur Leerraum übrig, fällt die ganze Zeile weg. Gibt (neuer Text, Anzahl
     entfernter Platzhalter, entfernte freigeschaltete Inhalte) zurück; diese als Liste von (Zeile,
@@ -519,9 +645,11 @@ def whatsapp_entfernen(text):
         if aussen and a < aussen[-1][1]:
             continue                  # liegt in einem Element, das ohnehin wegfällt
         aussen.append((a, b, t))
-    texte = textbereiche(text, liste)
-    frei = [(zeile(text, a), _beschreibung(f'<{t.name}>', sichtbarer_text(text, texte, t.stop, b)))
-            for a, b, t in aussen if platzhalter_art(t) != 'whatsapp']
+    frei = [(a, b, t) for a, b, t in aussen if platzhalter_art(t) != 'whatsapp']
+    if frei:
+        seite = seitentext(text, liste)
+        frei = [(zeile(text, a), _beschreibung(f'<{t.name}>', _ausschnitt(seite, t.stop, b)))
+                for a, b, t in frei]
     for a, b, _ in reversed(aussen):
         zs = text.rfind('\n', 0, a) + 1             # Anfang der Zeile mit dem Starttag
         ze = text.find('\n', b)                      # Ende der Zeile mit dem Endtag
@@ -555,29 +683,84 @@ def attribute_entfernen(text, t, namen, ausser=None):
     return [(s, e, '' if text[e] in LEER or text[e] in '/>' else ' ') for s, e in bereiche]
 
 
-def platzhalter_freischalten(text, art):
+def platzhalter_freischalten(text, art, hinweise=None, schritte=None):
     """Schaltet jedes Element mit data-platzhalter="<art>" frei: hidden fällt weg.
 
     Bei den Arten in MIT_KENNUNG (WhatsApp) wird aus dem Namen data-platzhalter die Kennung
-    data-kontakt-inhalt; Wert und Anführungszeichen bleiben. Bei Telefon und bei einem Element,
-    das die Kennung schon trägt, fällt data-platzhalter ganz weg.
+    data-kontakt-inhalt; Wert und Anführungszeichen bleiben. Trägt das Element die Kennung schon,
+    fällt data-platzhalter ganz weg. Hat die Kennung dort einen anderen oder leeren Wert oder steht
+    sie mehrfach da, bleibt nur die erste, mit dem Wert "<art>", und hinweise erhält (Schritt,
+    Stelle im Text vor dieser Änderung, Meldung). Bei Telefon fällt data-platzhalter ganz weg. Ein
+    Platzhalter mit widersprüchlicher Kennung (kennung_widerspruch) bleibt unverändert.
+
+    Gibt (neuer Text, Zahl der freigeschalteten Elemente) zurück; schritte siehe _anwenden.
     """
     aenderungen = []
     anzahl = 0
+    schritt = len(schritte) if schritte is not None else 0
+    weg = ('hidden', 'data-platzhalter')
     for t in tags(text):
-        if t.art != 'start' or platzhalter_art(t) != art:
+        if t.art != 'start' or platzhalter_art(t) != art or kennung_widerspruch(t):
             continue
         anzahl += 1
-        erstes = t.attr('data-platzhalter')
-        if art in MIT_KENNUNG and t.attr(KENNUNG) is None:
+        if art not in MIT_KENNUNG:
+            aenderungen += attribute_entfernen(text, t, weg)
+            continue
+        kennungen = [a for a in t.attrs if a.name == KENNUNG]
+        if not kennungen:
+            erstes = t.attr('data-platzhalter')
             aenderungen.append((erstes.start, erstes.nstop, KENNUNG))
-            aenderungen += attribute_entfernen(text, t, ('hidden', 'data-platzhalter'), ausser=erstes)
-        else:
-            aenderungen += attribute_entfernen(text, t, ('hidden', 'data-platzhalter'))
-    return _anwenden(text, aenderungen), anzahl
+            aenderungen += attribute_entfernen(text, t, weg, ausser=erstes)
+            continue
+        erste = kennungen[0]
+        falsch = erste.wert.strip() != art
+        if falsch and erste.wstart is None:
+            aenderungen.append((erste.stop, erste.stop, f'="{art}"'))     # Attribut ohne Wert
+        elif falsch:
+            aenderungen.append((erste.wstart, erste.wstop, art))         # Anführungszeichen bleiben
+        aenderungen += attribute_entfernen(text, t, weg + (KENNUNG,), ausser=erste)
+        if (falsch or len(kennungen) > 1) and hinweise is not None:
+            hinweise.append((schritt, t.start, _kennung_meldung(t.name, art, kennungen)))
+    return _anwenden(text, aenderungen, schritte), anzahl
 
 
-def links_setzen(text, art, href, datei, warnungen):
+def _kennung_meldung(name, art, kennungen):
+    """Meldung zu einem Platzhalter, dessen Kennung beim Freischalten korrigiert wird."""
+    werte = [f'{KENNUNG} ohne Wert' if a.wstart is None else f'{KENNUNG}="{_kurz(a.wert, 30)}"'
+             for a in kennungen]
+    vorher = werte[0] if len(werte) == 1 else f'{len(werte)}-mal {KENNUNG} ({", ".join(werte)})'
+    return (f'Der {NAMEN[art]}-Platzhalter <{name}> trug schon {vorher}. Jetzt steht dort genau einmal '
+            f'{KENNUNG}="{art}", damit --ohne-{art} die Stelle später findet.')
+
+
+def _widerspruch_meldung(t, auftrag):
+    """Meldung zu einem Platzhalter mit widersprüchlicher Kennung, der deshalb unverändert bleibt."""
+    kennung = kennung_widerspruch(t)
+    vorne = (f'Der Platzhalter <{t.name} data-platzhalter="{platzhalter_art(t)}"> trägt zugleich '
+             f'{KENNUNG}="{kennung}". ')
+    freischalten = platzhalter_art(t) in auftrag.nummern
+    entfernen = kennung == 'whatsapp' and auftrag.ohne_whatsapp
+    if freischalten and entfernen:
+        return (vorne + 'Er bleibt deshalb unverändert, weder freigeschaltet noch entfernt. Bitte von Hand '
+                f'klären, ob er zu {NAMEN[kennung]} gehört, und den Befehl noch einmal ausführen.')
+    if freischalten:
+        return (vorne + f'Er bleibt deshalb verborgen: Freigeschaltet würde --ohne-{kennung} ihn später als '
+                f'{NAMEN[kennung]}-Inhalt entfernen. Bitte {KENNUNG} von Hand entfernen (oder den '
+                'Platzhalter richtig bezeichnen) und den Befehl noch einmal ausführen.')
+    return (vorne + f'--ohne-{kennung} entfernt ihn deshalb nicht. Bitte von Hand klären, ob er zu '
+            f'{NAMEN[kennung]} gehört.')
+
+
+def _melden(datei, warnungen, text, pos, meldung, schritte=None, hinweise=None):
+    """Warnung zur Stelle pos in text. Mit hinweise (aus seite_bearbeiten) als (Schritt, Stelle,
+    Meldung), damit die Meldung die Zeile im fertigen Text nennt; sonst direkt mit der Zeile in text."""
+    if hinweise is not None:
+        hinweise.append((len(schritte) if schritte is not None else 0, pos, meldung))
+    else:
+        warnungen.append(f'{datei}, Zeile {zeile(text, pos)}: {meldung}')
+
+
+def links_setzen(text, art, href, datei, warnungen, schritte=None, hinweise=None):
     """Setzt href bei jedem <a data-kontakt="<art>">. Gibt (Text, gefunden, geändert) zurück.
 
     WhatsApp-Links ohne rel erhalten rel="noreferrer", wie die Instagram-Links. Die Platzhalter
@@ -589,8 +772,8 @@ def links_setzen(text, art, href, datei, warnungen):
         if t.art != 'start' or (t.wert('data-kontakt') or '').strip() != art:
             continue
         if t.name != 'a':
-            warnungen.append(f'{datei}, Zeile {zeile(text, t.start)}: data-kontakt="{art}" steht an '
-                             f'<{t.name}> statt an <a>; dort wird kein Link gesetzt.')
+            _melden(datei, warnungen, text, t.start, f'data-kontakt="{art}" steht an <{t.name}> statt an '
+                    '<a>; dort wird kein Link gesetzt.', schritte, hinweise)
             continue
         gefunden += 1
         alt = t.attr('href')
@@ -611,10 +794,10 @@ def links_setzen(text, art, href, datei, warnungen):
             if rel:
                 aenderungen.append((dk.start, dk.start, f'{luecke}{rel}'))
         geaendert += 1
-    return _anwenden(text, aenderungen), gefunden, geaendert
+    return _anwenden(text, aenderungen, schritte), gefunden, geaendert
 
 
-def nummern_setzen(text, art, anzeige, datei, warnungen):
+def nummern_setzen(text, art, anzeige, datei, warnungen, schritte=None, hinweise=None):
     """Ersetzt den Inhalt jedes Elements mit data-kontakt-nummer="<art>" durch die Nummer."""
     liste = tags(text)
     aenderungen = []
@@ -623,15 +806,15 @@ def nummern_setzen(text, art, anzeige, datei, warnungen):
         if t.art != 'start' or (t.wert('data-kontakt-nummer') or '').strip() != art:
             continue
         if t.name in LEERE_ELEMENTE:
-            warnungen.append(f'{datei}, Zeile {zeile(text, t.start)}: data-kontakt-nummer an '
-                             f'<{t.name}> kann keinen Text aufnehmen.')
+            _melden(datei, warnungen, text, t.start, f'data-kontakt-nummer an <{t.name}> kann keinen Text '
+                    'aufnehmen.', schritte, hinweise)
             continue
         gefunden += 1
         inhalt_stop = element_ende(text, liste, k)[0]
         if text[t.stop:inhalt_stop] != anzeige:
             aenderungen.append((t.stop, inhalt_stop, anzeige))
             geaendert += 1
-    return _anwenden(text, aenderungen), gefunden, geaendert
+    return _anwenden(text, aenderungen, schritte), gefunden, geaendert
 
 
 # ---------------------------------------------------------------- JSON-LD
@@ -737,7 +920,7 @@ def _ld_skripte(text):
                 yield t
 
 
-def jsonld_telefon(text, wert, datei, warnungen):
+def jsonld_telefon(text, wert, datei, warnungen, schritte=None, hinweise=None):
     """Ergänzt oder ändert "telephone" im Objekt HomeAndConstructionBusiness.
 
     Fügt den Eintrag direkt nach "email" ein, mit demselben Einzug; alles andere im JSON bleibt
@@ -752,8 +935,8 @@ def jsonld_telefon(text, wert, datei, warnungen):
         try:
             baum = json_lesen(inhalt)
         except ValueError as e:
-            warnungen.append(f'{datei}, Zeile {zeile(text, a0)}: Das JSON-LD ist kein gültiges JSON ({e}); '
-                             '"telephone" wurde nicht eingetragen.')
+            _melden(datei, warnungen, text, a0, f'Das JSON-LD ist kein gültiges JSON ({e}); "telephone" wurde '
+                    'nicht eingetragen.', schritte, hinweise)
             continue
         for obj in _objekte(baum):
             if not _ist_geschaeft(obj):
@@ -787,7 +970,7 @@ def jsonld_telefon(text, wert, datei, warnungen):
                 neu = f',{_zeilenende(text, a0 + nach[2].stop)}{einzug}"telephone": {eintrag_wert}'
             aenderungen.append((a0 + nach[2].stop, a0 + nach[2].stop, neu))
             ergebnisse.append('ergänzt')
-    neu_text = _anwenden(text, aenderungen)
+    neu_text = _anwenden(text, aenderungen, schritte)
     if aenderungen:
         # Kontrolle: Das JSON bleibt gültig, und jedes bearbeitete Objekt trägt die neue Nummer
         soll = sum(1 for e in ergebnisse if e in ('unverändert', 'geändert', 'ergänzt'))
@@ -830,19 +1013,40 @@ class Auftrag:
 
 
 def seite_bearbeiten(datei, text, auftrag, warnungen):
-    """Wendet alle Änderungen auf den Text einer Seite an; gibt (neuer Text, Bericht) zurück."""
-    bericht = {'entfernt': 0, 'entfernt_frei': [], 'jsonld': []}
+    """Wendet alle Änderungen auf den Text einer Seite an; gibt (neuer Text, Bericht) zurück.
+
+    bericht['meldungen'] nennt Warnungen zu einzelnen Stellen als (Zeile, Meldung), die Zeile im
+    neuen Text: korrigierte und widersprüchliche Kennungen, data-kontakt an einem anderen Element
+    als <a>, data-kontakt-nummer an einem leeren Element, ungültiges JSON-LD.
+    """
+    bericht = {'entfernt': 0, 'entfernt_frei': [], 'jsonld': [], 'meldungen': []}
     if auftrag.ohne_whatsapp:
         text, bericht['entfernt'], bericht['entfernt_frei'] = whatsapp_entfernen(text)
+    schritte = []               # Änderungen je Schritt, um die Stellen der Hinweise umzurechnen
+    hinweise = []               # (Schritt, Stelle im Text vor diesem Schritt, Meldung)
     for art, nummer in auftrag.nummern.items():
-        text, sichtbar = platzhalter_freischalten(text, art)
+        text, sichtbar = platzhalter_freischalten(text, art, hinweise, schritte)
         href = nummer.tel if art == 'telefon' else nummer.wa
-        text, links, links_neu = links_setzen(text, art, href, datei, warnungen)
-        text, spans, spans_neu = nummern_setzen(text, art, nummer.anzeige, datei, warnungen)
+        text, links, links_neu = links_setzen(text, art, href, datei, warnungen, schritte, hinweise)
+        text, spans, spans_neu = nummern_setzen(text, art, nummer.anzeige, datei, warnungen, schritte, hinweise)
         bericht[art] = {'sichtbar': sichtbar, 'links': links, 'links_neu': links_neu,
                         'nummern': spans, 'nummern_neu': spans_neu}
     if 'telefon' in auftrag.nummern:
-        text, bericht['jsonld'] = jsonld_telefon(text, auftrag.nummern['telefon'].jsonld, datei, warnungen)
+        text, bericht['jsonld'] = jsonld_telefon(text, auftrag.nummern['telefon'].jsonld, datei, warnungen,
+                                                 schritte, hinweise)
+    for schritt, pos, meldung in hinweise:
+        for aenderungen in schritte[schritt:]:
+            pos = _verschieben(pos, aenderungen)
+        bericht['meldungen'].append((zeile(text, pos), meldung))
+    # Platzhalter mit widersprüchlicher Kennung, die dieser Lauf sonst freigeschaltet oder entfernt
+    # hätte: Sie stehen unverändert im neuen Text
+    for t in tags(text):
+        if t.art != 'start':
+            continue
+        kennung = kennung_widerspruch(t)
+        if kennung and (platzhalter_art(t) in auftrag.nummern or (kennung == 'whatsapp' and auftrag.ohne_whatsapp)):
+            bericht['meldungen'].append((zeile(text, t.start), _widerspruch_meldung(t, auftrag)))
+    bericht['meldungen'].sort(key=lambda x: x[0])
     return text, bericht
 
 
@@ -856,18 +1060,58 @@ def bestand(text):
     return platzhalter
 
 
+def _attributwert(text, a):
+    """Wert des Attributs a für die Suche, aus dem Quelltext normalisiert wie der Seitentext."""
+    return '' if a.wstart is None else _normal(text[a.wstart:a.wstop])
+
+
+def _nennt_whatsapp(wert):
+    """True, wenn der normalisierte Wert WhatsApp oder wa.me nennt, auch %-kodiert (w%61.me)."""
+    if WHATSAPP_BEZUG.search(wert):
+        return True
+    return '%' in wert and WHATSAPP_BEZUG.search(_normal(unquote(wert))) is not None
+
+
+def _json_texte(k):
+    """(Stelle, Text) für jeden Schlüssel und jeden Textwert im JSON-Baum k."""
+    if k.art == 'objekt':
+        for schluessel, start, w in k.mitglieder:
+            yield start, schluessel
+            yield from _json_texte(w)
+    elif k.art == 'liste':
+        for e in k.elemente:
+            yield from _json_texte(e)
+    elif isinstance(k.wert, str):
+        yield k.start, k.wert
+
+
+def _jsonld_bezuege(text, t):
+    """Stellen im JSON-LD-Skript t, die WhatsApp oder wa.me nennen: Schlüssel und Texte, mit
+    aufgelösten JSON-Escapes (\\u0057). Bei ungültigem JSON wird der Inhalt roh durchsucht."""
+    a0, a1 = t.inhalt
+    try:
+        baum = json_lesen(text[a0:a1])
+    except (ValueError, RecursionError):
+        z, s = _normalisieren(text[a0:a1], range(a0, a1))
+        return [s[m.start()] for m in WHATSAPP_BEZUG.finditer(z)]
+    return [a0 + pos for pos, wert in _json_texte(baum) if _nennt_whatsapp(_normal(wert))]
+
+
 def whatsapp_bezuege(text):
     """WhatsApp-Stellen, die nach --ohne-whatsapp noch auf der Seite stehen, als Liste von
     (Zeile, Beschreibung), je Zeile ein Eintrag.
 
     Gefunden werden Links und Nummern (data-kontakt, data-kontakt-nummer="whatsapp"), Elemente
-    mit einem Attribut, das WhatsApp oder wa.me nennt (href, title, aria-label, data-kontakt-inhalt
-    mit anderer Schreibweise …), Text, der WhatsApp nennt, und WhatsApp im JSON-LD. Kommentare,
+    mit einem Attribut, das WhatsApp oder wa.me nennt (href, title, aria-label, alt, content,
+    data-kontakt-inhalt mit anderer Schreibweise …), Text, der WhatsApp nennt, und WhatsApp im
+    JSON-LD (Schlüssel und Texte). Gesucht wird im normalisierten Text (seitentext, _normalisieren):
+    Zeichenreferenzen aufgelöst, unsichtbare Zeichen entfernt, über Inline-Tags hinweg. Kommentare,
     Skripte und Stile zählen nicht. Was in einem schon genannten Element steht, erscheint nicht
-    noch einmal.
+    noch einmal. Die Zeile ist die des Fundes: bei Text die seines ersten Zeichens (bei einer
+    Zeichenreferenz die ihres «&»), bei einem Attribut die des Attributs.
     """
     liste = tags(text)
-    texte = textbereiche(text, liste)
+    seite = seitentext(text, liste)
     funde = []                  # (Position, Beschreibung)
     genannt = []                # Lage der schon genannten Elemente
 
@@ -877,6 +1121,7 @@ def whatsapp_bezuege(text):
     for k, t in enumerate(liste):
         if t.art != 'start' or in_genanntem(t.start):
             continue
+        ort = t.start
         if (t.wert('data-kontakt') or '').strip() == 'whatsapp':
             was = 'Link' if t.name == 'a' else f'<{t.name} data-kontakt="whatsapp">'
         elif (t.wert('data-kontakt-nummer') or '').strip() == 'whatsapp':
@@ -884,29 +1129,32 @@ def whatsapp_bezuege(text):
         else:
             # Ein übrig gebliebener Platzhalter (etwa ein Tippfehler) ist verborgen und wird
             # schon als unbekannter Platzhalter gemeldet
-            attr = next((a for a in t.attrs if a.name != 'data-platzhalter' and WHATSAPP_BEZUG.search(a.wert)),
-                        None)
-            if attr is None:
+            for attr in t.attrs:
+                wert = _attributwert(text, attr) if attr.name != 'data-platzhalter' else ''
+                if _nennt_whatsapp(wert):
+                    break
+            else:
                 continue
-            was = f'<{t.name} {attr.name}="{_kurz(attr.wert, 40)}">'
+            ort = attr.start
+            was = f'<{t.name} {attr.name}="{_kurz(wert, 40)}">'
         try:
             stop = element_ende(text, liste, k)[1]
         except HtmlFehler:
             stop = t.stop
         genannt.append((t.start, stop))
-        funde.append((t.start, _beschreibung(was, sichtbarer_text(text, texte, t.stop, stop))))
-    for a, b in texte:
-        for m in WHATSAPP_BEZUG.finditer(text, a, b):
-            if in_genanntem(m.start()):
-                continue
-            zs = text.rfind('\n', 0, m.start()) + 1
-            ze = text.find('\n', m.start())
-            ze = len(text) if ze < 0 else ze
-            funde.append((m.start(), _beschreibung('Text', sichtbarer_text(text, texte, zs, ze))))
+        funde.append((ort, _beschreibung(was, _ausschnitt(seite, t.stop, stop))))
+    zeichen, stellen = seite
+    for m in WHATSAPP_BEZUG.finditer(zeichen):
+        pos = stellen[m.start()]
+        if in_genanntem(pos):
+            continue
+        zs = text.rfind('\n', 0, pos) + 1
+        ze = text.find('\n', stellen[m.end() - 1])
+        ze = len(text) if ze < 0 else ze
+        funde.append((pos, _beschreibung('Text', _ausschnitt(seite, zs, ze))))
     for t in _ld_skripte(text):
-        m = WHATSAPP_BEZUG.search(text, t.inhalt[0], t.inhalt[1])
-        if m:
-            funde.append((m.start(), 'JSON-LD nennt WhatsApp'))
+        for pos in _jsonld_bezuege(text, t):
+            funde.append((pos, 'JSON-LD nennt WhatsApp'))
     je_zeile = {}
     for pos, was in sorted(funde, key=lambda f: f[0]):
         eintraege = je_zeile.setdefault(zeile(text, pos), [])
@@ -1025,7 +1273,8 @@ def _parser():
     ap.add_argument('--ohne-whatsapp', action='store_true',
                     help='alle WhatsApp-Platzhalter und freigeschalteten WhatsApp-Inhalte '
                          '(data-kontakt-inhalt="whatsapp") samt Inhalt entfernen; andere '
-                         'WhatsApp-Stellen nennt es zum Entfernen von Hand')
+                         'WhatsApp-Stellen nennt es zum Entfernen von Hand (was es dabei erkennt '
+                         'und was nicht, steht oben)')
     ap.add_argument('--schreiben', action='store_true',
                     help='Änderungen wirklich schreiben (ohne: Probelauf mit Diff)')
     ap.add_argument('--ordner', default=str(Path(__file__).resolve().parent.parent),
@@ -1130,13 +1379,17 @@ def main(argv=None):
                          'bei WhatsApp Business eingerichtet ist.')
     uebrige = {}
     wa_reste = []                   # Seiten, auf denen nach --ohne-whatsapp noch WhatsApp steht
-    for pfad, _, alt, neu, _ in ergebnisse:
+    for pfad, _, alt, neu, b in ergebnisse:
         for art, anzahl in bestand(neu).items():
             if art not in ARTEN:
                 warnungen.append(f'{pfad.name}: unbekannter Platzhalter data-platzhalter="{art}" '
                                  f'(erlaubt: {", ".join(ARTEN)}).')
             elif art not in ('telefon', 'whatsapp'):
                 uebrige[art] = uebrige.get(art, 0) + anzahl
+        # Zeilen im neuen Text: nach dem Schreiben bzw. im Probelauf so, wie sie es danach wären
+        nachher = ' (nach dem Schreiben)' if neu != alt and not args.schreiben else ''
+        for z, meldung in b['meldungen']:
+            warnungen.append(f'{pfad.name}, Zeile {z}{nachher}: {meldung}')
         if not args.ohne_whatsapp:
             continue
         stellen = whatsapp_bezuege(neu)
