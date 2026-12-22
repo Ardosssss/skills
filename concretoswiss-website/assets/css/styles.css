@@ -4800,6 +4800,12 @@ html.js:not(.js-ready) [data-submit] {
     transition-property: color, background-color, border-color, opacity;
   }
 
+  /* Der Absendeknopf wechselt die Deckkraft (wartend beim Laden, beim Senden)
+     ohne Überblenden, wie ohne «Bewegung reduzieren» auch. */
+  [data-submit] {
+    transition-property: color, background-color, border-color;
+  }
+
   .btn:active,
   .tab:active,
   .chip__input:active + .chip__body,
