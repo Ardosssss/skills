@@ -2348,9 +2348,10 @@
   }
 
   /* Anfrage-Leiste unter 720 px: erscheint, sobald der Einstieg (der erste
-     Abschnitt im main) ganz unter der Kopfzeile liegt, und verschwindet beim
-     Anfrageformular, bei offenem Menü und solange ein Eingabefeld den Fokus
-     hat (Bildschirmtastatur). Fehlt der Einstieg, gilt 60 % der Fensterhöhe. */
+     Abschnitt im main) ganz unter der Kopfzeile liegt. Sie verschwindet beim
+     Anfrageformular, solange ein Knopf «Projekt anfragen» im Inhalt zu sehen
+     ist, bei offenem Menü und solange ein Eingabefeld den Fokus hat
+     (Bildschirmtastatur). Fehlt der Einstieg, gilt 60 % der Fensterhöhe. */
   function initCtaBar() {
     const bar = $('[data-cta-leiste]');
     if (!bar) return;
@@ -2363,17 +2364,33 @@
     // datenschutz.html trägt eine Überschrift ebenfalls die id «anfrage».
     const form = $('[data-request-form]');
     const request = form && (form.closest('#anfrage') || form);
-    let requestInView = false;
+    // Knöpfe «Projekt anfragen» im Inhalt: Einstieg der Startseite, Abschluss
+    // auf Dienstleistungen, Referenzen und Wer wir sind, Knopf der Fehlerseite.
+    // Die Knöpfe «… anfragen» einer Leistung zählen nicht: Sie wählen eine
+    // Leistung vor, und auf Dienstleistungen ginge die Leiste beim Scrollen
+    // sonst ständig auf und zu.
+    const buttons = $$('main a.btn--primary[href$="#anfrage"]');
+    // Formular und Knöpfe, die gerade im Fenster sind (Beobachter unten)
+    const inView = new Set();
     let typing = false;
     let frame = 0;
 
     const update = () => {
       frame = 0;
       const menuOpen = Boolean(header && header.classList.contains('is-menu-open'));
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
       const past = intro && header
-        ? intro.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom
+        ? intro.getBoundingClientRect().bottom <= headerBottom
         : window.scrollY > window.innerHeight * 0.6;
-      bar.classList.toggle('is-sichtbar', narrow.matches && past && !requestInView && !typing && !menuOpen);
+      const requestInView = Boolean(request && inView.has(request));
+      // Ein Knopf zählt nur, solange er unter der Kopfzeile zu sehen ist: Ganz
+      // von ihr verdeckt, wären sonst weder er noch die Leiste zu sehen.
+      const buttonShown = buttons.some((button) => {
+        const box = button.getBoundingClientRect();
+        return box.width > 0 && box.bottom > headerBottom && box.top < window.innerHeight;
+      });
+      bar.classList.toggle('is-sichtbar',
+        narrow.matches && past && !requestInView && !buttonShown && !typing && !menuOpen);
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -2382,11 +2399,18 @@
     bar.hidden = false;
     root.classList.add('has-cta-leiste');
 
-    if (request && 'IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        requestInView = entries.some((entry) => entry.isIntersecting);
+    // Der Beobachter meldet auch Lageänderungen ohne Scrollen (etwa durch
+    // aufgeklappte Leistungen); ob ein Knopf zählt, misst update() selbst.
+    const watched = [request, ...buttons].filter(Boolean);
+    if (watched.length && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) inView.add(entry.target);
+          else inView.delete(entry.target);
+        });
         schedule();
-      }).observe(request);
+      });
+      watched.forEach((el) => observer.observe(el));
     }
 
     const isTextField = (el) => el instanceof HTMLElement

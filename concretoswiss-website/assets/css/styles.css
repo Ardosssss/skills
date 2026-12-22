@@ -4333,7 +4333,8 @@ p.is-platzhalter > .platzhalter-marke,
 /* ---------- Anfrage-Leiste am Handy ----------
    Unter 720 px fehlt der Anfrage-Knopf in der Kopfzeile. Die Leiste
    erscheint nach dem Einstieg und verschwindet beim Anfrageformular,
-   bei offenem Menü und während der Eingabe (Bildschirmtastatur). */
+   solange ein Knopf «Projekt anfragen» im Inhalt zu sehen ist, bei
+   offenem Menü und während der Eingabe (Bildschirmtastatur). */
 .cta-leiste {
   position: fixed;
   right: 0;
