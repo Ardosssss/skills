@@ -33,7 +33,10 @@ Geprüft wird:
       den Seiten auch in Kommentaren, <script> und <style>), Überbleibsel, UTF-8
   10  Bilder: alt, width, height, loading
   11  Hochladen: .htaccess (Sperren, Syntax, noindex) und Dateien, die nicht auf den
-      Server gehören
+      Server gehören; dazu die Content-Security-Policy der .htaccess, auch die
+      auskommentierte Beispielzeile: Ihre Hashes ('sha256-…') müssen zu den Inline-Skripten
+      der Seiten passen (fehlt einer: FEHLER bei einer aktiven CSP, sonst WARNUNG mit dem
+      richtigen Hash)
 
 Stile und Skripte sind alle *.css unter assets/css und alle *.js unter assets/js, auch in
 Unterordnern, dazu jede lokale Datei, die eine Seite mit <link rel="stylesheet"> oder
@@ -42,8 +45,10 @@ Unterordnern, dazu jede lokale Datei, die eine Seite mit <link rel="stylesheet">
 from __future__ import annotations
 
 import argparse
+import base64
 import bisect
 import datetime as dt
+import hashlib
 import json
 import os
 import posixpath
@@ -3141,6 +3146,184 @@ def pruefe_hochladen(ctx):
     b.hinweis('Hochladen', None, None, '\n'.join(liste))
 
 
+# Content-Security-Policy (CSP) in der .htaccess: Erlaubt sie die Inline-Skripte der Seiten?
+# JavaScript-Typen, bei denen der Browser ein <script> ausführt (HTML-Standard: «JavaScript MIME
+# type essence match», ohne Zusätze wie «; charset=…»); dazu type="module" und ein fehlendes oder
+# leeres type. Alles andere (etwa application/ld+json) ist ein Datenblock und läuft nie.
+JS_MIME_TYPEN = frozenset((
+    'application/ecmascript', 'application/javascript', 'application/x-ecmascript',
+    'application/x-javascript', 'text/ecmascript', 'text/javascript', 'text/javascript1.0',
+    'text/javascript1.1', 'text/javascript1.2', 'text/javascript1.3', 'text/javascript1.4',
+    'text/javascript1.5', 'text/jscript', 'text/livescript', 'text/x-ecmascript',
+    'text/x-javascript'))
+# Elemente, in denen der Browser kein <script> erzeugt oder keines ausführt
+CSP_OHNE_SKRIPT = frozenset(('template', 'noscript', 'iframe', 'noembed', 'noframes', 'textarea',
+                             'title', 'xmp', 'plaintext'))
+_CSP_HASH = re.compile(r"'(sha256|sha384|sha512)-([A-Za-z0-9+/_-]+={0,2})'", re.IGNORECASE)
+_CSP_NONCE = re.compile(r"'nonce-([A-Za-z0-9+/_-]+={0,2})'", re.IGNORECASE)
+_CSP_HEADER = ('content-security-policy', 'content-security-policy-report-only')
+_HT_LEERRAUM = ' \t\n\f\r'
+
+
+def csp_zeilen(text):
+    """Content-Security-Policy-Zeilen einer .htaccess, aktive und mit «#» auskommentierte, als
+    Liste von (Zeile, aktiv, nur_melden, Wert, Blöcke). nur_melden: Report-Only (meldet nur,
+    blockiert nichts). Blöcke: die offenen Blöcke [(Typ, Argument)] um die Zeile, etwa
+    ('filesmatch', '"\\.html$"')."""
+    erg, bloecke = [], []
+    for nr, roh in _ht_zeilen(text):
+        s = roh.strip()
+        aktiv = not s.startswith('#')
+        if not aktiv:
+            s = s.lstrip('#').strip()
+        elif s.startswith('</'):
+            m = re.match(r'</\s*([A-Za-z]+)', s)
+            typ = m.group(1).lower() if m else ''
+            if any(blk[0] == typ for blk in bloecke):
+                while bloecke.pop()[0] != typ:
+                    pass
+            continue
+        elif s.startswith('<'):
+            m = re.match(r'<\s*([A-Za-z]+)(.*?)>?$', s)
+            if m:
+                bloecke.append((m.group(1).lower(), m.group(2).strip()))
+            continue
+        woerter = _ht_woerter(s)
+        if len(woerter) < 4 or woerter[0].lower() != 'header':
+            continue
+        w = woerter[1:]
+        if w[0].lower() in ('always', 'onsuccess'):
+            w = w[1:]
+        name = w[1].lower().rstrip(':') if len(w) >= 3 else ''
+        if w[0].lower() in ('set', 'add', 'append', 'merge', 'setifempty') and name in _CSP_HEADER:
+            erg.append((nr, aktiv, name.endswith('-report-only'), w[2], list(bloecke)))
+    return erg
+
+
+def _csp_gilt_fuer(bloecke, name):
+    """False, wenn ein <Files>- oder <FilesMatch>-Block um die CSP-Zeile die Seite ausschliesst.
+    Andere Blöcke (<IfModule>, <If> …) schliessen nichts aus."""
+    for typ, argument in bloecke:
+        if typ in ('files', 'filesmatch'):
+            rx = _ht_dateiblock(typ, argument)
+            if rx is not None and not rx.search(name):
+                return False
+    return True
+
+
+def csp_skript_quellen(wert):
+    """Je Richtlinie im Header-Wert (mehrere durch Komma getrennt) die Direktive, die für
+    Inline-Skripte gilt (script-src-elem, sonst script-src, sonst default-src), und ihre
+    Quellen: [(Direktive, [Quelle, …])]. Ohne diese Direktiven ist nichts eingeschränkt."""
+    erg = []
+    for richtlinie in wert.split(','):
+        direktiven = {}
+        for teil in richtlinie.split(';'):
+            woerter = teil.split()
+            if woerter:
+                direktiven.setdefault(woerter[0].lower(), woerter[1:])   # die erste zählt
+        for name in ('script-src-elem', 'script-src', 'default-src'):
+            if name in direktiven:
+                erg.append((name, direktiven[name]))
+                break
+    return erg
+
+
+def csp_hash(inhalt, algorithmus='sha256'):
+    """Hash eines Inline-Skripts wie im Browser: UTF-8, Base64, mit Algorithmus als Präfix."""
+    wert = base64.b64encode(hashlib.new(algorithmus, inhalt.encode('utf-8')).digest())
+    return f"'{algorithmus}-{wert.decode('ascii')}'"
+
+
+def csp_erlaubt(quellen, inhalt, nonce=None):
+    """Erlaubt die Quellenliste das Inline-Skript (Quelltext wie im Browser)? Wie CSP Level 3:
+    'unsafe-inline' zählt nicht, sobald ein Hash, ein Nonce oder 'strict-dynamic' dasteht."""
+    hashes = [m for m in map(_CSP_HASH.fullmatch, quellen) if m]
+    nonces = [m.group(1) for m in map(_CSP_NONCE.fullmatch, quellen) if m]
+    klein = [q.lower() for q in quellen]
+    if not hashes and not nonces and "'strict-dynamic'" not in klein:
+        return "'unsafe-inline'" in klein
+    if nonce and nonce in nonces:
+        return True
+    for m in hashes:
+        soll = m.group(2).replace('-', '+').replace('_', '/')    # base64url wie base64
+        if csp_hash(inhalt, m.group(1).lower()) == f"'{m.group(1).lower()}-{soll}'":
+            return True
+    return False
+
+
+def ausfuehrbare_inline_skripte(seite):
+    """(Element, Quelltext) je Inline-Skript, das der Browser ausführt und eine CSP deshalb
+    erlauben muss: <script> ohne src, mit fehlendem, leerem oder JavaScript-type oder
+    type="module", nicht leer, nicht in <template> oder <noscript>. Datenblöcke wie JSON-LD
+    zählen nicht. Der Quelltext ist aufbereitet wie im Browser: Zeilenenden CRLF und CR als LF,
+    NUL als U+FFFD."""
+    for k in seite.elemente:
+        if k.tag != 'script' or 'src' in k.attrs:
+            continue
+        if 'type' in k.attrs:
+            typ = k.attrs['type'] or ''
+        else:
+            sprache = k.attrs.get('language') or ''
+            typ = 'text/' + sprache if sprache else ''
+        typ = typ.strip(_HT_LEERRAUM).lower()
+        if typ and typ != 'module' and typ not in JS_MIME_TYPEN:
+            continue
+        if typ != 'module' and 'nomodule' in k.attrs:
+            continue                    # klassisches Skript, das neue Browser übergehen
+        if hat_vorfahr(k.eltern, lambda e: e.tag in CSP_OHNE_SKRIPT):
+            continue
+        inhalt = k.inhalt_roh()[0].replace('\r\n', '\n').replace('\r', '\n').replace('\x00', '\ufffd')
+        if inhalt:
+            yield k, inhalt
+
+
+def pruefe_csp(ctx):
+    """Erlaubt jede Content-Security-Policy der .htaccess (aktiv oder auskommentiert) alle
+    Inline-Skripte der Seiten, für die sie gilt? Fehlt ein Hash, blockiert der Browser das
+    Skript ohne sichtbare Meldung. Aktive CSP: FEHLER; auskommentierte Zeile oder
+    Content-Security-Policy-Report-Only (blockiert nichts): WARNUNG. Die Meldung nennt den
+    richtigen Hash."""
+    ht = ctx.ordner / '.htaccess'
+    if not ht.is_file() or not ctx.seiten:
+        return
+    skripte = {seite.name: list(ausfuehrbare_inline_skripte(seite)) for seite in ctx.seiten}
+    for nr, aktiv, nur_melden, wert, bloecke in csp_zeilen(ctx.text_von(ht)):
+        fehlend = {}            # Hash -> [Seite:Zeile]
+        direktiven, genutzt, vorhanden = [], set(), []
+        for direktive, quellen in csp_skript_quellen(wert):
+            vorhanden += [q for q in quellen if _CSP_HASH.fullmatch(q) and q not in vorhanden]
+            for seite in ctx.seiten:
+                if not _csp_gilt_fuer(bloecke, seite.name):
+                    continue
+                for k, inhalt in skripte[seite.name]:
+                    for q in quellen:
+                        if _CSP_HASH.fullmatch(q) and csp_erlaubt([q], inhalt):
+                            genutzt.add(q)
+                    if not csp_erlaubt(quellen, inhalt, k.attrs.get('nonce')):
+                        fehlend.setdefault(csp_hash(inhalt), []).append(f'{seite.name}:{k.zeile}')
+                        if direktive not in direktiven:
+                            direktiven.append(direktive)
+        if not fehlend:
+            continue
+        liste = '; '.join(f'{h} ({", ".join(orte)})' for h, orte in fehlend.items())
+        unbenutzt = [q for q in vorhanden if q not in genutzt]
+        text = (f'{"Es fehlt" if len(fehlend) == 1 else "Es fehlen"} in {" und ".join(direktiven)}: '
+                f'{liste}.' + (f' Zu keinem Skript passt: {", ".join(unbenutzt)}.' if unbenutzt else ''))
+        if aktiv and not nur_melden:
+            ctx.b.fehler('Hochladen', '.htaccess', nr,
+                         'Die Content-Security-Policy blockiert Inline-Skripte der Seiten; der '
+                         'Browser führt sie ohne sichtbare Meldung nicht aus. ' + text)
+        elif aktiv:
+            ctx.b.warnung('Hochladen', '.htaccess', nr,
+                          'Die Content-Security-Policy-Report-Only meldet Inline-Skripte der '
+                          'Seiten als blockiert. ' + text + ' Vor dem Einschalten der CSP nachführen.')
+        else:
+            ctx.b.warnung('Hochladen', '.htaccess', nr,
+                          'Die auskommentierte Content-Security-Policy passt nicht zu den '
+                          'Inline-Skripten der Seiten. ' + text + ' Vor dem Einschalten nachführen.')
+
+
 # ---------------------------------------------------------------------------
 # Ablauf
 # ---------------------------------------------------------------------------
@@ -3158,6 +3341,7 @@ PRUEFUNGEN = (
     ('Texte', pruefe_texte),
     ('Bilder', pruefe_bilder),
     ('Hochladen', pruefe_hochladen),
+    ('CSP', pruefe_csp),
 )
 
 
@@ -3216,6 +3400,11 @@ def main(argv=None):
                'Platzhalter sind mit --livegang eine WARNUNG, sonst ein HINWEIS. '
                'Platzhalterinhalt ausserhalb eines verborgenen Platzhalters (etwa ein Fotoplatz '
                'mit «Foto folgt») ist immer ein FEHLER. '
+               'Bei jedem Lauf werden die Hashes (\'sha256-…\') der Content-Security-Policy in '
+               'der .htaccess mit den Inline-Skripten der Seiten verglichen: Fehlt einer in '
+               'einer aktiven CSP, ist das ein FEHLER; in der auskommentierten Beispielzeile '
+               'oder bei Content-Security-Policy-Report-Only eine WARNUNG mit dem richtigen '
+               'Hash. '
                'Rückgabewert: 1 bei mindestens einem FEHLER, sonst 0.')
     parser._optionals.title = 'Optionen'
     parser.add_argument('-h', '--help', action='help', help='diese Hilfe anzeigen und beenden')

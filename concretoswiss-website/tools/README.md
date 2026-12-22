@@ -32,6 +32,8 @@ python3 tools/pruefen.py --livegang
 
 Die Ausgabe ordnet die Meldungen nach FEHLER, WARNUNG und HINWEIS, wo möglich mit Datei und Zeile. Der Rückgabewert ist 1, sobald es mindestens einen FEHLER gibt, sonst 0.
 
+Bei jedem Lauf vergleicht `pruefen.py` auch die Hashes (`'sha256-…'`) der Content-Security-Policy in der `.htaccess` mit den Inline-Skripten der Seiten (heute je eines im `<head>`), auch in der auskommentierten Beispielzeile. Passt ein Hash nicht mehr, etwa nach einer Änderung an einem dieser Skripte, nennt die Meldung den richtigen: In einer aktiven CSP ist das ein FEHLER, sonst eine WARNUNG.
+
 ## Bilder der Website erzeugen (Schritte 01 bis 07)
 
 Mit diesen Skripten sind Emblem, Masken, Texturen, Wandbilder und Vorschaubild entstanden.

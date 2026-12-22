@@ -262,28 +262,27 @@ RewriteRule ^ - [R=404,L]
 
   # Content-Security-Policy (CSP): Beispiel, NICHT aktiv.
   # Eine CSP legt fest, woher eine Seite Skripte, Bilder und Daten laden
-  # darf. Sie ist ausgeschaltet, weil jede Seite ein kleines Skript direkt im
-  # <head> hat (Einstiegsanimation, Menü). Eine CSP ohne 'unsafe-inline'
-  # blockiert solche Skripte; erlauben lassen sie sich nur über ihren Hash
-  # ('sha256-…'). Der Hash ändert sich bei jeder noch so kleinen Änderung am
-  # Skript, und ein veralteter Hash schaltet das Skript ohne sichtbare
-  # Meldung ab. Zurzeit braucht es zwei Hashes: einen für index.html, einen
-  # für die übrigen Seiten (dort ist das Skript gleich).
-  # Erst einschalten, wenn
-  #   - die Hashes eingesetzt sind: Mit den Platzhaltern unten nennt Chrome
-  #     (Entwicklerwerkzeuge, Konsole) für jedes blockierte Skript den
-  #     passenden Hash;
-  #   - die Zeile zuerst als «Content-Security-Policy-Report-Only» lief (meldet
-  #     nur, blockiert nichts) und alle Seiten ohne Meldung funktionieren,
-  #     auch das Anfrageformular.
+  # darf. Jede Seite hat ein kleines Skript direkt im <head>
+  # (Einstiegsanimation, Menü). Eine CSP ohne 'unsafe-inline' blockiert
+  # solche Skripte; erlauben lassen sie sich nur über ihren Hash
+  # ('sha256-…'). Die beiden Hashes in der Zeile unten gehören zu den
+  # heutigen Skripten: der erste zu index.html, der zweite zu den übrigen
+  # Seiten (dort ist das Skript gleich, auch in 404.html). Der Hash ändert
+  # sich bei jeder noch so kleinen Änderung am Skript, und ein veralteter
+  # Hash schaltet das Skript ohne sichtbare Meldung ab. tools/pruefen.py
+  # vergleicht die Hashes bei jedem Lauf mit den Skripten und nennt bei einer
+  # Abweichung den richtigen Hash.
+  # Vor dem Einschalten die Zeile zuerst als
+  # «Content-Security-Policy-Report-Only» laufen lassen (meldet nur,
+  # blockiert nichts) und prüfen, dass alle Seiten ohne Meldung
+  # funktionieren, auch das Anfrageformular.
   # Hinweise: 'unsafe-inline' bei style-src wegen style="…" im Symbolsatz der
-  # Seiten; data: bei img-src für die in styles.css eingebetteten Logo-Masken;
-  # mailto: bei form-action für das Anfrageformular ohne JavaScript.
+  # Seiten; data: bei img-src für die in styles.css eingebetteten Logo-Masken.
   # Die CSP gilt nur für die HTML-Seiten (auch für 404.html bei unbekannten
   # Adressen). anfrage.php sendet für seine Antwortseiten eine eigene,
   # strengere CSP; diese bleibt so unverändert.
   <FilesMatch "\.html$">
-    # Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-HASH-INDEX' 'sha256-HASH-UNTERSEITEN'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self' mailto:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    # Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-JVjT7nQ9PoCt0XVo2As0JWIAwUem+O2iMbU76m6s2ik=' 'sha256-YnBoXVYd+Kw1XLeDhA2Kx/4UssdZIRGjYFr981D9auI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
   </FilesMatch>
 </IfModule>
 
