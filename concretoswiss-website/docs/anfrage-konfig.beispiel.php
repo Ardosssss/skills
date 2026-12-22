@@ -101,6 +101,20 @@
  * automatisch die kleineren Werte an das Formular. Liegt upload_max_filesize
  * unter 1M oder post_max_size unter 1M plus 64 KB (Reserve für die Angaben),
  * meldet anfrage.php 0 Fotos, und das Formular bietet keine an.
+ * Speicher: memory_limit sollte mindestens 128M betragen (die Vorgabe von
+ * PHP). Gemessen mit PHP 8.3 und Fotos bis zusammen 15 MB (Vorgabe unten)
+ * brauchte eine Anfrage bis rund 54 MB, mit einer Sperrliste aus 10 000
+ * Einträgen (Höchstwert mit Gesamtgrenze) bis rund 62 MB und mit einer
+ * Sperrliste knapp unter 4 MB (nur ohne Gesamtgrenze möglich, siehe «Schutz
+ * vor Missbrauch») bis rund 85 MB. Mit 64M brachen die meisten Anfragen mit
+ * einer so grossen Liste ab. Reicht der Speicher nicht, beendet PHP die
+ * Anfrage mittendrin: Sie geht nicht hinaus, das Formular meldet einen
+ * Fehler und bietet den E-Mail-Entwurf an, und das Fehlerprotokoll nennt
+ * «Allowed memory size of … bytes exhausted» mit Datei und Zeile, ohne
+ * Angaben aus dem Formular. Bricht sie erst beim Senden ab, zählt sie für
+ * die Sperre schon mit. Wer 'max_gesamt_mb' erhöht, braucht entsprechend
+ * mehr Speicher: Mit 30 (Fotos bis zusammen 30 MB) waren es bis rund 88 MB,
+ * mit einer Sperrliste knapp unter 4 MB bis rund 118 MB.
  *
  *
  * Schutz vor Missbrauch (Sperre)

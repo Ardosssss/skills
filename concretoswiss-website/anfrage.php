@@ -146,10 +146,16 @@ const CS_MINDESTDAUER = 3000;
  * Kennung 11 Bytes. Mit Gesamtgrenze ('sperre_gesamt_pro_stunde' höchstens
  * 10000) hat die Liste höchstens 10 000 Einträge, also höchstens rund 800 KB;
  * 4 MiB lassen das Fünffache Reserve. Beim Dekodieren braucht ein Eintrag rund
- * 750 Bytes Speicher, 4 MiB (rund 52 000 Einträge) also rund 40 MB, deutlich
- * unter einem memory_limit von 128 MB. Ohne Gesamtgrenze (0) wächst die Liste
- * mit der Zahl der Absender ('sperre_pro_stunde' höchstens 1000 Einträge je
- * Kennung); über der Grenze beginnt sie neu.
+ * 750 Bytes Speicher, 4 MiB (rund 52 000 Einträge) also rund 40 MB. Ohne
+ * Gesamtgrenze (0) wächst die Liste mit der Zahl der Absender
+ * ('sperre_pro_stunde' höchstens 1000 Einträge je Kennung); über der Grenze
+ * beginnt sie neu.
+ * Ein POST mit Fotos bis 15 MB brauchte (gemessen mit PHP 8.3) ohne Liste bis
+ * rund 54 MB, mit einer Liste knapp unter der Grenze bis rund 85 MB. Das passt
+ * unter ein memory_limit von 128 MB, die Vorgabe von PHP, nicht aber unter
+ * 64 MB: Dort brach PHP die meisten dieser Anfragen ab (siehe
+ * docs/anfrage-konfig.beispiel.php, «Fotos»). Die Werte gelten für eine
+ * Liste, wie diese Datei sie schreibt.
  */
 const CS_SPERRE_MAX_BYTES = 4194304;
 
