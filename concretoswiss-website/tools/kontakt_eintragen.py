@@ -107,8 +107,10 @@ MIT_KENNUNG = ('whatsapp',)
 # «kiwa.media» oder «wa.me.example»). Gesucht wird im normalisierten Text (_normalisieren); dort
 # enthalten auch api.whatsapp.com und whatsapp: den Namen.
 # Gegenstelle: tools/pruefen.py erkennt WhatsApp nach denselben Regeln (WHATSAPP_TEXT, UNSICHTBAR,
-# INLINE_ELEMENTE, _bereinigen, TextIndex.suchtext). Es importiert dieses Werkzeug nicht (es läuft
-# auch allein und mit python3 -I); bei einer Änderung deshalb beide Dateien nachführen.
+# INLINE_ELEMENTE, _bereinigen, nfkc_zeichen, TextIndex.suchtext). Es importiert dieses Werkzeug
+# nicht (es läuft auch allein und mit python3 -I); bei einer Änderung deshalb beide Dateien
+# nachführen. Gewollte Abweichung: Nur dieses Werkzeug liest auch %-kodierte Attribute (w%61.me),
+# vorsichtshalber (siehe _nennt_whatsapp).
 WHATSAPP_BEZUG = re.compile(r'whats[\s\-\u2010\u2011]*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)', re.I)
 # Zeichenreferenzen wie in html.unescape (&#87; &#x57; &shy; &amp; …, auch ohne Semikolon)
 ZEICHENREFERENZ = re.compile(r'&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\t\n\f <&#;]{1,32};?)')
@@ -551,10 +553,19 @@ def ist_whatsapp_inhalt(t):
     return (t.wert(KENNUNG) or '').strip() == 'whatsapp' and kennung_widerspruch(t) is None
 
 
+def _nfkc_zeichen(zeichen):
+    """NFKC eines Zeichens, ausser bei freistehenden Akzenten wie «´» (U+00B4) oder «¨»: Ihre
+    NFKC-Form beginnt mit einem Leerzeichen und trennte ein Wort. Sie bleiben, wie sie sind.
+    Dieselbe Regel wie nfkc_zeichen in tools/pruefen.py."""
+    n = unicodedata.normalize('NFKC', zeichen)
+    return zeichen if len(n) > 1 and n[0] == ' ' else n
+
+
 def _normalisieren(roh, stellen):
     """Text für die Suche nach WhatsApp: Zeichenreferenzen aufgelöst, und zwar zweimal (also auch
     doppelt kodierte wie &amp;#87;), unsichtbare Zeichen (Kategorie Cf und UNSICHTBAR) weggelassen,
-    andere Zeichen ausserhalb von ASCII nach NFKC (vollbreite Buchstaben, geschütztes Leerzeichen).
+    andere Zeichen ausserhalb von ASCII nach NFKC (vollbreite Buchstaben, geschütztes Leerzeichen;
+    freistehende Akzente bleiben, siehe _nfkc_zeichen).
 
     stellen[i] ist die Herkunft von roh[i] im Quelltext. Gibt (Text, Herkunft je Zeichen) zurück;
     Zeichen aus einer Zeichenreferenz stammen von deren «&».
@@ -582,7 +593,7 @@ def _normalisieren(roh, stellen):
             teile.append(c)
             neu.append(s)
         elif unicodedata.category(c) != 'Cf' and c not in UNSICHTBAR:
-            n = unicodedata.normalize('NFKC', c)
+            n = _nfkc_zeichen(c)
             teile.append(n)
             neu.extend([s] * len(n))
     return ''.join(teile), neu
@@ -598,12 +609,17 @@ def seitentext(text, liste=None):
 
     Jedes Stück Text zwischen zwei Tags ist für sich normalisiert (_normalisieren). Kommentare,
     Skripte, Stile und die Tags von Inline-Elementen (INLINE) fehlen, trennen also kein Wort;
-    <br> zählt als Leerraum, jedes andere Tag als Grenze (TRENNER).
+    <br> zählt als Leerraum, jedes andere Tag als Grenze (TRENNER). Ein Endtag ohne offenes
+    Element gleichen Namens übergeht der Browser («Whats</div>App» zeigt «WhatsApp»), hier also
+    auch; nur </p> setzt er als leeren Absatz (Grenze) und </br> als Zeilenumbruch. Gezählt wird
+    vereinfacht je Name; ein vom Browser stillschweigend geschlossenes Element gilt hier weiter
+    als offen, sein Endtag also als Grenze (vorsichtig: eher eine Grenze zu viel).
     """
     if liste is None:
         liste = tags(text)
     zeichen, stellen = [], []
     pos = 0
+    offen = {}              # Zahl offener Elemente je Name (ohne leere und Inline-Elemente)
 
     def stueck(bis):
         z, s = _normalisieren(text[pos:bis], range(pos, bis))
@@ -614,8 +630,18 @@ def seitentext(text, liste=None):
         if t.start > pos:
             stueck(t.start)
         if t.art in ('start', 'end') and t.name not in INLINE and t.name not in ('script', 'style'):
-            zeichen.append(' ' if t.name == 'br' else TRENNER)
-            stellen.append(t.start)
+            if t.art == 'start':
+                if t.name not in LEERE_ELEMENTE and not (t.selbst and t.name in FREMD):
+                    offen[t.name] = offen.get(t.name, 0) + 1
+                grenze = True
+            elif offen.get(t.name):
+                offen[t.name] -= 1
+                grenze = True
+            else:
+                grenze = t.name in ('p', 'br')     # Endtag ohne offenes Element
+            if grenze:
+                zeichen.append(' ' if t.name == 'br' else TRENNER)
+                stellen.append(t.start)
         pos = max(pos, t.stop)
         if t.art == 'start' and t.name in ('script', 'style') and t.inhalt:
             pos = max(pos, t.inhalt[1])
@@ -1116,10 +1142,29 @@ def _jsonld_bezuege(text, t):
     return [a0 + pos for pos, wert in _json_texte(baum) if _nennt_whatsapp(_normal(wert))]
 
 
+def _ende_gleicher_art(liste, k):
+    """Ende (Position nach dem Endtag) des Elements liste[k] beim nächsten Endtag gleichen Namens
+    auf derselben Tiefe, gezählt nur über Tags dieses Namens; None, wenn es keines gibt. Ersatz,
+    wenn element_ende am fehlerhaften HTML im Element scheitert."""
+    name, tiefe = liste[k].name, 0
+    for t in liste[k + 1:]:
+        if t.name != name or t.art not in ('start', 'end'):
+            continue
+        if t.art == 'start':
+            if not (t.selbst and name in FREMD):
+                tiefe += 1
+        elif tiefe:
+            tiefe -= 1
+        else:
+            return t.stop
+    return None
+
+
 def verborgene_bereiche(text, liste):
     """Lage (Anfang, Ende) der Elemente, deren Inhalt der Browser nicht zeigt: <template>,
     Elemente mit hidden und Platzhalter (data-platzhalter), wie sichtbar_live() in tools/pruefen.py,
-    dazu <input type="hidden">."""
+    dazu <input type="hidden">. Enthält ein solches Element fehlerhaftes HTML, reicht es bis zum
+    nächsten Endtag gleichen Namens auf derselben Tiefe (_ende_gleicher_art)."""
     bereiche = []
     for k, t in enumerate(liste):
         if t.art != 'start' or not (
@@ -1130,7 +1175,7 @@ def verborgene_bereiche(text, liste):
         try:
             stop = element_ende(text, liste, k)[1]
         except HtmlFehler:
-            stop = t.stop
+            stop = _ende_gleicher_art(liste, k) or t.stop
         bereiche.append((t.start, stop))
     return bereiche
 

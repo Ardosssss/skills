@@ -84,11 +84,14 @@ WA_LINK = re.compile(r'https://wa\.me/[0-9]{8,15}')
 # (auch U+2010, U+2011) zwischen «Whats» und «App», oder ein Verweis auf wa.me bzw. www.wa.me (nicht
 # etwa «kiwa.media» oder «wa.me.example»). Gesucht wird im bereinigten Text (Bereinigt,
 # TextIndex.suchtext): Zeichenreferenzen aufgelöst, auch doppelt kodierte wie &amp;#87;, unsichtbare
-# Zeichen entfernt, Zeichen ausserhalb von ASCII nach NFKC, über Inline-Tags hinweg, nicht aber über
-# Blockgrenzen («Whats</p><p>App» zählt nicht).
+# Zeichen entfernt, Zeichen ausserhalb von ASCII nach NFKC (ausser freistehenden Akzenten, siehe
+# nfkc_zeichen), über Inline-Tags hinweg, nicht aber über Blockgrenzen («Whats</p><p>App» zählt
+# nicht). Ein Endtag ohne offenes Element zählt wie im Browser nicht als Grenze, ausser «</p>»
+# (der Browser setzt dort einen leeren Absatz).
 # Gegenstelle: Dieselben Regeln stehen in tools/kontakt_eintragen.py (WHATSAPP_BEZUG, UNSICHTBAR,
 # INLINE, _normalisieren, seitentext). Dieses Werkzeug importiert es nicht (es läuft auch allein und
-# mit python3 -I); bei einer Änderung deshalb beide Dateien nachführen.
+# mit python3 -I); bei einer Änderung deshalb beide Dateien nachführen. Gewollte Abweichung: Nur
+# tools/kontakt_eintragen.py liest auch %-kodierte Attribute (w%61.me), vorsichtshalber.
 WHATSAPP_TEXT = re.compile(r'whats[\s\-\u2010\u2011]*app|(?<![\w.-])(?:www\.)?wa\.me(?![\w-]|\.\w)',
                            re.IGNORECASE)
 # Zeichenreferenzen wie in html.unescape (&#87; &#x57; &shy; &amp; …, auch ohne Semikolon); dieselbe
@@ -481,7 +484,13 @@ class DomParser(HTMLParser):
             if self.stapel[i].tag == tag:
                 del self.stapel[i:]
                 return
-        # Endtag ohne offenes Element: wie im Browser übergehen
+        # Endtag ohne offenes Element: wie im Browser übergehen. Nur ein verwaistes </p> setzt der
+        # Browser als leeren Absatz ein, also als Blockgrenze («Whats</p>App» zeigt zwei Zeilen).
+        if tag == 'p':
+            eltern = self.stapel[-1]
+            knoten = Knoten('p', {}, eltern, self.getpos()[0])
+            eltern.kinder.append(knoten)
+            self.elemente.append(knoten)
 
     def handle_data(self, daten):
         if daten:
@@ -792,10 +801,19 @@ def unsichtbar(zeichen):
     return unicodedata.category(zeichen) == 'Cf' or zeichen in UNSICHTBAR
 
 
+def nfkc_zeichen(zeichen):
+    """NFKC eines Zeichens (vollbreite Buchstaben, Ligaturen, geschütztes Leerzeichen …), ausser
+    bei freistehenden Akzenten wie «´» (U+00B4, oft statt eines Apostrophs getippt) oder «¨»:
+    Ihre NFKC-Form beginnt mit einem Leerzeichen und trennte ein Wort («Let´s» würde «Let ́s»).
+    Sie bleiben, wie sie sind. Dieselbe Regel wie _nfkc_zeichen in tools/kontakt_eintragen.py."""
+    n = unicodedata.normalize('NFKC', zeichen)
+    return zeichen if len(n) > 1 and n[0] == ' ' else n
+
+
 def _bereinigen(roh, stellen, durchgaenge=0):
     """(Text, Herkunft je Zeichen): Zeichenreferenzen durchgaenge-mal aufgelöst, unsichtbare
-    Zeichen entfernt, andere Zeichen ausserhalb von ASCII nach NFKC (vollbreite Buchstaben,
-    geschütztes Leerzeichen). stellen[i] ist die Herkunft von roh[i]; Zeichen aus einer
+    Zeichen entfernt, andere Zeichen ausserhalb von ASCII nach NFKC (nfkc_zeichen: vollbreite
+    Buchstaben, geschütztes Leerzeichen). stellen[i] ist die Herkunft von roh[i]; Zeichen aus einer
     Zeichenreferenz stammen von deren «&». Dieselben Regeln wie _normalisieren in
     tools/kontakt_eintragen.py (dort zwei Durchgänge auf dem Quelltext, hier liefert der Parser
     Text und Attribute schon einmal aufgelöst)."""
@@ -821,7 +839,7 @@ def _bereinigen(roh, stellen, durchgaenge=0):
         neu.extend(stellen[i:m.start()])
         for k in range(m.start(), m.end()):
             if not unsichtbar(roh[k]):
-                n = unicodedata.normalize('NFKC', roh[k])
+                n = nfkc_zeichen(roh[k])
                 teile.append(n)
                 neu.extend([stellen[k]] * len(n))
         i = m.end()
