@@ -16,19 +16,26 @@ am Schluss eine Zusammenfassung. Rückgabewert 1 bei mindestens einem FEHLER, so
 Geprüft wird:
    1  Grösse: Seiten (Einzeldatei-Demo), styles.css, main.js, Bilder
    2  Verweise: Dateien, Sprungziele, <use>-Symbole, doppelte ids, id-Bezüge (for, aria-…),
-      externe Links, fremde Adressen in Skripten, Adressen im JSON-LD
+      externe Links, fremde Adressen in Stilen (url(), @import) und Skripten, Adressen im
+      JSON-LD
    3  Kontakt: mailto (auch cc/bcc), tel, wa.me, andere E-Mail-Adressen, Nummern in Text
       und Attributen, offensichtliche Test- oder Beispielnummern
    4  Kopf: title, description, lang, canonical, og:url, noindex, 404.html
    5  robots.txt und sitemap.xml
    6  JSON-LD (LocalBusiness)
-   7  Platzhalter (data-platzhalter, data-kontakt, CSS-Regel für hidden)
+   7  Platzhalter (data-platzhalter, data-kontakt, CSS-Regel für hidden) und Platzhalterinhalt,
+      der ausserhalb eines verborgenen Platzhalters stehen geblieben ist (Fotoplätze mit
+      «Foto folgt», «Orte und Regionen folgen», «Telefonnummer folgt» …)
    8  Offene Rechtstexte (span.legal-todo, offene «[… ergänzen]»-Stellen)
-   9  Texte: Eszett (auch als Entität, auch in *.md), verbotene Begriffe (nicht in *.md),
-      Überbleibsel, UTF-8
+   9  Texte: Eszett (auch als Entität, auch in *.md), verbotene Begriffe (nicht in *.md; in
+      den Seiten auch in Kommentaren, <script> und <style>), Überbleibsel, UTF-8
   10  Bilder: alt, width, height, loading
   11  Hochladen: .htaccess (Sperren, Syntax, noindex) und Dateien, die nicht auf den
       Server gehören
+
+Stile und Skripte sind alle *.css unter assets/css und alle *.js unter assets/js, auch in
+Unterordnern, dazu jede lokale Datei, die eine Seite mit <link rel="stylesheet"> oder
+<script src> lädt oder ein Stylesheet mit @import, auch ausserhalb dieser Ordner.
 """
 from __future__ import annotations
 
@@ -73,8 +80,17 @@ KONTAKT_ARTEN = ('telefon', 'whatsapp')
 # Die sechs Seiten der Website; noindex ist hier fast sicher ein Versehen
 HAUPTSEITEN = ('index.html', 'dienstleistungen.html', 'referenzen.html', 'wer-wir-sind.html',
                'impressum.html', 'datenschutz.html')
-# Texte der Kontakt-Platzhalter, die auf der Live-Website nie sichtbar sein dürfen
-KONTAKT_PLATZHALTERTEXT = re.compile(r'\b(?:Telefon|WhatsApp-?)[Nn]ummer\s+folgt\b')
+# Texte, die nur in verborgenen Platzhaltern stehen und auf der Live-Website nie sichtbar sein
+# dürfen: Kontakt, Fotoplätze, Einsatzgebiet und die Musterkarten der Referenzen (auch die
+# Vorlage im README). Bewusst sichtbare Zwischenstände gehören nicht dazu, etwa
+# «Projektbeispiele folgen.» und «Die ersten Beispiele folgen.» auf referenzen.html: Diese
+# Texte blendet die Seite selbst aus, sobald das erste Projekt eingetragen ist.
+PLATZHALTERTEXT = re.compile(
+    r'\b(?:Telefon|WhatsApp-?)[Nn]ummer\s+folgt\b|\bFoto\s+folgt\b|'
+    r'\bOrte\s+und\s+Regionen\s+folg(?:en|t)\b|\bTitel\s+des\s+Projekts\b|\bOrt,\s+Jahr\b|'
+    r'\bZwei\s+bis\s+drei\s+Sätze:|\bEin\s+bis\s+zwei\s+Sätze\s+zur\s+Aufgabe\b')
+# Klassen eines Fotoplatzes ohne Foto: der Rahmen mit «Foto folgt» und der Dateipfad
+FOTOPLATZ_KLASSEN = ('fotoplatz__rahmen', 'fotoplatz__pfad')
 
 ADRESSE_SOLL = (
     ('streetAddress', 'Hauptstrasse 3'),
@@ -104,10 +120,12 @@ JSONLD_UNBESTAETIGT = ('openingHours', 'openingHoursSpecification', 'priceRange'
 # Eszett, klein und gross, auch als HTML-Entität: in der Schweiz immer «ss»
 ESZETT = re.compile(r'[\u00df\u1e9e]|&szlig;?|&#0*223;|&#[xX]0*[dD][fF];|&#0*7838;|&#[xX]0*1[eE]9[eE];')
 
-# Begriffe, die nicht auf der Website stehen sollen. Geprüft werden die Seiten, das JSON-LD
-# und alle Dateien, die auf den Server kommen oder Text in die Seiten schreiben (Skripte,
-# Stile, PHP, Werkzeuge). Markdown-Unterlagen (README.md, docs/*.md) kommen nie auf den
-# Server; dort dürfen die Begriffe in Hinweisen wie «gibt es nicht» stehen.
+# Begriffe, die nicht auf der Website stehen sollen. Geprüft werden die Seiten (sichtbarer
+# Text, Attribute, Kommentare, <script> und <style>), das JSON-LD und alle Dateien, die auf
+# den Server kommen oder Text in die Seiten schreiben (Skripte und Stile, auch in
+# Unterordnern und jede Datei, die eine Seite lädt, dazu PHP und Werkzeuge).
+# Markdown-Unterlagen (README.md, docs/*.md) kommen nie auf den Server; dort dürfen die
+# Begriffe in Hinweisen wie «gibt es nicht» stehen.
 # «\b\w*?» findet das ganze Wort (z. B. «Betriebshaftpflicht») und bleibt auch bei sehr
 # langen Wörtern (Base64, minifizierter Code) schnell; «\w*» allein wäre quadratisch.
 VERBOTENE_BEGRIFFE = (
@@ -405,6 +423,7 @@ class DomParser(HTMLParser):
         self.dokument = Knoten('#dokument', {}, None, 1)
         self.stapel = [self.dokument]
         self.elemente = []
+        self.kommentare = []   # Text (Inhalt ohne «<!--» und «-->», Zeile des Anfangs)
 
     def handle_starttag(self, tag, attrs):
         self._oeffnen(tag, attrs, False)
@@ -439,6 +458,11 @@ class DomParser(HTMLParser):
     def handle_data(self, daten):
         if daten:
             self.stapel[-1].kinder.append(Text(daten, self.getpos()[0]))
+
+    def handle_comment(self, daten):
+        # Kein Teil des Dokuments, kommt aber mit dem Quelltext zu jedem Besucher
+        if daten:
+            self.kommentare.append(Text(daten, self.getpos()[0]))
 
     def _schliesse(self, namen, grenzen):
         for i in range(len(self.stapel) - 1, 0, -1):
@@ -563,6 +587,7 @@ class Seite:
             self.lesefehler = (parser.getpos()[0], str(fehler))
         self.dokument = parser.dokument
         self.elemente = parser.elemente
+        self.kommentare = parser.kommentare
         self.ids = {}
         for k in self.elemente:
             wert = k.attrs.get('id')
@@ -903,6 +928,12 @@ def hat_vorfahr(knoten, bedingung):
     return False
 
 
+def in_vorlage(knoten):
+    """True, wenn das Element in einem <template> steht. Dessen Inhalt zeigt der Browser nie
+    an; erst ein Skript setzt ihn ein (hier nur in der Entwurfsansicht)."""
+    return hat_vorfahr(knoten, lambda k: k.tag == 'template')
+
+
 def jsonld_objekte(daten):
     """Alle JSON-Objekte (dict) in Dokumentreihenfolge."""
     stapel = [daten]
@@ -962,6 +993,7 @@ class Kontext:
         self._ids = {}
         self._texte = {}
         self._utf8_gemeldet = set()
+        self._stile_skripte = None   # siehe stile_und_skripte()
 
     def text_von(self, pfad):
         """Text einer Datei ohne BOM. Ungültiges UTF-8 wird einmal je Datei gemeldet."""
@@ -1074,6 +1106,80 @@ def lade_seiten(ctx):
 def zaehle_platzhalter(ctx, art):
     return sum(1 for s in ctx.seiten for k in s.elemente
                if (k.attrs.get('data-platzhalter') or '').strip() == art)
+
+
+def lokale_datei(ctx, basis, wert):
+    """Datei im Website-Ordner, die ein Verweis lädt (relativ zu basis, mit «/» am Anfang
+    oder als https://concretoswiss.ch/…), sonst None. Meldet nichts: Fehlende Dateien,
+    fremde Server und Verweise nach ausserhalb meldet die Prüfung «Verweise»."""
+    wert = (wert or '').strip()
+    if not wert or '\\' in wert:
+        return None
+    try:
+        teile = urlsplit(wert)
+        host = (teile.hostname or '').lower()
+    except ValueError:
+        return None
+    schema = teile.scheme.lower()
+    if schema in ('http', 'https') or (not schema and wert.startswith('//')):
+        if host not in EIGENE_HOSTS:
+            return None
+    elif schema:
+        return None
+    pfad = unquote(teile.path)
+    if not pfad:
+        return None
+    roh = pfad.lstrip('/') if pfad.startswith('/') else posixpath.join(basis, pfad)
+    ziel = posixpath.normpath(roh) if roh else '.'
+    if ziel in ('.', '..') or ziel.startswith('../'):
+        return None
+    gefunden = ctx.finde(ziel)[0]
+    return gefunden if gefunden is not None and gefunden.is_file() else None
+
+
+def stile_und_skripte(ctx):
+    """(Stylesheets, Skripte) als sortierte Listen: alle *.css unter assets/css und alle *.js
+    unter assets/js, auch in Unterordnern, dazu jede lokale Datei, die eine Seite mit
+    <link rel="stylesheet"> oder <script src> lädt, auch ausserhalb dieser Ordner, und jedes
+    Stylesheet, das ein <style> der Seiten oder ein anderes Stylesheet mit @import lädt."""
+    if ctx._stile_skripte is not None:
+        return ctx._stile_skripte
+    o = ctx.ordner
+    stile = {p for p in (o / 'assets' / 'css').rglob('*.css') if p.is_file()}
+    skripte = {p for p in (o / 'assets' / 'js').rglob('*.js') if p.is_file()}
+    quellen = []   # (Basis, CSS-Text), in denen ein @import stehen kann
+    for seite in ctx.seiten:
+        for k in seite.elemente:
+            if k.tag == 'link' and 'stylesheet' in (k.attrs.get('rel') or '').lower().split():
+                pfad = lokale_datei(ctx, '', k.attrs.get('href'))
+                if pfad is not None:
+                    stile.add(pfad)
+            elif k.tag == 'script' and k.attrs.get('src'):
+                pfad = lokale_datei(ctx, '', k.attrs['src'])
+                if pfad is not None:
+                    skripte.add(pfad)
+            elif k.tag == 'style':
+                quellen.append(('', k.inhalt_roh()[0]))
+    # @import "x.css" und @import url(x.css): auch verschachtelt, bis nichts Neues dazukommt
+    offen = sorted(stile)
+    while quellen or offen:
+        if quellen:
+            basis, text = quellen.pop()
+        else:
+            pfad = offen.pop()
+            basis = posixpath.dirname(pfad.relative_to(o).as_posix())
+            text = ctx.text_von(pfad)
+        for wert, _ in css_verweise(ohne_css_kommentare(text)):
+            try:
+                ist_css = urlsplit(wert).path.lower().endswith('.css')
+            except ValueError:
+                continue
+            datei = lokale_datei(ctx, basis, wert) if ist_css else None
+            if datei is not None and datei not in stile:
+                stile.add(datei)
+                offen.append(datei)
+    ctx._stile_skripte = (sorted(stile), sorted(skripte))
+    return ctx._stile_skripte
 
 
 # ---------------------------------------------------------------------------
@@ -1331,8 +1437,9 @@ def pruefe_verweise(ctx):
                       f'{n} wurzelrelative{"r Pfad" if n == 1 else " Pfade"} (beginnt mit «/»): '
                       f'{beispiele(wurzelrelativ)}. Das funktioniert nicht, wenn die Seite direkt '
                       'von der Festplatte (file://) geöffnet wird.')
-    css_ordner = ctx.ordner / 'assets' / 'css'
-    for css in sorted(css_ordner.glob('*.css')):
+    # Stylesheets (auch in Unterordnern und jedes, das eine Seite lädt): url() und @import
+    stile, skript_dateien = stile_und_skripte(ctx)
+    for css in stile:
         rel = css.relative_to(ctx.ordner).as_posix()
         text = ohne_css_kommentare(ctx.text_von(css))
         for wert, pos in css_verweise(text):
@@ -1356,9 +1463,10 @@ def pruefe_verweise(ctx):
                 zeile = start + inhalt.count('\n', 0, i) if i >= 0 else k.zeile
                 pruefe_verweis(ctx, seite.name, '', wert, zeile, 'meta', f'JSON-LD {schluessel}', k)
 
-    # Skripte: keine Adressen fremder Server (Tracking, CDN, Schriften)
+    # Skripte (auch in Unterordnern, jedes, das eine Seite lädt, und Inline-Skripte): keine
+    # Adressen fremder Server (Tracking, CDN, Schriften)
     skripte = []
-    for js in sorted((ctx.ordner / 'assets' / 'js').glob('*.js')):
+    for js in skript_dateien:
         skripte.append((js.relative_to(ctx.ordner).as_posix(), ctx.text_von(js), 1))
     for seite in ctx.seiten:
         for k in seite.elemente:
@@ -1481,8 +1589,10 @@ def pruefe_kontakt(ctx):
                  f'aus (Zeile{"n" if len(zeilen) != 1 else ""} {zeilenliste(zeilen)}). Auf die '
                  'Website gehört nur die vom Inhaber bestätigte Nummer.')
 
-    # Code, der auf dem Server läuft: keine weitere Absender- oder Empfängeradresse
-    code = sorted(ctx.ordner.glob('*.php')) + sorted((ctx.ordner / 'assets' / 'js').glob('*.js'))
+    # Code, der auf dem Server oder im Browser läuft (PHP und alle Skripte wie in «Verweise»):
+    # keine weitere Absender- oder Empfängeradresse
+    code = sorted(ctx.ordner.glob('*.php'))
+    code += [p for p in stile_und_skripte(ctx)[1] if p not in code]
     for pfad in code:
         rel = pfad.relative_to(ctx.ordner).as_posix()
         text = ctx.text_von(pfad)
@@ -1925,15 +2035,68 @@ def hat_hidden_regel(css):
 
 
 def platzhalter_css_regel(ctx):
-    """Sucht die Schutzregel für hidden in assets/css/*.css und in <style> der Seiten."""
-    for pfad in sorted((ctx.ordner / 'assets' / 'css').glob('*.css')):
-        if pfad.is_file() and hat_hidden_regel(ctx.text_von(pfad)):
+    """Sucht die Schutzregel für hidden in den Stylesheets (siehe stile_und_skripte) und in
+    <style> der Seiten."""
+    for pfad in stile_und_skripte(ctx)[0]:
+        if hat_hidden_regel(ctx.text_von(pfad)):
             return True
     for seite in ctx.seiten:
         for k in seite.elemente:
             if k.tag == 'style' and hat_hidden_regel(k.inhalt_roh()[0]):
                 return True
     return False
+
+
+def sichtbar_live(knoten):
+    """True, wenn das Element auf der Live-Website zu sehen wäre: Es steht weder in einem
+    Platzhalter noch in einem Element mit hidden noch in einem <template>."""
+    return (platzhalter_von(knoten) is None and verborgen_durch(knoten) is None
+            and not in_vorlage(knoten))
+
+
+def _fotoplatz_teil(knoten):
+    return any(c in FOTOPLATZ_KLASSEN for c in knoten.klassen())
+
+
+def melde_sichtbare_platzhalter(ctx, seite):
+    """FEHLER für Platzhalterinhalt ausserhalb eines verborgenen Platzhalters, etwa wenn beim
+    Freischalten ein Fotoplatz ohne Foto stehen bleibt oder der Text des Einsatzgebiets nicht
+    ersetzt wurde. Jede Stelle einmal: ein Fotoplatz als Ganzes, sonst der Text."""
+    b = ctx.b
+    gemeldet = set()
+    for k in seite.elemente:
+        if _fotoplatz_teil(k):
+            if hat_vorfahr(k.eltern, _fotoplatz_teil):
+                continue   # gehört zum Rahmen darüber
+            klasse = next(c for c in k.klassen() if c in FOTOPLATZ_KLASSEN)
+            was = f'<{k.tag} class="{klasse}">'
+            tipp = ' Den Rahmen durch das Foto ersetzen oder den Platz ohne Foto löschen.'
+        elif 'data-einsatzgebiet' in k.attrs and re.search(r'\bfolg(?:en|t)\b', k.text(),
+                                                            re.IGNORECASE):
+            was = f'<{k.tag} data-einsatzgebiet>'
+            tipp = ' Zuerst die bestätigten Orte und Regionen eintragen.'
+        else:
+            continue
+        if not sichtbar_live(k):
+            continue
+        gemeldet.add(k)
+        text = ' '.join(k.text().split())
+        zitat = f' «{kurz(text, 90)}»' if text else ''
+        b.fehler('Platzhalter', seite.name, k.zeile,
+                 f'{was}{zitat} steht ausserhalb eines Platzhalters und wäre auf der '
+                 f'Live-Website sichtbar.{tipp}')
+    # Platzhaltertexte auch ausserhalb dieser Elemente; in einem Element mit
+    # data-kontakt-nummer meldet pruefe_platzhalter den Text schon
+    idx = seite.textindex()
+    for m in PLATZHALTERTEXT.finditer(idx.s):
+        el = idx.element(m.start())
+        if el is None or not sichtbar_live(el):
+            continue
+        if hat_vorfahr(el, lambda v: v in gemeldet or 'data-kontakt-nummer' in v.attrs):
+            continue   # schon gemeldet
+        b.fehler('Platzhalter', seite.name, idx.zeile(m.start()),
+                 f'«{" ".join(m.group(0).split())}» steht ausserhalb eines Platzhalters und '
+                 'wäre auf der Live-Website sichtbar.')
 
 
 def pruefe_platzhalter(ctx):
@@ -1993,18 +2156,9 @@ def pruefe_platzhalter(ctx):
                     b.fehler('Platzhalter', seite.name, k.zeile,
                              f'«{text}» steht ausserhalb eines Platzhalters und wäre auf der '
                              'Live-Website sichtbar.')
-        # «Telefonnummer folgt» auch ohne data-kontakt-nummer: ausserhalb eines verborgenen
-        # Platzhalters stünde der Satz auf der Live-Website
-        idx = seite.textindex()
-        for m in KONTAKT_PLATZHALTERTEXT.finditer(idx.s):
-            el = idx.element(m.start())
-            if el is None or platzhalter_von(el) is not None or verborgen_durch(el) is not None:
-                continue
-            if hat_vorfahr(el, lambda v: 'data-kontakt-nummer' in v.attrs):
-                continue   # schon oben gemeldet
-            b.fehler('Platzhalter', seite.name, idx.zeile(m.start()),
-                     f'«{m.group(0)}» steht ausserhalb eines Platzhalters und wäre auf der '
-                     'Live-Website sichtbar.')
+        # Fotoplätze, «Orte und Regionen folgen», «Telefonnummer folgt» … ausserhalb eines
+        # verborgenen Platzhalters stünden auf der Live-Website
+        melde_sichtbare_platzhalter(ctx, seite)
     if tabelle and not platzhalter_css_regel(ctx):
         css = 'assets/css/styles.css'
         b.warnung('Platzhalter', css if (ctx.ordner / css).is_file() else None, None,
@@ -2081,21 +2235,30 @@ def pruefe_rechtstexte(ctx):
 # 9  Texte
 # ---------------------------------------------------------------------------
 
-def textdateien(ordner):
+def textdateien(ctx):
+    """Dateien für die Prüfung «Texte», jede einmal: Seiten, Markdown-Unterlagen, Skripte und
+    Stile (auch in Unterordnern und jede Datei, die eine Seite lädt; siehe
+    stile_und_skripte), PHP und die Werkzeuge ausser diesem."""
+    ordner = ctx.ordner
     dateien = sorted(ordner.glob('*.html')) + sorted(ordner.glob('*.md'))
     docs = ordner / 'docs'
     if docs.is_dir():
         dateien += sorted(docs.rglob('*.md')) + sorted(docs.rglob('*.php'))
-    dateien += sorted((ordner / 'assets' / 'js').glob('*.js'))
-    dateien += sorted((ordner / 'assets' / 'css').glob('*.css'))
+    stile, skripte = stile_und_skripte(ctx)
+    dateien += skripte + stile
     dateien += sorted(ordner.glob('*.php'))
     dateien += [p for p in sorted((ordner / 'tools').glob('*.py')) if p.name != 'pruefen.py']
-    return [p for p in dateien if p.is_file()]
+    erg, gesehen = [], set()
+    for p in dateien:
+        if p not in gesehen and p.is_file():
+            gesehen.add(p)
+            erg.append(p)
+    return erg
 
 
 def pruefe_texte(ctx):
     b = ctx.b
-    for pfad in textdateien(ctx.ordner):
+    for pfad in textdateien(ctx):
         rel = pfad.relative_to(ctx.ordner).as_posix()
         text = ctx.text_von(pfad)
         for nr, zeile in enumerate(text.split('\n'), 1):
@@ -2105,7 +2268,8 @@ def pruefe_texte(ctx):
                 stelle = ausschnitt(zeile, treffer[0].start(), treffer[0].end())
                 b.fehler('Texte', rel, nr,
                          f'Eszett{anzahl} in «{stelle}» – in der Schweiz «ss» schreiben.')
-        # HTML prüft die Schleife unten über den sichtbaren Text und die Attribute.
+        # HTML prüft die Schleife unten über den sichtbaren Text, die Attribute, die
+        # Kommentare und den Inhalt von <script> und <style>.
         # Markdown-Unterlagen kommen nie auf den Server (die .htaccess sperrt sie) und
         # dürfen die Begriffe nennen, etwa in «gibt es nicht»; dort gilt nur die Eszett-Regel.
         if pfad.suffix.lower() not in ('.html', '.md'):
@@ -2138,6 +2302,22 @@ def pruefe_texte(ctx):
                     b.fehler('Texte', seite.name, zeile,
                              f'Überbleibsel «{wort}» im Attribut {attr} von <{k.tag}>: '
                              f'«{ausschnitt(wert, a, e)}».')
+        # Kommentare, <script> und <style> kommen mit dem Quelltext zu jedem Besucher, Text
+        # aus einem Stil (content:) oder Skript erscheint sogar auf der Seite. Hier gelten die
+        # Regeln für Code wie in ausgelagerten Skripten und Stilen. Das JSON-LD bleibt bei der
+        # Prüfung «JSON-LD», die es strenger prüft (mit den Regeln für sichtbaren Text).
+        stuecke = [(t.text, t.zeile, 'im HTML-Kommentar') for t in seite.kommentare]
+        for k in seite.elemente:
+            if k.tag in ('script', 'style') and (
+                    k.attrs.get('type') or '').strip().lower() != 'application/ld+json':
+                inhalt, start = k.inhalt_roh()
+                stuecke.append((inhalt, start, f'im <{k.tag}>'))
+        for text, start, wo in stuecke:
+            for bezeichnung, a, e, wort in finde_verbotene(text, ERLAUBT_TEXTDATEIEN,
+                                                           textdatei=True):
+                b.fehler('Texte', seite.name, start + text.count('\n', 0, a),
+                         f'Verbotener Begriff «{wort}» ({bezeichnung}) {wo}: '
+                         f'«{ausschnitt(text, a, e)}».')
 
 
 # ---------------------------------------------------------------------------
@@ -2710,6 +2890,8 @@ def main(argv=None):
         epilog='Livegang-Blocker (mit --livegang FEHLER, sonst WARNUNG): offene Rechtstexte '
                '(span.legal-todo) und eine fehlende oder lückenhafte .htaccess. Offene '
                'Platzhalter sind mit --livegang eine WARNUNG, sonst ein HINWEIS. '
+               'Platzhalterinhalt ausserhalb eines verborgenen Platzhalters (etwa ein Fotoplatz '
+               'mit «Foto folgt») ist immer ein FEHLER. '
                'Rückgabewert: 1 bei mindestens einem FEHLER, sonst 0.')
     parser._optionals.title = 'Optionen'
     parser.add_argument('-h', '--help', action='help', help='diese Hilfe anzeigen und beenden')
