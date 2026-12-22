@@ -159,6 +159,17 @@ BESONDERE = frozenset('address applet area article aside base basefont bgsound b
                       'source style summary table tbody td template textarea tfoot th thead title tr '
                       'track ul wbr xmp svg math'.split())
 LISTEN_GRENZE = BESONDERE - {'address', 'div', 'p', 'li', 'dd', 'dt'}
+# Formatierungselemente: Schliesst ein fremdes Endtag eines davon, setzt der Browser es im nächsten
+# Text wieder ein («<li><b hidden>alt</li><li>Text» ist verborgen), ausser das Endtag gehört zu
+# einem Marker-Element (MARKER: «<td><b hidden>alt</td><td>Text» ist sichtbar).
+FORMATIERUNG = frozenset('a b big code em font i nobr s small strike strong tt u'.split())
+MARKER = frozenset('applet caption marquee object td template th'.split())
+# Grenzen, über die hinweg ein Endtag kein Element schliesst (HTML-Standard: «in scope»); für die
+# Endtags von Tabellenteilen nur html, table und template
+BEREICH_GRENZE = frozenset('applet caption html marquee object table td th template foreignobject '
+                           'desc mi mo mn ms mtext annotation-xml'.split())
+TABELLEN_TEILE = frozenset('caption table tbody td tfoot th thead tr'.split())
+UEBERSCHRIFTEN = frozenset('h1 h2 h3 h4 h5 h6'.split())
 
 
 class NummerFehler(ValueError):
@@ -1160,22 +1171,99 @@ def _jsonld_bezuege(text, t):
     return [a0 + pos for pos, wert in _json_texte(baum) if _nennt_whatsapp(_normal(wert))]
 
 
+def _offen_vor(liste, k):
+    """Namen der Elemente, die vor liste[k] geöffnet und noch offen sind, in der Reihenfolge des
+    Öffnens. Vereinfacht wie in element_ende: Ein Endtag schliesst bis zum passenden Element,
+    <li>, <dd>, <dt>, <td>, <th>, <tr> und die Starttags aus P_SCHLIESSER schliessen ihre
+    Vorgänger, eine Überschrift (h1 bis h6) eine unmittelbar offene Überschrift und <button> ein
+    offenes <button>; </body> und </html> schliessen nichts."""
+    stapel = []
+
+    def schliessen(namen, grenzen):
+        for i in range(len(stapel) - 1, -1, -1):
+            if stapel[i] in namen:
+                del stapel[i:]
+                return
+            if stapel[i] in grenzen:
+                return
+
+    for t in liste[:k]:
+        if t.art == 'start':
+            if t.name in LEERE_ELEMENTE or t.selbst and (t.name in FREMD or any(x in FREMD for x in stapel)):
+                continue
+            if t.name == 'li':
+                schliessen({'li'}, LISTEN_GRENZE)
+            elif t.name in ('dt', 'dd'):
+                schliessen({'dt', 'dd'}, LISTEN_GRENZE)
+            elif t.name == 'tr':
+                schliessen({'tr'}, {'table', 'thead', 'tbody', 'tfoot', 'template'})
+            elif t.name in ('td', 'th'):
+                schliessen({'td', 'th'}, {'tr', 'table', 'template'})
+            if t.name in P_SCHLIESSER:
+                schliessen({'p'}, P_GRENZE)
+            if t.name in UEBERSCHRIFTEN and stapel and stapel[-1] in UEBERSCHRIFTEN:
+                stapel.pop()
+            elif t.name == 'button':
+                schliessen({'button'}, BEREICH_GRENZE)
+            stapel.append(t.name)
+        elif t.art == 'end' and t.name in stapel and t.name not in ('body', 'html'):
+            del stapel[len(stapel) - 1 - stapel[::-1].index(t.name):]
+    return stapel
+
+
+def _vorfahr_schliesst(x, kette, name, zwischen=()):
+    """Schliesst das Endtag </x> eines Vorfahren auch das verborgene Element name? kette: die
+    noch offenen Elemente von unterhalb x bis ins Element hinein, mit name; zwischen: die davon
+    zwischen x und name. Wie im Browser: </p>, </br>, </body> und </html> zählen hier nicht
+    (</p> und </br> erzeugen oft nur ein leeres Element), </form> nimmt nur das Formular weg.
+    Ein Formatierungselement setzt der Browser im nächsten Text wieder ein, ausser nach dem
+    Endtag eines Marker-Elements oder wenn ein Marker (etwa <td>) dazwischen liegt. Ein
+    Endtag eines besonderen Elements (BESONDERE) schliesst nicht über eine Grenze
+    (BEREICH_GRENZE) hinweg, jedes andere nicht über ein besonderes Element."""
+    if x in ('p', 'br', 'body', 'html', 'form') or (
+            name in FORMATIERUNG and x not in MARKER and MARKER.isdisjoint(zwischen)):
+        return False
+    if x in FORMATIERUNG or x not in BESONDERE:
+        return not any(e in BESONDERE for e in kette)
+    if x in TABELLEN_TEILE:
+        grenzen = {'html', 'table', 'template'}
+    else:
+        grenzen = BEREICH_GRENZE | ({'ol', 'ul'} if x == 'li' else set())
+    return not any(e in grenzen for e in kette)
+
+
 def _ende_gleicher_art(liste, k):
     """Ende (Position nach dem Endtag) des Elements liste[k] beim nächsten Endtag gleichen Namens
     auf derselben Tiefe, gezählt nur über Tags dieses Namens; None, wenn es keines gibt. Ersatz,
     wenn element_ende am fehlerhaften HTML im Element scheitert; nur für Elemente, deren Endtag
-    nicht wegfallen darf (sonst schliesst der Browser sie oft schon früher)."""
+    nicht wegfallen darf (sonst schliesst der Browser sie oft schon früher).
+
+    None auch, wenn vorher das Endtag eines davor geöffneten Elements kommt, das der Browser
+    auch über dieses Element hinweg schliesst (_vorfahr_schliesst): «<section><div hidden>alt
+    </section><p>…</p></div>» zeigt den Absatz. Ein Endtag, das zu gar keinem offenen Element
+    passt, übergeht er dagegen."""
     name, tiefe = liste[k].name, 0
+    vorher = _offen_vor(liste, k)
+    innen = []                  # im Element geöffnete Elemente anderen Namens
     for t in liste[k + 1:]:
-        if t.name != name or t.art not in ('start', 'end'):
-            continue
         if t.art == 'start':
-            if not (t.selbst and name in FREMD):
-                tiefe += 1
-        elif tiefe:
-            tiefe -= 1
-        else:
-            return t.stop
+            if t.name == name:
+                if not (t.selbst and name in FREMD):
+                    tiefe += 1
+            elif t.name not in LEERE_ELEMENTE and not (t.selbst and (
+                    t.name in FREMD or any(x in FREMD for x in vorher + [name] + innen))):
+                innen.append(t.name)
+        elif t.art == 'end':
+            if t.name == name:
+                if not tiefe:
+                    return t.stop
+                tiefe -= 1
+            elif t.name in innen:
+                del innen[len(innen) - 1 - innen[::-1].index(t.name):]
+            elif t.name in vorher:
+                i = len(vorher) - 1 - vorher[::-1].index(t.name)
+                if _vorfahr_schliesst(t.name, vorher[i + 1:] + [name] + innen, name, vorher[i + 1:]):
+                    return None
     return None
 
 
@@ -1210,10 +1298,12 @@ def verborgene_bereiche(text, liste):
     Elemente mit hidden und Platzhalter (data-platzhalter), wie sichtbar_live() in tools/pruefen.py,
     dazu <input type="hidden">. Enthält ein solches Element fehlerhaftes HTML, an dem element_ende
     scheitert, reicht es bei Elementen mit Pflicht-Endtag (div, section …) bis zum nächsten Endtag
-    gleichen Namens auf derselben Tiefe (_ende_gleicher_art). Ein <p> endet dann, wo der Browser
-    es schliesst (_p_ende_im_browser); andere Elemente, deren Endtag wegfallen darf (li, td …),
-    und ein <p>, bei dem das unsicher ist, gelten nur mit ihrem Starttag als verborgen. Im Zweifel
-    nennt whatsapp_bezuege eine Stelle also ohne «(verborgen)»."""
+    gleichen Namens auf derselben Tiefe (_ende_gleicher_art), ausser ein Endtag eines davor
+    geöffneten Elements kommt vorher (etwa </section> um ein <div hidden>). Ein <p> endet dann,
+    wo der Browser es schliesst (_p_ende_im_browser); andere Elemente, deren Endtag wegfallen darf
+    (li, td …), ein <p>, bei dem das unsicher ist, und Elemente mit einem solchen Endtag eines
+    Vorfahren gelten nur mit ihrem Starttag als verborgen. Im Zweifel nennt whatsapp_bezuege eine
+    Stelle also ohne «(verborgen)»."""
     bereiche = []
     for k, t in enumerate(liste):
         if t.art != 'start' or not (
