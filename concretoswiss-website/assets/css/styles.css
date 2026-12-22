@@ -4274,6 +4274,15 @@ p.is-platzhalter > .platzhalter-marke,
   white-space: nowrap;
 }
 
+/* Entwurfsansicht am Handy und Tablet: Der Platzhaltertext («Telefonnummer folgt»)
+   darf umbrechen, damit er schmale Spalten nicht sprengt. Eine eingetragene Nummer
+   steht nicht mehr in einem Platzhalter und bricht weiterhin nie um. */
+@media (max-width: 1023px) {
+  .is-platzhalter [data-kontakt-nummer] {
+    white-space: normal;
+  }
+}
+
 /* Kopfzeile: Telefon erst ab 1024 px, darunter fehlt der Platz */
 .site-links__tel {
   display: none;
