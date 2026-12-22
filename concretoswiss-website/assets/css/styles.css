@@ -4168,8 +4168,9 @@ html:not(.js) .mark__hint {
 
 /* Nur Entwurfsansicht: Die Marke verdeckt keine Nachbarn. Über Textblöcken
    steht sie ganz über der ersten Zeile, bei den Musterkarten der Referenzen
-   über der Karte statt im Bild (dafür mehr Abstand zwischen den Reihen), in
-   der Leiste nicht breiter als der eigene Knopf. */
+   über der Karte statt im Bild (dafür mehr Abstand zwischen den Reihen), bei
+   der Anfrage-Leiste am Handy über der Leiste: ganz lesbar, auch bei 320 px,
+   ohne einen Knopf zu verdecken. */
 p.is-platzhalter > .platzhalter-marke,
 .cta-band__tel.is-platzhalter > .platzhalter-marke {
   top: auto;
@@ -4185,10 +4186,10 @@ p.is-platzhalter > .platzhalter-marke,
   bottom: calc(100% + 4px);
 }
 
+/* 10 px Innenabstand und 1 px Rand der Leiste, dazu 2 px Luft */
 .cta-leiste .platzhalter-marke {
-  max-width: calc(100% - 12px);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  top: auto;
+  bottom: calc(100% + 13px);
 }
 
 /* ---------- Telefon und WhatsApp (sobald eingetragen) ---------- */
