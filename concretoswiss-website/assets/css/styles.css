@@ -2230,10 +2230,14 @@ html:not(.js) [data-copy-draft] {
 
 /* Ohne Skript bleibt das Formular verborgen: Es hat keine Aktion, denn ein
    mailto-Ziel gilt unter https als unsicher. An seiner Stelle steht der
-   Hinweis mit der E-Mail-Adresse, und der Satz zum E-Mail-Entwurf entfällt. */
-html.js .request__ohne-skript,
+   Hinweis mit der E-Mail-Adresse, und der Satz zum E-Mail-Entwurf entfällt.
+   Gleich mit der Klasse «anfrage-gestoert»: main.js setzt sie, wenn die
+   Einrichtung des Formulars abbricht. */
+html.js:not(.anfrage-gestoert) .request__ohne-skript,
 html:not(.js) .request-form,
-html:not(.js) .request__intro [data-modus] {
+html.anfrage-gestoert .request-form,
+html:not(.js) .request__intro [data-modus],
+html.anfrage-gestoert .request__intro [data-modus] {
   display: none;
 }
 
@@ -4387,7 +4391,8 @@ p.is-platzhalter > .platzhalter-marke,
 }
 
 /* ---------- Anfrageformular: Kontaktangaben, Fotos, Versandart ----------
-   data-modus="mail": E-Mail-Entwurf (Standard, auch ohne Skript).
+   data-modus="mail": E-Mail-Entwurf (Standard; ohne Skript ist das Formular
+   verborgen, ebenso mit der Klasse «anfrage-gestoert», siehe «Anfrage»).
    data-modus="server": Versand über anfrage.php, sobald der Inhaber ihn
    eingeschaltet hat. Das Skript blendet den passenden Teil ein. */
 [data-modus][hidden] {
@@ -4508,6 +4513,13 @@ p.is-platzhalter > .platzhalter-marke,
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* Solange main.js lädt, ist der Absendeknopf noch ein gewöhnlicher Knopf
+   (type="button") und tut nichts; er wirkt darum wartend. */
+html.js:not(.js-ready) [data-submit] {
+  opacity: 0.7;
+  cursor: progress;
 }
 
 .request-form[aria-busy="true"] [data-submit] {

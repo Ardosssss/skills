@@ -2005,6 +2005,12 @@
       }
     }
 
+    // Erst jetzt, da alle Listener hängen, wird der Knopf zum Absendeknopf.
+    // Lädt das Skript noch oder bricht es vorher ab, schicken weder der Knopf
+    // noch Enter das Formular (ohne Aktion) an die Seite selbst, und die
+    // Eingaben bleiben stehen. Ohne Absendeknopf löst Enter nichts aus, weil
+    // das Formular mehrere Textfelder hat.
+    submit.type = 'submit';
     probe();
     return { preselect };
   }
@@ -2411,6 +2417,9 @@
      «js-ready» zeigt dem kleinen Skript im Kopf der Seite, dass
      dieses Skript läuft. Fehlt die Klasse, zeigt die Seite die
      Fassung ohne Skript (alle Leistungen untereinander).
+     Bricht die Einrichtung des Anfrageformulars ab, setzt start()
+     «anfrage-gestoert»: Statt des Formulars steht dann wie ohne
+     Skript der Hinweis mit der E-Mail-Adresse.
      ------------------------------------------------------- */
   function start() {
     const year = $('[data-year]');
@@ -2421,6 +2430,7 @@
         init();
       } catch (error) {
         report(error);
+        if (init === initRequest) root.classList.add('anfrage-gestoert');
       }
     });
   }
