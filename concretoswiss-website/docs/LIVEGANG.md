@@ -22,10 +22,10 @@ Die Hinweise auf Hilfeseiten von Infomaniak (FAQ-Nummern) und Google (Hilfe zu A
 | Telefonnummer | Kopfzeile, Menü, Fusszeile und Leiste am Handy (alle Seiten samt Fehlerseite), Anfrage, Abschluss «Wenige Angaben genügen.» (Dienstleistungen, Referenzen, Wer wir sind), Steckbrief «Wer wir sind», Impressum, Datenschutz Abschnitt 5, JSON-LD | `tools/kontakt_eintragen.py` |
 | WhatsApp: ja oder nein, allenfalls Nummer | Menü und Fusszeile (alle Seiten samt Fehlerseite), Startseite bei der Anfrage, Impressum, Datenschutz Abschnitte 5 und 9 | `tools/kontakt_eintragen.py`: mit `--whatsapp "NUMMER"` oder `--whatsapp-wie-telefon`; ohne WhatsApp `--ohne-whatsapp` (löscht die Plätze endgültig); solange offen nur `--telefon` (WhatsApp bleibt verborgen und vorbereitet) |
 | Einsatzgebiet (Orte, Regionen) | Startseite bei «Projekt anfragen», Steckbrief «Wer wir sind», JSON-LD `areaServed` | von Hand, siehe README «Platzhalter und Entwurfsansicht» |
-| Ablauf, Schritte 2 und 3 | Startseite, Abschnitt «Ablauf» (Entwurf) | Text bestätigen oder anpassen, dann freischalten |
+| Ablauf (alle drei Schritte, Entwurf) | Startseite, Abschnitt «Von der Anfrage bis zur Ausführung.» | Text bestätigen oder anpassen, dann freischalten |
 | Hinweis zu Gebäuden vor 1990 | Dienstleistungen, Rückbau (Vorschlag) | bestätigen und freischalten, oder Block löschen |
 | Echte Fotos; für Referenzen das Einverständnis der Auftraggeberin oder des Auftraggebers (Bilder und Ortsangabe) | Referenzen, Startseite «Aus der Praxis», «Wer wir sind» «Bei der Arbeit» | `tools/08_referenzbilder.py` (Referenzen) und `tools/09_fotoplatz.py` (Fotoplätze), siehe README |
-| Hosting: Anbieter, Paket, Sitz, Serverstandort; wie lange Server-Logdateien aufbewahrt werden und ob der Anbieter selbst Cookies setzt | Datenschutz Abschnitte 3 und 9 | vorbereiteter Text unten |
+| Hosting: Anbieter, Paket, Sitz, Serverstandort; wie lange Server-Logdateien aufbewahrt werden und ob der Anbieter selbst Cookies setzt | Datenschutz Abschnitte 3 und 9; setzt der Anbieter Cookies, zusätzlich die Aussagen «keine Cookies» in der Datenschutzerklärung («Kurz gesagt», Inhaltsverzeichnis, Abschnitt 4), im README und in dieser Checkliste | vorbereiteter Text unten; Cookie-Aussagen anpassen und von der Fachperson prüfen lassen |
 | Produktive Dateien: Werden die einzelnen `.html`-Dateien hochgeladen (Adressen wie `/dienstleistungen.html`)? | canonical, `og:url`, `sitemap.xml`, interne Links, `.htaccess` | bestätigen; bei anderen Adressen diese Stellen anpassen |
 | Schwerpunkt: eher Privatkundschaft, Firmen oder beides (B2C, B2B) | Startseite (Einstieg, Leistungen), Dienstleistungen «Passt, wenn …» | bestätigen; die Texte sprechen heute keine bestimmte Kundschaft an (Montage & Renovation nennt «Räume, Wohnungen, Gewerbeflächen») |
 | Firmenname | Impressum | mit dem Handelsregisteramt des Kantons Luzern klären (Art. 945 OR) |
@@ -104,7 +104,7 @@ Freischalten heisst: beim betreffenden Element `data-platzhalter="…"` und `hid
 
 Empfohlen ist der Versand über das Gmail-Konto selbst: Absender und Empfänger sind concretoswiss@gmail.com, «Antwort an» ist die Adresse der anfragenden Person. So bleibt es bei der festen Adresse, und es braucht kein weiteres Postfach.
 
-1. **Voraussetzungen:** PHP 8.1 oder neuer für die Website (im Manager einstellbar), https funktioniert (P0, Schritt 4).
+1. **Voraussetzungen:** PHP 8.1 oder neuer für die Website (im Manager einstellbar; getestet ist `anfrage.php` mit PHP 8.3, für 8.1 nur der Code durchgesehen, darum möglichst eine aktuelle Version wählen), https funktioniert (P0, Schritt 4).
 2. **App-Passwort bei Google erstellen.** Laut Google-Hilfe (support.google.com/accounts/answer/185833) braucht es dafür die Bestätigung in zwei Schritten. App-Passwörter gibt es nicht für Konten von Arbeit oder Schule, nicht mit dem Erweiterten Sicherheitsprogramm und nicht, wenn die Bestätigung in zwei Schritten nur mit Sicherheitsschlüsseln läuft. Google selbst empfiehlt App-Passwörter nur, wenn es nicht anders geht.
 3. **SMTP-Zugang:** `smtp.gmail.com`, Port 587 (STARTTLS) oder 465 (TLS von Anfang an). Anmeldung mit der vollen Adresse und dem App-Passwort (laut Google-Hilfe «Send email from a printer, scanner, or app»; vor dem Einrichten dort prüfen). `anfrage.php` sendet nur mit Anmeldung: Benutzer (`'smtp_benutzer'`) und Passwort (`'smtp_passwort'`) sind beide Pflicht, für jeden SMTP-Server. Ein Wert nur aus Leerzeichen gilt als fehlend, auch aus geschützten oder unsichtbaren Leerzeichen (etwa U+00A0 oder U+200B), wie sie beim Einfügen aus einer Webseite mitkommen können. In der Konfiguration genügt der Port: Die Vorgabe `'smtp_verschluesselung' => 'auto'` wählt die Verschlüsselung danach.
 4. **Konfiguration anlegen:** `docs/anfrage-konfig.beispiel.php` kopieren und `anfrage-konfig.php` nennen. Darin `'aktiv' => true` und das App-Passwort bei `'smtp_passwort'` eintragen; der Benutzer `'smtp_benutzer'` ist in der Vorlage schon auf concretoswiss@gmail.com gesetzt. Die Datei auf dem Server eine Ebene **über** den Web-Ordner legen, nie ins Git-Repository. Fehlt dem Versand etwas oder ist ein Wert ungültig, bleibt er von selbst ausgeschaltet: Das Formular öffnet weiter den E-Mail-Entwurf, und das PHP-Fehlerprotokoll nennt, was fehlt, ohne Werte, zum Beispiel «Versand bleibt ausgeschaltet: smtp_passwort fehlt» oder «Versand bleibt ausgeschaltet: smtp_benutzer fehlt».
@@ -144,6 +144,8 @@ Nur einsetzen, wenn der Betrieb Infomaniak als Hosting und den Serverstandort Sc
 **Abschnitt 3, «Hosting-Anbieter»,** statt des roten Platzhalters:
 
 > Infomaniak Network SA, Rue Eugène Marziano 25, 1227 Les Acacias (Genf), Schweiz. Die Server der Website stehen in der Schweiz.
+
+Für die Adresse ist im Projekt keine Quelle festgehalten: vor dem Einsetzen mit dem aktuellen Impressum von Infomaniak und dem Vertrag abgleichen, den Serverstandort mit dem gewählten Paket.
 
 **Abschnitt 9:** Den roten Absatz zum Serverstandort löschen, wenn die Server in der Schweiz stehen. Andernfalls Land und Garantie nach Art. 16 DSG ergänzen.
 

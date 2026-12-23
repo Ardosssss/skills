@@ -4260,11 +4260,12 @@ html:not(.js) .mark__hint {
   pointer-events: none;
 }
 
-/* Nur Entwurfsansicht: Die Marke verdeckt keine Nachbarn. Über Textblöcken
-   steht sie ganz über der ersten Zeile, bei den Musterkarten der Referenzen
-   über der Karte statt im Bild (dafür mehr Abstand zwischen den Reihen), bei
-   der Anfrage-Leiste am Handy über der Leiste: ganz lesbar, auch bei 320 px,
-   ohne einen Knopf zu verdecken. */
+/* Nur Entwurfsansicht: Die Marke verdeckt den Platzhalter selbst nicht. Über
+   Textblöcken steht sie ganz über der ersten Zeile, bei den Musterkarten der
+   Referenzen über der Karte statt im Bild (dafür mehr Abstand zwischen den
+   Reihen), bei der Anfrage-Leiste am Handy über der Leiste: ganz lesbar, auch
+   bei 320 px, ohne einen Knopf zu verdecken. Dort kann sie Text verdecken, der
+   darunter durchscrollt. */
 p.is-platzhalter > .platzhalter-marke,
 .cta-band__tel.is-platzhalter > .platzhalter-marke {
   top: auto;
