@@ -156,7 +156,9 @@ def ausfuehren(args):
     bild = r8.laden(foto)
     w, h = bild.size
     ausgaben, faktor, flaeche = r8.aufbereiten(bild, not args.kein_zuschnitt)
-    if faktor > 1.0 + 1e-9:
+    # Wie in Schritt 8 nur, wenn die Fassung 1600 x 1200 vergrössert werden muss (Faktor gerundet über
+    # 1,00): Bei 1599 px Breite käme sonst «um den Faktor 1,00 vergrössert».
+    if round(faktor, 2) > 1:
         r8.warnen(f'{foto.name} ist kleiner als 1600 x 1200 px (genutzt {flaeche[0]:.0f} x {flaeche[1]:.0f} '
                   f'px). Die grosse Fassung wird um den Faktor {r8.zahl(faktor)} vergrössert und wirkt '
                   'unscharf; wenn möglich das Originalfoto verwenden.')
