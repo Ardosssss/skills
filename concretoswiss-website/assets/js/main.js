@@ -1848,7 +1848,9 @@
         window.clearTimeout(timer);
       }
 
-      if (response && response.ok && answer && answer.ok) {
+      // Erfolg nur mit genau «"ok": true», wie anfrage.php antwortet. Andere Werte
+      // («"false"», 1) kämen nur von einem Zwischenserver; dann gilt der Ersatzweg.
+      if (response && response.ok && answer && answer.ok === true) {
         // Zuerst die Prüfung abschalten: Das geleerte Formular zeigt keine Meldungen
         attempted = false;
         form.reset();
