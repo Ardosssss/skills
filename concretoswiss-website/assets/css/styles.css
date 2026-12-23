@@ -1253,12 +1253,22 @@ html[data-intro-stage] .hero__visual::before {
   transition: opacity 400ms ease-out;
 }
 
-/* Sicherheitsnetz, falls das Skript nicht startet: nach 2,5 s ist alles sichtbar */
+/* Sicherheitsnetz, falls main.js nicht läuft oder hängt (etwa bei sehr langsamer
+   Verbindung): 2,5 s nach dem Laden dieser Datei blendet alles in 0,4 s ein. Auf
+   Laptop und Tablet gilt das für den ganzen Einstieg, solange er wartet, auch wenn
+   main.js schon läuft und noch Bilder lädt. Auf dem Handy gilt es für Logo und
+   Schnittlinie (Text und Button sind dort ohnehin sichtbar), bis main.js startet
+   (Klasse js-ready). Startet main.js erst nach 2,5 s oder sind auf Laptop und
+   Tablet die Bilder erst dann geladen, zeigt es den Einstieg ohne Animation
+   (INTRO_FAILSAFE_MS in main.js). */
 html[data-intro-stage][data-intro="pending"] .hero__copy > *,
 html[data-intro-stage][data-intro="pending"] .emblem__img,
 html[data-intro-stage][data-intro="pending"] .emblem__bed,
 html[data-intro-stage][data-intro="pending"] .emblem__shadow,
-html[data-intro-stage][data-intro="pending"] .hero__visual::before {
+html[data-intro-stage][data-intro="pending"] .hero__cutline,
+html[data-intro-stage][data-intro="pending"] .hero__visual::before,
+html.js:not(.js-ready)[data-intro="pending"] .emblem__img,
+html.js:not(.js-ready)[data-intro="pending"] .hero__cutline {
   animation: intro-failsafe 400ms ease-out 2500ms forwards;
 }
 

@@ -235,6 +235,10 @@
      ------------------------------------------------------- */
   const WIDE_QUERY = '(min-width: 960px), (min-width: 720px) and (min-height: 500px)';
   const STAGE_QUERY = '(min-width: 720px) and (min-height: 500px)';
+  // Nach so vielen Millisekunden blendet das Sicherheitsnetz in styles.css den
+  // Einstieg ein (Animation intro-failsafe), falls dieses Skript noch nicht läuft
+  // oder auf Laptop und Tablet noch auf die Bilder wartet.
+  const INTRO_FAILSAFE_MS = 2500;
 
   function initIntro() {
     const emblem = $('[data-emblem]');
@@ -265,6 +269,14 @@
       return animation;
     };
 
+    // Startet dieses Skript erst so spät (sehr langsame Verbindung), blendet das
+    // Sicherheitsnetz den Einstieg schon ein oder gleich. Dann bleibt er ohne
+    // Animation stehen, statt nochmals zu verschwinden.
+    if (window.performance.now() >= INTRO_FAILSAFE_MS) {
+      finish();
+      return;
+    }
+
     // Falls die Bilder zu lange laden, erscheint direkt das fertige Logo.
     const loadTimeout = window.setTimeout(finish, staged ? 1800 : 2500);
 
@@ -275,6 +287,13 @@
     Promise.all([imageReady(img), ...sources.map(preload)]).then(() => {
       window.clearTimeout(loadTimeout);
       if (finished) return;
+      // Auf Laptop und Tablet blendet das Sicherheitsnetz den wartenden Einstieg
+      // nach 2,5 s ein. Kommen die Bilder erst danach, bleibt er ohne Animation
+      // stehen, statt nochmals zu verschwinden.
+      if (staged && window.performance.now() >= INTRO_FAILSAFE_MS) {
+        finish();
+        return;
+      }
       stage.style.setProperty('--emblem', `url("${img.currentSrc || img.src}")`);
       // Die Bühne in der Mitte nur ganz oben auf der Seite und im zweispaltigen Layout
       if (staged && (window.scrollY > 40 || !window.matchMedia(STAGE_QUERY).matches)) {
