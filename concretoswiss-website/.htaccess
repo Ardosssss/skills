@@ -248,12 +248,12 @@ RewriteRule ^ - [R=404,L]
   Header always set X-Frame-Options "SAMEORIGIN"
 
   # Browserfunktionen, die die Website nicht braucht, sind abgeschaltet:
-  # Standort, Mikrofon, Kamera, Bezahlfunktion, USB und interest-cohort
-  # (Interessengruppen für Werbung, «FLoC» von Chrome). Die Fotoauswahl im
+  # Standort, Mikrofon, Kamera, Bezahlfunktion und USB. Die Fotoauswahl im
   # Anfrageformular ist ein gewöhnliches Dateifeld und davon nicht
   # betroffen; die Sperre «camera» gilt nur für den direkten Kamerazugriff
-  # einer Seite.
-  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+  # einer Seite. interest-cohort («FLoC», von Chrome eingestellt) fehlt
+  # bewusst: Chrome kennt es nicht mehr und meldet es sonst in der Konsole.
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
 
   # 404.html direkt aufgerufen (Status 200) nicht in Suchmaschinen aufnehmen
   <Files "404.html">
