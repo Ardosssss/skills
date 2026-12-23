@@ -1460,6 +1460,20 @@
       });
     };
 
+    // Fokus auf ein Feld mit Fehler. focus() allein holt nur das Bedienelement ins
+    // Bild; Bezeichnung und Hinweis darüber konnten dabei unter der Kopfzeile
+    // liegen, etwa die Legende «Leistung», wenn der Knopf unten im Fenster stand.
+    // Ist das Feld oben oder unten angeschnitten, kommt es darum zuerst ganz unter
+    // die Kopfzeile (Abstand aus scroll-padding-top), dann folgt der Fokus.
+    const focusField = (control) => {
+      const box = control.closest('.field-gruppe__feld, .field') || control;
+      const top = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      if (box.getBoundingClientRect().top < top || control.getBoundingClientRect().bottom > window.innerHeight) {
+        box.scrollIntoView({ block: 'start' });
+      }
+      control.focus({ preventScroll: true });
+    };
+
     // Fotos gehen nur über die Website und nur, wenn der Server welche annimmt
     const photosAllowed = () => mode === 'server' && limits.maxDateien > 0;
 
@@ -1809,7 +1823,7 @@
           : `Ein Foto ist zu gross. ${grenzen}`;
         fields.fotos.server = { message, value: fieldValue.fotos(data) };
         setError('fotos', true, message);
-        photoInput.focus();
+        focusField(photoInput);
         return;
       }
       // Zeitfalle: frühestens SEND_MIN_MS nach dem Start senden. Den Rest wartet
@@ -1878,7 +1892,7 @@
           setError(key, true, fields[key].server.message);
         });
         if (keys.length) {
-          targets[keys[0]].focus();
+          focusField(targets[keys[0]]);
           return;
         }
       }
@@ -1949,7 +1963,7 @@
       const data = values();
       const invalid = validate(data);
       if (invalid.length) {
-        invalid[0].focus();
+        focusField(invalid[0]);
         return;
       }
       if (mode === 'server') {
