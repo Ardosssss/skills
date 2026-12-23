@@ -1487,40 +1487,96 @@
       });
     };
 
+    // Wie weit die Seite rücken muss, damit der Block eines Felds zu sehen ist
+    // (das Feld samt Bezeichnung und Meldung, bei der Meldung «Telefon oder
+    // E-Mail» die ganze Gruppe). Liegt er ganz im Fenster, bleibt die Seite
+    // stehen (0). Sonst kommt er ganz unter die Kopfzeile. Ist er dafür zu hoch
+    // (etwa das Fotofeld mit vielen Fotos auf kleinem Handy), rückt die Seite
+    // weiter, bis auch die Meldung zu sehen ist, aber nur so weit, dass das
+    // Bedienelement ganz unter der Kopfzeile bleibt; in einem sehr niedrigen
+    // Fenster bleibt die Meldung dann unten. Liegt die Seite schon am Ziel,
+    // ergibt dieselbe Rechnung 0.
+    const fieldShift = (entry, control, box) => {
+      const top = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      const bottom = window.innerHeight;
+      const rect = box.getBoundingClientRect();
+      if (rect.top >= top && rect.bottom <= bottom) return 0;
+      let shift = rect.top - top;
+      const message = entry.error && !entry.error.hidden ? entry.error.getBoundingClientRect() : null;
+      if (message && message.bottom - shift > bottom) {
+        const room = control.getBoundingClientRect().top - shift - top;
+        shift += Math.max(0, Math.min(message.bottom - shift - bottom, room));
+      }
+      return shift;
+    };
+
+    // Nachkontrolle nach focusField. Lief beim Absenden noch ein weiches
+    // Scrollen (etwa nach Bild ab), hält scrollTo es zwar an, in Chromium kann
+    // aber noch ein Schritt ankommen (gemessen bis rund 300 px); mit emulierter
+    // reduzierter Bewegung lief das Scrollen mit der Taste dort sogar ganz zu
+    // Ende. Steht die Seite danach 150 ms lang still, wird darum einmal
+    // nachgemessen und nötigenfalls nachgerückt. Das gilt höchstens 1,2 s lang
+    // und nur, solange der Fokus auf dem Feld bleibt: Verlässt er es, endet die
+    // Kontrolle, ebenso bei jeder neuen Eingabe (Taste, Zeiger, Tippen, Mausrad)
+    // und jeder geänderten Fenstergrösse (etwa durch die Bildschirmtastatur).
+    // Wer dann selbst scrollt, wird nicht zurückgeholt.
+    const SETTLE_REST_MS = 150;
+    const SETTLE_MAX_MS = 1200;
+    const SETTLE_INPUTS = ['keydown', 'pointerdown', 'touchstart', 'wheel'];
+    let stopSettle = null;
+    const settleField = (entry, control, box) => {
+      if (stopSettle) stopSettle();
+      const viewport = window.visualViewport;
+      let rest = 0;
+      let limit = 0;
+      const stop = () => {
+        window.clearTimeout(rest);
+        window.clearTimeout(limit);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', stop);
+        if (viewport) viewport.removeEventListener('resize', stop);
+        SETTLE_INPUTS.forEach((type) => window.removeEventListener(type, stop, true));
+        control.removeEventListener('blur', stop);
+        stopSettle = null;
+      };
+      const check = () => {
+        stop();
+        if (document.activeElement !== control) return;
+        const shift = fieldShift(entry, control, box);
+        if (Math.abs(shift) >= 1) window.scrollTo(window.scrollX, window.scrollY + shift);
+      };
+      const onScroll = () => {
+        window.clearTimeout(rest);
+        rest = window.setTimeout(check, SETTLE_REST_MS);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', stop);
+      if (viewport) viewport.addEventListener('resize', stop);
+      SETTLE_INPUTS.forEach((type) => window.addEventListener(type, stop, { capture: true, passive: true }));
+      control.addEventListener('blur', stop);
+      rest = window.setTimeout(check, SETTLE_REST_MS);
+      limit = window.setTimeout(stop, SETTLE_MAX_MS);
+      stopSettle = stop;
+    };
+
     // Fokus auf das Feld mit dem Fehler (Schlüssel aus fields). focus() allein
     // holt nur das Bedienelement ins Bild; Bezeichnung, Hinweis und Meldung
     // konnten dabei unter der Kopfzeile oder unter dem Fenster liegen, etwa die
     // Legende «Leistung», wenn der Knopf unten im Fenster stand. Zuerst kommt
     // darum der Fokus, ohne Scrollen: Lag er in der Kopfzeile (etwa während des
     // Sendens dorthin gewechselt), gilt oben erst danach wieder der Abstand aus
-    // scroll-padding-top. Liegt der Block (das Feld samt Bezeichnung und Meldung,
-    // bei der Meldung «Telefon oder E-Mail» die ganze Gruppe) oben oder unten
-    // nicht ganz im Fenster, kommt er ganz unter die Kopfzeile. Ist er dafür zu
-    // hoch (etwa das Fotofeld mit vielen Fotos auf kleinem Handy), rückt die
-    // Seite weiter, bis auch die Meldung zu sehen ist, aber nur so weit, dass
-    // das Bedienelement ganz unter der Kopfzeile bleibt. Gerechnet wird vor dem
-    // Scrollen, weil weiches Scrollen erst danach ankommt. scrollTo mit dem
-    // Ziel ab der jetzigen Lage läuft auch, wenn der Block schon ganz zu sehen
-    // ist: Es beendet ein noch laufendes weiches Scrollen (etwa nach Bild ab
-    // kurz vor dem Absenden), das den Block sonst wieder aus dem Bild schöbe.
+    // scroll-padding-top. Gerechnet wird vor dem Scrollen, weil weiches
+    // Scrollen erst danach ankommt. scrollTo läuft auch, wenn der Block schon
+    // ganz zu sehen ist: Es hält ein noch laufendes weiches Scrollen an, das
+    // den Block sonst wieder aus dem Bild schöbe; was danach noch ankommt,
+    // gleicht settleField aus.
     const focusField = (key) => {
       const entry = fields[key];
       const control = entry.focus;
       const box = entry.block || control.closest('.field-gruppe__feld, .field') || control;
       control.focus({ preventScroll: true });
-      const top = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
-      const bottom = window.innerHeight;
-      const rect = box.getBoundingClientRect();
-      let shift = 0;
-      if (rect.top < top || rect.bottom > bottom) {
-        shift = rect.top - top;
-        const message = entry.error && !entry.error.hidden ? entry.error.getBoundingClientRect() : null;
-        if (message && message.bottom - shift > bottom) {
-          const room = control.getBoundingClientRect().top - shift - top;
-          shift += Math.max(0, Math.min(message.bottom - shift - bottom, room));
-        }
-      }
-      window.scrollTo(window.scrollX, window.scrollY + shift);
+      window.scrollTo(window.scrollX, window.scrollY + fieldShift(entry, control, box));
+      settleField(entry, control, box);
     };
 
     // Fotos gehen nur über die Website und nur, wenn der Server welche annimmt
