@@ -1258,9 +1258,9 @@ html[data-intro-stage] .hero__visual::before {
    Laptop und Tablet gilt das für den ganzen Einstieg, solange er wartet, auch wenn
    main.js schon läuft und noch Bilder lädt. Auf dem Handy gilt es für Logo und
    Schnittlinie (Text und Button sind dort ohnehin sichtbar), bis main.js startet
-   (Klasse js-ready). Startet main.js erst nach 2,5 s oder sind auf Laptop und
-   Tablet die Bilder erst dann geladen, zeigt es den Einstieg ohne Animation
-   (INTRO_FAILSAFE_MS in main.js). */
+   (Klasse js-ready); danach zeigt main.js sie spätestens 2,5 s nach dem Aufruf.
+   Startet main.js erst später oder sind auf Laptop und Tablet die Bilder erst
+   dann geladen, zeigt es den Einstieg ohne Animation (INTRO_FAILSAFE_MS). */
 html[data-intro-stage][data-intro="pending"] .hero__copy > *,
 html[data-intro-stage][data-intro="pending"] .emblem__img,
 html[data-intro-stage][data-intro="pending"] .emblem__bed,

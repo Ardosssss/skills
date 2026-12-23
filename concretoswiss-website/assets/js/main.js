@@ -235,9 +235,11 @@
      ------------------------------------------------------- */
   const WIDE_QUERY = '(min-width: 960px), (min-width: 720px) and (min-height: 500px)';
   const STAGE_QUERY = '(min-width: 720px) and (min-height: 500px)';
-  // Nach so vielen Millisekunden blendet das Sicherheitsnetz in styles.css den
-  // Einstieg ein (Animation intro-failsafe), falls dieses Skript noch nicht läuft
-  // oder auf Laptop und Tablet noch auf die Bilder wartet.
+  // Millisekunden seit dem Aufruf der Seite (performance.now()), nach denen der
+  // Einstieg nicht mehr wartet. Das Sicherheitsnetz in styles.css (Animation
+  // intro-failsafe) blendet nach derselben Zeit ein, zählt aber ab dem Laden des
+  // Stylesheets und beginnt darum nie früher. Es gilt, solange dieses Skript
+  // nicht läuft, auf Laptop und Tablet auch, solange es auf die Bilder wartet.
   const INTRO_FAILSAFE_MS = 2500;
 
   function initIntro() {
@@ -270,15 +272,19 @@
     };
 
     // Startet dieses Skript erst so spät (sehr langsame Verbindung), blendet das
-    // Sicherheitsnetz den Einstieg schon ein oder gleich. Dann bleibt er ohne
+    // Sicherheitsnetz den Einstieg vielleicht schon ein. Dann bleibt er ohne
     // Animation stehen, statt nochmals zu verschwinden.
     if (window.performance.now() >= INTRO_FAILSAFE_MS) {
       finish();
       return;
     }
 
-    // Falls die Bilder zu lange laden, erscheint direkt das fertige Logo.
-    const loadTimeout = window.setTimeout(finish, staged ? 1800 : 2500);
+    // Falls die Bilder zu lange laden, erscheint direkt das fertige Logo: auf
+    // Laptop und Tablet 1,8 s nach dem Start dieses Skripts, am Handy spätestens
+    // INTRO_FAILSAFE_MS nach dem Aufruf der Seite. Dort gilt das Sicherheitsnetz
+    // nur, bis dieses Skript startet; ohne diese Grenze fehlten Logo und
+    // Schnittlinie bei spätem Start bis zu 5 s lang.
+    const loadTimeout = window.setTimeout(finish, staged ? 1800 : INTRO_FAILSAFE_MS - window.performance.now());
 
     // Die Masken für G, T und Schrift stehen als Daten im CSS und brauchen kein Vorladen.
     const sources = ['assets/img/emblem-core.webp'];
@@ -288,8 +294,8 @@
       window.clearTimeout(loadTimeout);
       if (finished) return;
       // Auf Laptop und Tablet blendet das Sicherheitsnetz den wartenden Einstieg
-      // nach 2,5 s ein. Kommen die Bilder erst danach, bleibt er ohne Animation
-      // stehen, statt nochmals zu verschwinden.
+      // frühestens INTRO_FAILSAFE_MS nach dem Aufruf ein. Kommen die Bilder erst
+      // danach, bleibt er ohne Animation stehen, statt nochmals zu verschwinden.
       if (staged && window.performance.now() >= INTRO_FAILSAFE_MS) {
         finish();
         return;
