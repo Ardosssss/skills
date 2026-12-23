@@ -462,13 +462,26 @@ def ausfuehren(args):
         w, h = bild.size
         seiten.append(w / h)
         ausgaben, faktor, flaeche = aufbereiten(bild, not args.kein_zuschnitt)
-        if faktor > 1.0 + 1e-9:
-            # Vorher-Nachher-Karten haben keine grosse Ansicht; die Fassung 1600 x 1200 zeigt dort die
-            # Karte selbst auf hochauflösenden Bildschirmen (siehe SIZES).
-            wo = ('Die Karte zeigt es auf hochauflösenden Bildschirmen, etwa auf dem Handy,' if a['vergleich']
-                  else 'Die grosse Ansicht zeigt es')
+        # Gewarnt wird nur, wenn die Fassung 1600 x 1200 aus dem Foto vergrössert werden muss (Faktor
+        # gerundet über 1,00). Ab 1600 px Breite hilft ein grösseres Foto nicht mehr.
+        if round(faktor, 2) > 1 and a['vergleich']:
+            # Vorher-Nachher-Karten haben keine grosse Ansicht. Erscheint die Karte breiter als
+            # 1600 / faktor Bildpunkte, ist das Foto auf dem Bildschirm vergrössert. Die Fassung
+            # 1600 x 1200 lädt sie bei hoher Pixeldichte (siehe SIZES), auf Handys also meist. Unter
+            # 720 px Fensterbreite ist die Karte rund 91 % so breit wie das Fenster, angezeigt also
+            # rund 0,91 x Breite x Pixeldichte Bildpunkte; eine feste Obergrenze gibt es nicht.
+            # Gemessen in Chromium: Handys im Hochformat 981 bis 1171 (360 bis 430 px, DPR 2,625 bis 3)
+            # und rund 1300 bei DPR 3,5 bis 4,5; im Querformat und auf Faltgeräten bis 1959 (719 px,
+            # DPR 3), bei DPR 4 und 4,5 auch rund 2300 und 2700 (640 x 360 und 658 x 320 px).
+            ab = GROESSEN[0][0] / faktor
             warnen(f'{pfad.name} ist kleiner als 1600 x 1200 px (genutzt {flaeche[0]:.0f} x {flaeche[1]:.0f} px). '
-                   f'{wo} um den Faktor {zahl(faktor)} vergrössert, also unscharf; '
+                   f'Erscheint die Karte breiter als {ab:.0f} Bildpunkte, ist das Foto vergrössert und wirkt '
+                   'unscharf. Auf Handys erscheint sie im Hochformat meist rund 1000 bis 1300 Bildpunkte '
+                   'breit, im Querformat und auf Faltgeräten bis rund 2000, bei sehr hoher Pixeldichte noch '
+                   'breiter. Wenn möglich das Originalfoto verwenden.')
+        elif round(faktor, 2) > 1:
+            warnen(f'{pfad.name} ist kleiner als 1600 x 1200 px (genutzt {flaeche[0]:.0f} x {flaeche[1]:.0f} px). '
+                   f'Die grosse Ansicht zeigt es um den Faktor {zahl(faktor)} vergrössert, also unscharf; '
                    'wenn möglich das Originalfoto verwenden.')
         teile = []
         for (b, h2), bild_aus in ausgaben.items():
