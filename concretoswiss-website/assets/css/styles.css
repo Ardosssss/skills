@@ -112,6 +112,10 @@ body {
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Ein Wort, das allein nicht in die Zeile passt (etwa «Renovationsarbeiten»
+     bei grosser Grundschrift), bricht um, statt über den Rand zu ragen; das
+     zählt auch für die Breite von Spalten. Andere Wörter bleiben ganz. */
+  overflow-wrap: anywhere;
   overflow-x: hidden;
   overflow-x: clip;
 }
@@ -367,12 +371,18 @@ p {
   justify-content: space-between;
   gap: 12px;
   height: var(--header-h);
+  /* Bei Grundschrift über 24 px darf die Kopfzeile breiter werden als der
+     Inhalt darunter (bis 50rem statt 1200 px), damit Marke, Links und
+     Telefonnummer nebeneinander Platz haben. Bis 24 px bleibt sie gleich
+     breit wie der Inhalt. */
+  max-width: calc(max(var(--wrap), 50rem) + 2 * var(--pad));
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   min-height: 44px;
   font-weight: 700;
   text-decoration: none;
@@ -428,9 +438,20 @@ p {
 }
 
 .brand__name {
+  overflow: hidden;
   font-size: 1rem;
+  /* Bei grosser Grundschrift im schmalen Fenster nur so gross, dass der
+     Schriftzug neben der Menütaste Platz hat: Zeichen, G/T, Abstände und
+     Taste brauchen 149 px, dazu die beiden Ränder (--pad: bis 348 px
+     Fensterbreite je 16 px, darüber 4,6vw). Der Schriftzug ist rund 7,4-mal
+     so breit wie seine Schriftgrösse (gerechnet mit 7,65). Bei 16 px
+     Grundschrift greift die Grenze erst unter rund 305 px Fensterbreite.
+     Passt er trotzdem nicht, endet er mit «…», statt über die Taste zu
+     reichen. */
+  font-size: min(1rem, 13vw - 23.7px, 11.8vw - 19.5px);
   letter-spacing: 0.01em;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .site-nav {
@@ -704,7 +725,13 @@ p {
   display: none;
 }
 
-@media (max-width: 719px) {
+/* Die Grenzen der Kopfzeile stehen in em und wachsen so mit der Grundschrift
+   des Browsers: Bei 16 px gelten 720, 960 und 1024 px. Bei grösserer Schrift
+   (etwa «Sehr gross» mit 24 px) erscheint das Menü schon in breiteren Fenstern,
+   statt dass «Anfrage» über den Rand ragt. «not all and (min-width: …)» trifft
+   genau die Breiten unter der Grenze; mit max-width: 44.9375em bliebe bei 24 px
+   etwa 1079 px ohne passende Regel. main.js (initNav) nutzt dieselbe Grenze. */
+@media not all and (min-width: 45em) {
   .site-links {
     display: none;
   }
@@ -722,8 +749,9 @@ p {
   }
 }
 
-/* Tablet: vier Einträge haben neben der Marke nur Platz, wenn sie enger stehen */
-@media (min-width: 720px) and (max-width: 959px) {
+/* Tablet: vier Einträge haben neben der Marke nur Platz, wenn sie enger stehen
+   (unter 960 px; schmaler blendet die Regel oben die Links ganz aus) */
+@media not all and (min-width: 60em) {
   .site-links {
     gap: 0;
   }
@@ -2275,6 +2303,7 @@ html:not(.js) [data-copy-draft] {
 
 .request__grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 36px;
   grid-template-areas:
     "intro"
@@ -3992,7 +4021,6 @@ html:not(.js) .mark__hint {
 
 .legal__body {
   max-width: 720px;
-  overflow-wrap: break-word;
 }
 
 .legal__body > * + * {
@@ -4273,7 +4301,9 @@ html:not(.js) .mark__hint {
   top: -12px;
   left: 6px;
   padding: 2px 7px;
-  font-size: 0.6875rem;
+  /* Höchstens 11 px wie bei 16 px Grundschrift: Grösser ragten die Marken
+     am Handy über den Rand (Entwurfsansicht, etwa «Sehr gross» mit 24 px). */
+  font-size: min(0.6875rem, 11px);
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: 0.02em;
@@ -4311,6 +4341,13 @@ p.is-platzhalter > .platzhalter-marke,
   bottom: calc(100% + 13px);
 }
 
+/* Telefon in der Kopfzeile: Die Marke beginnt am oberen Rand der Kopfzeile
+   (der Eintrag steht in ihrer Mitte), auch wenn er bei grosser Grundschrift
+   höher wird; mit -12px ragte sie 2 px, bei 32 px Grundschrift 7 px darüber. */
+.site-links__tel.is-platzhalter > .platzhalter-marke {
+  top: calc(50% - var(--header-h) / 2);
+}
+
 /* ---------- Telefon und WhatsApp (sobald eingetragen) ---------- */
 
 /* Eine Nummer bricht nie mitten in den Ziffern um */
@@ -4321,18 +4358,18 @@ p.is-platzhalter > .platzhalter-marke,
 /* Entwurfsansicht am Handy und Tablet: Der Platzhaltertext («Telefonnummer folgt»)
    darf umbrechen, damit er schmale Spalten nicht sprengt. Eine eingetragene Nummer
    steht nicht mehr in einem Platzhalter und bricht weiterhin nie um. */
-@media (max-width: 1023px) {
+@media not all and (min-width: 64em) {
   .is-platzhalter [data-kontakt-nummer] {
     white-space: normal;
   }
 }
 
-/* Kopfzeile: Telefon erst ab 1024 px, darunter fehlt der Platz */
+/* Kopfzeile: Telefon erst ab 1024 px (64em), darunter fehlt der Platz */
 .site-links__tel {
   display: none;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .site-links__tel {
     display: block;
   }
@@ -4433,7 +4470,9 @@ p.is-platzhalter > .platzhalter-marke,
 
 /* «Anrufen» so breit wie nötig, «Projekt anfragen» füllt den Rest und
    bleibt einzeilig. Unter 360 px zeigt «Anrufen» nur das Symbol; der
-   Text bleibt als Name für Screenreader erhalten. */
+   Text bleibt als Name für Screenreader erhalten. Die Grenze steht in em
+   (22.5em): Bei grösserer Grundschrift gilt sie auch in breiteren Fenstern,
+   damit «Projekt anfragen» Platz behält. */
 .cta-leiste .cta-leiste__tel {
   flex: 0 0 auto;
 }
@@ -4442,7 +4481,7 @@ p.is-platzhalter > .platzhalter-marke,
   flex: 1 1 auto;
 }
 
-@media (max-width: 359px) {
+@media not all and (min-width: 22.5em) {
   .cta-leiste .cta-leiste__tel {
     gap: 0;
     padding: 0 15px;

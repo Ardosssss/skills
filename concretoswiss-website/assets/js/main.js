@@ -102,11 +102,12 @@
 
   /* -------------------------------------------------------
      0. Navigation
-     Handy (unter 720 px): Drei Striche öffnen das Menü unter der
-     Kopfzeile, offen werden sie zum X. Das Menü ist ein
-     details-Element und öffnet auch ohne Skript. Hier kommen dazu:
-     Ausblenden beim Schliessen, abgedunkelte Seite, Schliessen per
-     Escape, Tippen daneben, Wahl eines Links oder Wegtabben.
+     Handy (unter 720 px, bei grösserer Grundschrift auch breiter): Drei
+     Striche öffnen das Menü unter der Kopfzeile, offen werden sie zum X.
+     Das Menü ist ein details-Element und öffnet auch ohne Skript. Hier
+     kommen dazu: Ausblenden beim Schliessen, abgedunkelte Seite,
+     Schliessen per Escape, Tippen daneben, Wahl eines Links oder
+     Wegtabben.
      ------------------------------------------------------- */
   function initNav() {
     const header = $('.site-header');
@@ -115,7 +116,9 @@
     const panel = menu && $('.site-menu', menu);
     if (!toggle || !panel) return;
 
-    const narrow = window.matchMedia('(max-width: 719px)');
+    // Dieselbe Grenze wie in styles.css (Kopfzeile), in em: 720 px bei 16 px
+    // Grundschrift, bei grösserer Schrift entsprechend mehr
+    const narrow = window.matchMedia('not all and (min-width: 45em)');
     let scrim = null;
     let hideTimer = 0;
     let exit = null;
