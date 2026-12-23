@@ -1492,13 +1492,14 @@
 
     // Wie weit die Seite rücken muss, damit der Block eines Felds zu sehen ist
     // (das Feld samt Bezeichnung und Meldung, bei der Meldung «Telefon oder
-    // E-Mail» die ganze Gruppe). Liegt er ganz im Fenster, bleibt die Seite
-    // stehen (0). Sonst kommt er ganz unter die Kopfzeile. Ist er dafür zu hoch
-    // (etwa das Fotofeld mit vielen Fotos auf kleinem Handy), rückt die Seite
-    // weiter, bis auch die Meldung zu sehen ist, aber nur so weit, dass das
-    // Bedienelement ganz unter der Kopfzeile bleibt; in einem sehr niedrigen
-    // Fenster bleibt die Meldung dann unten. Liegt die Seite schon am Ziel,
-    // ergibt dieselbe Rechnung 0.
+    // E-Mail» die ganze Gruppe). Liegt er ganz im Fenster, oben mindestens im
+    // Abstand aus scroll-padding-top, bleibt die Seite stehen (0); näher an der
+    // Kopfzeile rückt er um diesen Rest nach. Sonst kommt er ganz unter die
+    // Kopfzeile. Ist er dafür zu hoch (etwa das Fotofeld mit vielen Fotos auf
+    // kleinem Handy), rückt die Seite weiter, bis auch die Meldung zu sehen
+    // ist, aber nur so weit, dass das Bedienelement ganz unter der Kopfzeile
+    // bleibt; in einem sehr niedrigen Fenster bleibt die Meldung dann unten.
+    // Liegt die Seite schon am Ziel, ergibt dieselbe Rechnung 0.
     const fieldShift = (entry, control, box) => {
       const top = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
       const bottom = window.innerHeight;
