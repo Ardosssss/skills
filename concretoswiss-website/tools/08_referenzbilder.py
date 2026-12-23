@@ -463,8 +463,12 @@ def ausfuehren(args):
         seiten.append(w / h)
         ausgaben, faktor, flaeche = aufbereiten(bild, not args.kein_zuschnitt)
         if faktor > 1.0 + 1e-9:
+            # Vorher-Nachher-Karten haben keine grosse Ansicht; die Fassung 1600 x 1200 zeigt dort die
+            # Karte selbst auf hochauflösenden Bildschirmen (siehe SIZES).
+            wo = ('Die Karte zeigt es auf hochauflösenden Bildschirmen, etwa auf dem Handy,' if a['vergleich']
+                  else 'Die grosse Ansicht zeigt es')
             warnen(f'{pfad.name} ist kleiner als 1600 x 1200 px (genutzt {flaeche[0]:.0f} x {flaeche[1]:.0f} px). '
-                   f'Die grosse Ansicht wird um den Faktor {zahl(faktor)} vergrössert und wirkt unscharf; '
+                   f'{wo} um den Faktor {zahl(faktor)} vergrössert, also unscharf; '
                    'wenn möglich das Originalfoto verwenden.')
         teile = []
         for (b, h2), bild_aus in ausgaben.items():
