@@ -122,8 +122,8 @@ Die Seite enthält bewusst noch keine Projekte, weil keine bestätigten vorliege
 In der Entwurfsansicht stehen zusätzlich zwei Musterkarten, eine mit Foto und eine mit Vorher-Nachher-Regler. Sie zeigen, wie ein Projekt erscheint. Sie stehen in einem `<template>` und kommen auf concretoswiss.ch gar nicht ins Dokument.
 
 - Die Zahl der Projekte pro Leistung zählt das Skript selbst. Der Filter erscheint, sobald mindestens zwei Leistungen vertreten sind.
-- Ein Klick auf ein Bild öffnet die Bildansicht: alle Bilder des Projekts, blättern mit Pfeilen, Pfeiltasten oder Wischen, schliessen mit Escape, dem Knopf oder Tippen neben das Bild.
-- Die Bilder laden erst kurz bevor sie ins Bild kommen (`loading="lazy"`, so gibt sie Werkzeug 08 aus). Ausgenommen ist die oberste Reihe, die gleich zu sehen ist: Das Skript lädt sie sofort, am Handy eine Karte, ab 720 px zwei, ab 1100 px drei, bei einem Filter aus der Adresse die ersten sichtbaren.
+- Ein Klick auf ein Bild öffnet die Bildansicht (ausser bei Vorher-Nachher-Karten: Dort setzt ein Klick den Regler): alle Bilder des Projekts, blättern mit Pfeilen, Pfeiltasten oder Wischen, schliessen mit Escape, dem Knopf oder Tippen neben das Bild.
+- Die Bilder sind mit `loading="lazy"` ausgezeichnet (so gibt sie Werkzeug 08 aus); wann der Browser sie lädt, entscheidet er selbst. Chromium fragt sie je nach Verbindung schon weit vor dem sichtbaren Bereich an. Die oberste Reihe, die gleich zu sehen ist, stellt das Skript auf sofortiges Laden (`loading="eager"`): am Handy eine Karte, ab 720 px zwei, ab 1100 px drei, bei einem Filter aus der Adresse die ersten sichtbaren. Das ist Vorsorge für Browser, die verzögerte Bilder erst kurz vor dem sichtbaren Bereich anfragen; in Chromium brachte es lokal keinen messbaren Vorsprung.
 
 ### Referenzen ergänzen
 
@@ -146,7 +146,7 @@ Vorher-Nachher-Vergleich:
 python3 tools/08_referenzbilder.py --projekt betonflaeche-ausbesserung --titel "Titel des Projekts" --ort "Ort" --leistung betonkosmetik --alt "Was beide Bilder zeigen" --vorher vorher.jpg --nachher nachher.jpg
 ```
 
-Weitere Angaben: `--jahr` (nur wenn bekannt), `--text` (ein bis zwei Sätze), `--kein-zuschnitt` (ganzes Foto auf dunklem Grund). Das Werkzeug braucht Pillow (`python3 -m pip install Pillow`). Die ausgegebene Karte kommt in die Liste `<ul class="refs__grid" data-refs-grid>` in `referenzen.html`, vor das `<template>` mit den Mustern. Von Hand sieht eine Karte so aus:
+Weitere Angaben: `--jahr` (nur wenn bekannt), `--text` (ein bis zwei Sätze), `--kein-zuschnitt` (ganzes Foto auf dunklem Grund). Das Werkzeug braucht Pillow (`python3 -m pip install Pillow`). Die ausgegebene Karte kommt als erster Eintrag in die Liste `<ul class="refs__grid" data-refs-grid>` in `referenzen.html`, direkt nach dem Kommentar «Projekte hier einfügen …» (das neueste Projekt zuoberst), so wie es Werkzeug 08 beschreibt. Von Hand sieht eine Karte so aus:
 
 ```html
 <li class="ref" data-leistung="diamanttechnik">

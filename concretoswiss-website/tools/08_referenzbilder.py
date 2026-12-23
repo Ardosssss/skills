@@ -502,19 +502,25 @@ def ausfuehren(args):
     print()
     print(karte)
     print()
-    print('So fügen Sie die Karte ein:')
-    print('  1. referenzen.html öffnen und die Liste <ul class="refs__grid" data-refs-grid> suchen.')
-    print('  2. Die Karte als ersten Eintrag der Liste einfügen, direkt nach dem Kommentar')
-    print('     «Projekte hier einfügen …» (das neueste Projekt steht zuoberst).')
-    print('  3. Die Seite im Browser öffnen und prüfen: Bild, grosse Ansicht'
-          + (', Regler' if a['vergleich'] else '') + ' und Filter.')
-    print(f'Die Bilder liegen in assets/img/referenzen/{a["slug"]}/ und enthalten keine Metadaten (EXIF, GPS).')
-    print('Bilder und Ortsangabe nur mit Einverständnis der Auftraggeberin oder des Auftraggebers '
-          'veröffentlichen.')
     try:
         seite = referenzen.read_text('utf-8', 'replace') if referenzen.is_file() else ''
     except OSError:
         seite = ''
+    print('So fügen Sie die Karte ein:')
+    print('  1. referenzen.html öffnen und die Liste <ul class="refs__grid" data-refs-grid> suchen.')
+    print('  2. Die Karte als ersten Eintrag der Liste einfügen, direkt nach dem Kommentar')
+    print('     «Projekte hier einfügen …» (das neueste Projekt steht zuoberst).')
+    # Vorher-Nachher-Karten haben keine grosse Ansicht: Ein Klick setzt den Regler.
+    if a['vergleich']:
+        print('  3. Die Seite im Browser öffnen und prüfen: beide Bilder, Regler und Filter.')
+    else:
+        print('  3. Die Seite im Browser öffnen und prüfen: Bild, grosse Ansicht und Filter.')
+    if 'Erste Projektbeispiele folgen.' in seite:
+        print('  4. Beim ersten Projekt im Kopf von referenzen.html den Satz «Erste Projektbeispiele')
+        print('     folgen.» aus description und og:description streichen.')
+    print(f'Die Bilder liegen in assets/img/referenzen/{a["slug"]}/ und enthalten keine Metadaten (EXIF, GPS).')
+    print('Bilder und Ortsangabe nur mit Einverständnis der Auftraggeberin oder des Auftraggebers '
+          'veröffentlichen.')
     if f'assets/img/referenzen/{a["slug"]}/' in seite:
         print(f'Hinweis: referenzen.html enthält schon eine Karte für «{a["slug"]}». Ersetzen Sie die alte Karte, '
               'statt eine zweite einzufügen.')

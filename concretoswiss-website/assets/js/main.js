@@ -2182,9 +2182,11 @@
     const wanted = serviceKey(urlParam('leistung'));
     apply(wanted && totals[wanted] && !(group && group.hidden) ? wanted : 'alle', false);
 
-    // Im HTML laden alle Bilder erst beim Scrollen (loading="lazy"). Die oberste
-    // Reihe steht aber im ersten Bildschirm und lädt darum sofort: am Handy eine
-    // Karte, ab 720 px zwei, ab 1100 px drei (wie die Spalten im CSS).
+    // Im HTML sind alle Bilder mit loading="lazy" ausgezeichnet; wann der Browser
+    // sie lädt, entscheidet er selbst. Die oberste Reihe steht im ersten Bildschirm
+    // und lädt darum sofort (Vorsorge für Browser, die erst kurz vor dem sichtbaren
+    // Bereich anfragen): am Handy eine Karte, ab 720 px zwei, ab 1100 px drei (wie
+    // die Spalten im CSS).
     const perRow = window.matchMedia('(min-width: 1100px)').matches ? 3
       : window.matchMedia('(min-width: 720px)').matches ? 2 : 1;
     items.filter((item) => !item.hidden).slice(0, perRow).forEach((item) => {
