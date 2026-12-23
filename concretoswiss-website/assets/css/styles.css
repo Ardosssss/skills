@@ -86,6 +86,13 @@ html:has(.nav-menu[open] :focus) {
   }
 }
 
+/* Solange das Formular Meldungen einblendet und das Scrollen zum Feld mit dem
+   Fehler anstösst, hält der Browser keine Stelle der Seite fest (main.js,
+   showErrors). */
+html.is-ohne-anker {
+  overflow-anchor: none;
+}
+
 body {
   margin: 0;
   min-height: 100svh;

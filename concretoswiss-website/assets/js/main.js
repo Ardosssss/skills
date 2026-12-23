@@ -1579,6 +1579,27 @@
       settleField(entry, control, box);
     };
 
+    // Meldungen einblenden und zum ersten Feld mit Fehler: show() blendet sie
+    // ein und gibt den Schlüssel dieses Felds zurück (keinen, wenn alles
+    // stimmt). Bis focusField gerechnet und das Scrollen angestossen hat, gilt
+    // kein Scroll-Anchoring (html.is-ohne-anker). Sonst verschob Chromium die
+    // Seite beim Einblenden schon vor focusField, auch wenn der Block mit dem
+    // Fehler ganz im Fenster lag (gemessen bis 115 px, bei weichem Scrollen als
+    // Ruck zu sehen). Was schon vorher geändert war (etwa eine Meldung, die die
+    // Prüfung beim Tippen eben ausgeblendet hat), gleicht das Anchoring noch
+    // aus: darum zuerst das Layout (offsetHeight), dann die Klasse.
+    const showErrors = (show) => {
+      void form.offsetHeight;
+      root.classList.add('is-ohne-anker');
+      try {
+        const key = show();
+        if (key) focusField(key);
+        return key;
+      } finally {
+        root.classList.remove('is-ohne-anker');
+      }
+    };
+
     // Fotos gehen nur über die Website und nur, wenn der Server welche annimmt
     const photosAllowed = () => mode === 'server' && limits.maxDateien > 0;
 
@@ -1927,8 +1948,10 @@
           ? `Die Fotos sind zusammen zu gross. ${grenzen}`
           : `Ein Foto ist zu gross. ${grenzen}`;
         fields.fotos.server = { message, value: fieldValue.fotos(data) };
-        setError('fotos', true, message);
-        focusField('fotos');
+        showErrors(() => {
+          setError('fotos', true, message);
+          return 'fotos';
+        });
         return;
       }
       // Zeitfalle: frühestens SEND_MIN_MS nach dem Start senden. Den Rest wartet
@@ -1991,12 +2014,14 @@
       if (response && (response.status === 422 || response.status === 413) && answer && answer.felder) {
         const order = ['leistung', 'projektort', 'beschreibung', 'fotos', 'name', 'telefon', 'email', 'kontakt'];
         const keys = order.filter((key) => answer.felder[key]);
-        keys.forEach((key) => {
-          fields[key].server = { message: String(answer.felder[key]), value: fieldValue[key](data) };
-          setError(key, true, fields[key].server.message);
-        });
         if (keys.length) {
-          focusField(keys[0]);
+          showErrors(() => {
+            keys.forEach((key) => {
+              fields[key].server = { message: String(answer.felder[key]), value: fieldValue[key](data) };
+              setError(key, true, fields[key].server.message);
+            });
+            return keys[0];
+          });
           return;
         }
       }
@@ -2063,13 +2088,12 @@
       event.preventDefault();
       if (sending) return;
       attempted = true;
-      hideFeedback();
       const data = values();
-      const invalid = validate(data);
-      if (invalid.length) {
-        focusField(invalid[0]);
-        return;
-      }
+      const first = showErrors(() => {
+        hideFeedback();
+        return validate(data)[0];
+      });
+      if (first) return;
       if (mode === 'server') {
         sending = true;
         setBusy(true);
