@@ -1434,17 +1434,19 @@
     const elapsed = () => Math.max(0, Math.floor(clock() - startedAt));
 
     // Feld, Fehlermeldung und die Elemente, die als ungültig gelten.
+    // focus: Bedienelement, das bei einem Fehler den Fokus bekommt; block: was
+    // dabei ganz zu sehen sein soll, falls nicht nur das Feld darum herum.
     // standard: Text der Meldung im HTML; server: Meldung des Servers (422)
     // samt dem Wert, für den sie gilt.
     const fields = {
-      leistung: { targets: [fieldset], error: $('#leistung-error', form) },
-      projektort: { targets: [place], error: $('#projektort-error', form) },
-      beschreibung: { targets: [description], error: $('#beschreibung-error', form) },
-      fotos: { targets: [photoInput], error: $('#fotos-error', form) },
-      name: { targets: [nameInput], error: $('#name-error', form) },
-      telefon: { targets: [phoneInput], error: $('#telefon-error', form) },
-      email: { targets: [mailInput], error: $('#email-error', form) },
-      kontakt: { targets: [phoneInput, mailInput], error: $('#kontakt-error', form) },
+      leistung: { targets: [fieldset], focus: boxes[0], error: $('#leistung-error', form) },
+      projektort: { targets: [place], focus: place, error: $('#projektort-error', form) },
+      beschreibung: { targets: [description], focus: description, error: $('#beschreibung-error', form) },
+      fotos: { targets: [photoInput], focus: photoInput, error: $('#fotos-error', form) },
+      name: { targets: [nameInput], focus: nameInput, error: $('#name-error', form) },
+      telefon: { targets: [phoneInput], focus: phoneInput, error: $('#telefon-error', form) },
+      email: { targets: [mailInput], focus: mailInput, error: $('#email-error', form) },
+      kontakt: { targets: [phoneInput, mailInput], focus: phoneInput, block: contactGroup, error: $('#kontakt-error', form) },
     };
     Object.keys(fields).forEach((key) => {
       const entry = fields[key];
@@ -1479,18 +1481,40 @@
       });
     };
 
-    // Fokus auf ein Feld mit Fehler. focus() allein holt nur das Bedienelement ins
-    // Bild; Bezeichnung und Hinweis darüber konnten dabei unter der Kopfzeile
-    // liegen, etwa die Legende «Leistung», wenn der Knopf unten im Fenster stand.
-    // Ist das Feld oben oder unten angeschnitten, kommt es darum zuerst ganz unter
-    // die Kopfzeile (Abstand aus scroll-padding-top), dann folgt der Fokus.
-    const focusField = (control) => {
-      const box = control.closest('.field-gruppe__feld, .field') || control;
-      const top = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
-      if (box.getBoundingClientRect().top < top || control.getBoundingClientRect().bottom > window.innerHeight) {
-        box.scrollIntoView({ block: 'start' });
-      }
+    // Fokus auf das Feld mit dem Fehler (Schlüssel aus fields). focus() allein
+    // holt nur das Bedienelement ins Bild; Bezeichnung, Hinweis und Meldung
+    // konnten dabei unter der Kopfzeile oder unter dem Fenster liegen, etwa die
+    // Legende «Leistung», wenn der Knopf unten im Fenster stand. Zuerst kommt
+    // darum der Fokus, ohne Scrollen: Lag er in der Kopfzeile (etwa während des
+    // Sendens dorthin gewechselt), gilt oben erst danach wieder der Abstand aus
+    // scroll-padding-top. Liegt der Block (das Feld samt Bezeichnung und Meldung,
+    // bei der Meldung «Telefon oder E-Mail» die ganze Gruppe) oben oder unten
+    // nicht ganz im Fenster, kommt er ganz unter die Kopfzeile. Ist er dafür zu
+    // hoch (etwa das Fotofeld mit vielen Fotos auf kleinem Handy), rückt die
+    // Seite weiter, bis auch die Meldung zu sehen ist, aber nur so weit, dass
+    // das Bedienelement ganz unter der Kopfzeile bleibt. Gerechnet wird vor dem
+    // Scrollen, weil weiches Scrollen erst danach ankommt. scrollTo mit dem
+    // Ziel ab der jetzigen Lage läuft auch, wenn der Block schon ganz zu sehen
+    // ist: Es beendet ein noch laufendes weiches Scrollen (etwa nach Bild ab
+    // kurz vor dem Absenden), das den Block sonst wieder aus dem Bild schöbe.
+    const focusField = (key) => {
+      const entry = fields[key];
+      const control = entry.focus;
+      const box = entry.block || control.closest('.field-gruppe__feld, .field') || control;
       control.focus({ preventScroll: true });
+      const top = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      const bottom = window.innerHeight;
+      const rect = box.getBoundingClientRect();
+      let shift = 0;
+      if (rect.top < top || rect.bottom > bottom) {
+        shift = rect.top - top;
+        const message = entry.error && !entry.error.hidden ? entry.error.getBoundingClientRect() : null;
+        if (message && message.bottom - shift > bottom) {
+          const room = control.getBoundingClientRect().top - shift - top;
+          shift += Math.max(0, Math.min(message.bottom - shift - bottom, room));
+        }
+      }
+      window.scrollTo(window.scrollX, window.scrollY + shift);
     };
 
     // Fotos gehen nur über die Website und nur, wenn der Server welche annimmt
@@ -1579,27 +1603,27 @@
     // der Wert genau ihres Felds ändert; bis dahin gilt das Feld als ungültig.
     const validate = (data) => {
       const invalid = [];
-      const check = (key, bad, target, message) => {
+      const check = (key, bad, message) => {
         const entry = fields[key];
         if (entry.server && entry.server.value === fieldValue[key](data)) {
           setError(key, true, entry.server.message);
-          invalid.push(target);
+          invalid.push(key);
           return;
         }
         entry.server = null;
         setError(key, bad, message);
-        if (bad) invalid.push(target);
+        if (bad) invalid.push(key);
       };
-      check('leistung', data.services.length === 0, boxes[0]);
-      check('projektort', !data.place, place);
-      check('beschreibung', !data.text, description);
+      check('leistung', data.services.length === 0);
+      check('projektort', !data.place);
+      check('beschreibung', !data.text);
       const photoMessage = photosAllowed() ? photoProblem(data.photos) : '';
-      check('fotos', Boolean(photoMessage), photoInput, photoMessage);
-      check('name', !data.name, nameInput);
-      check('telefon', Boolean(data.phone) && (!PHONE_OK.test(data.phone) || digits(data.phone) < 6), phoneInput);
+      check('fotos', Boolean(photoMessage), photoMessage);
+      check('name', !data.name);
+      check('telefon', Boolean(data.phone) && (!PHONE_OK.test(data.phone) || digits(data.phone) < 6));
       const mailBad = Boolean(data.mail) && !mailOk(data.mail);
-      check('email', mailBad, mailInput, mailBad ? mailMessage(data.mail) : '');
-      check('kontakt', !data.phone && !data.mail, phoneInput);
+      check('email', mailBad, mailBad ? mailMessage(data.mail) : '');
+      check('kontakt', !data.phone && !data.mail);
       return invalid;
     };
 
@@ -1842,7 +1866,7 @@
           : `Ein Foto ist zu gross. ${grenzen}`;
         fields.fotos.server = { message, value: fieldValue.fotos(data) };
         setError('fotos', true, message);
-        focusField(photoInput);
+        focusField('fotos');
         return;
       }
       // Zeitfalle: frühestens SEND_MIN_MS nach dem Start senden. Den Rest wartet
@@ -1904,14 +1928,13 @@
       // «zu_schnell») gilt der allgemeine Fehlerweg unten.
       if (response && (response.status === 422 || response.status === 413) && answer && answer.felder) {
         const order = ['leistung', 'projektort', 'beschreibung', 'fotos', 'name', 'telefon', 'email', 'kontakt'];
-        const targets = { leistung: boxes[0], projektort: place, beschreibung: description, fotos: photoInput, name: nameInput, telefon: phoneInput, email: mailInput, kontakt: phoneInput };
         const keys = order.filter((key) => answer.felder[key]);
         keys.forEach((key) => {
           fields[key].server = { message: String(answer.felder[key]), value: fieldValue[key](data) };
           setError(key, true, fields[key].server.message);
         });
         if (keys.length) {
-          focusField(targets[keys[0]]);
+          focusField(keys[0]);
           return;
         }
       }
