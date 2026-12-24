@@ -4860,6 +4860,96 @@ html.js:not(.js-ready) [data-submit] {
   padding-bottom: clamp(14px, 3vw, 32px);
 }
 
+/* ---------- Kontrastmodus (Windows) ---------- */
+
+/* Im Kontrastmodus ersetzt der Browser Hintergrundfarben durch die Farbe der
+   Fläche und lässt Verläufe und Schatten weg. Was nur so gezeichnet ist, wäre
+   dann unsichtbar: die Striche und das X der Menütaste, die Klinge der
+   G/T-Marke, der Strich unter der aktuellen Seite, der Punkt der gewählten
+   Leistung, die Listenstriche, der Griff des Vorher-Nachher-Reglers und der
+   Streifen beim Widerspruchsrecht. Hier bekommen sie eine Systemfarbe für Text
+   (CanvasText, LinkText oder ButtonText) oder einen Rahmen. G und T stehen ohne
+   die Fläche, die der Browser sonst hinter Text legt; sie würde die Klinge
+   zerschneiden. Die Menütaste erhält einen Rahmen, der gewählte Filter auf
+   Referenzen und das Kästchen einer gewählten Leistung im Anfrageformular die
+   Farbe für Auswahl. forced-color-adjust: none gibt auch die Farbe des
+   Fokusrahmens frei: Der des gewählten Filters steht darum in CanvasText,
+   sonst behielte er sein helles Grau und wäre im hellen Design kaum zu sehen.
+   Auch der Fokusrahmen des Reglergriffs steht in CanvasText: Er liegt über
+   dem Bild, und in der Farbe, die der Browser sonst für ihn wählt, hätte er
+   dort im dunklen Design nur rund 2,3:1. */
+@media (forced-colors: active) {
+  .nav-toggle {
+    border: 1px solid CanvasText;
+  }
+
+  .nav-toggle__icon::before,
+  .nav-toggle__icon::after,
+  .nav-toggle__bar,
+  .hero__subitem::before,
+  .svc-help__list li::before,
+  .legal ul > li::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .brand__g,
+  .brand__t {
+    forced-color-adjust: none;
+    color: LinkText;
+  }
+
+  .brand__gt::before,
+  .site-nav__link[aria-current="page"]::after {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
+
+  .tab__radio::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+
+  .kos__knob {
+    background: Canvas;
+    border: 2px solid CanvasText;
+  }
+
+  .kos__knob:focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .legal-card--notice::before {
+    border-left: 3px solid CanvasText;
+  }
+
+  .chip__input:checked + .chip__body .chip__box {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .chip__input:checked + .chip__body .chip__box svg {
+    color: HighlightText;
+  }
+
+  .filter-chip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .filter-chip[aria-pressed="true"] .filter-chip__count {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .filter-chip[aria-pressed="true"]:focus-visible {
+    outline-color: CanvasText;
+  }
+}
+
 /* ---------- Bewegungsreduktion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
