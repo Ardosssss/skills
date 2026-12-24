@@ -2539,8 +2539,6 @@
     // Leistung vor, und auf Dienstleistungen ginge die Leiste beim Scrollen
     // sonst ständig auf und zu.
     const buttons = $$('main a.btn--primary[href$="#anfrage"]');
-    // Formular und Knöpfe, die gerade im Fenster sind (Beobachter unten)
-    const inView = new Set();
     let typing = false;
     let frame = 0;
 
@@ -2551,7 +2549,13 @@
       const past = intro && header
         ? intro.getBoundingClientRect().bottom <= headerBottom
         : window.scrollY > window.innerHeight * 0.6;
-      const requestInView = Boolean(request && inView.has(request));
+      // Die Anfrage (Abschnitt mit dem Formular) zählt, sobald ein Teil davon
+      // im Fenster ist. Gemessen wird hier und nicht über den Beobachter unten:
+      // Dessen Meldung kommt nach einem Sprung zum Formular ein bis zwei Bilder
+      // zu spät, und ohne Bewegung blitzte die Leiste so kurz auf.
+      const requestBox = request ? request.getBoundingClientRect() : null;
+      const requestInView = Boolean(requestBox && requestBox.height > 0
+        && requestBox.bottom > 0 && requestBox.top < window.innerHeight);
       // Ein Knopf zählt nur, solange er unter der Kopfzeile zu sehen ist: Ganz
       // von ihr verdeckt, wären sonst weder er noch die Leiste zu sehen.
       const buttonShown = buttons.some((button) => {
@@ -2581,16 +2585,10 @@
     }
 
     // Der Beobachter meldet auch Lageänderungen ohne Scrollen (etwa durch
-    // aufgeklappte Leistungen); ob ein Knopf zählt, misst update() selbst.
+    // aufgeklappte Leistungen); was im Fenster ist, misst update() selbst.
     const watched = [request, ...buttons].filter(Boolean);
     if (watched.length && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) inView.add(entry.target);
-          else inView.delete(entry.target);
-        });
-        schedule();
-      });
+      const observer = new IntersectionObserver(schedule);
       watched.forEach((el) => observer.observe(el));
     }
 
