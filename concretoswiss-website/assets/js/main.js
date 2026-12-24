@@ -2568,6 +2568,18 @@
     bar.hidden = false;
     root.classList.add('has-cta-leiste');
 
+    // Höhe der Knöpfe für den Abstand beim Scrollen zu einem Fokus und unter
+    // der Fusszeile (styles.css, --cta-leiste-inhalt): Steht «Anrufen»
+    // daneben, wird «Projekt anfragen» bei grosser Schrift zweizeilig und die
+    // Leiste höher als die 69 px bei 16 px Grundschrift.
+    const inner = $('.cta-leiste__inner', bar);
+    if (inner && 'ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        const height = inner.getBoundingClientRect().height;
+        if (height > 0) root.style.setProperty('--cta-leiste-inhalt', `${height}px`);
+      }).observe(inner);
+    }
+
     // Der Beobachter meldet auch Lageänderungen ohne Scrollen (etwa durch
     // aufgeklappte Leistungen); ob ein Knopf zählt, misst update() selbst.
     const watched = [request, ...buttons].filter(Boolean);

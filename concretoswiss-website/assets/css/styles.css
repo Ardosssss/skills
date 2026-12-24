@@ -4585,7 +4585,8 @@ p.is-platzhalter > .platzhalter-marke,
    Bei grösserer Grundschrift gilt sie auch in breiteren Fenstern, damit
    «Projekt anfragen» Platz behält. Einzeilig bleibt es bis 150 % Grundschrift;
    neben «Anrufen» bricht es bei 175 % in Fenstern bis 343 px auf zwei Zeilen
-   um, bei 200 % bis 375 px. Die Leiste ist dann bis rund 98 px hoch. */
+   um, bei 200 % bis 375 px. Die Leiste ist dann bis rund 98 px hoch;
+   --cta-leiste-h folgt der gemessenen Höhe (siehe unten). */
 .cta-leiste .cta-leiste__tel {
   flex: 0 0 auto;
 }
@@ -4611,9 +4612,11 @@ p.is-platzhalter > .platzhalter-marke,
 @media (max-width: 719px) {
   /* Platz beim Scrollen zu einem Fokus und unter der Fusszeile, damit die
      Leiste nichts verdeckt. --cta-leiste-h ist ihre Höhe ohne Safe Area
-     (10 + 48 + 10 px und 1 px Linie oben); die Safe Area kommt dazu. */
+     (10 px, die Knöpfe, 10 px und 1 px Linie oben, bei 16 px Grundschrift
+     69 px); die Safe Area kommt dazu. Die Höhe der Knöpfe misst main.js
+     (initCtaBar) und setzt sie als --cta-leiste-inhalt. */
   html.has-cta-leiste {
-    --cta-leiste-h: 69px;
+    --cta-leiste-h: calc(var(--cta-leiste-inhalt, 48px) + 21px);
     scroll-padding-bottom: calc(var(--cta-leiste-h) + 12px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -4623,7 +4626,7 @@ p.is-platzhalter > .platzhalter-marke,
   }
 
   html.has-cta-leiste .site-footer {
-    padding-bottom: calc(36px + 68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(36px + var(--cta-leiste-h) - 1px + env(safe-area-inset-bottom, 0px));
   }
 }
 
