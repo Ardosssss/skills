@@ -442,12 +442,13 @@ p {
   font-size: 1rem;
   /* Bei grosser Grundschrift im schmalen Fenster nur so gross, dass der
      Schriftzug neben der Menütaste Platz hat: Zeichen, G/T, Abstände und
-     Taste brauchen 149 px, dazu die beiden Ränder (--pad: bis 348 px
-     Fensterbreite je 16 px, darüber 4,6vw). Der Schriftzug ist rund 7,4-mal
-     so breit wie seine Schriftgrösse (gerechnet mit 7,65). Bei 16 px
-     Grundschrift greift die Grenze erst unter rund 305 px Fensterbreite.
-     Passt er trotzdem nicht, endet er mit «…», statt über die Taste zu
-     reichen. */
+     Taste brauchen 145 px (neben der Taste 8 px Abstand, siehe unten); die
+     Formel rechnet mit 149 px und lässt so 4 px Spiel. Dazu kommen die beiden
+     Ränder (--pad: bis 348 px Fensterbreite je 16 px, darüber 4,6vw). Der
+     Schriftzug ist rund 7,4-mal so breit wie seine Schriftgrösse (gerechnet
+     mit 7,65). Bei 16 px Grundschrift greift die Grenze erst unter rund
+     305 px Fensterbreite. Passt er trotzdem nicht, endet er mit «…», statt
+     über die Taste zu reichen. */
   font-size: min(1rem, 13vw - 23.7px, 11.8vw - 19.5px);
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -725,13 +726,25 @@ p {
   display: none;
 }
 
+/* Zeigt die Kopfzeile die Links (etwa nach kleinerer Grundschrift bei offener
+   Seite), dunkelt nichts mehr ab, auch wenn das Menü noch als offen gilt. */
+@media (min-width: 720px) and (min-width: 45em) {
+  .nav-scrim {
+    display: none;
+  }
+}
+
 /* Die Grenzen der Kopfzeile stehen in em und wachsen so mit der Grundschrift
    des Browsers: Bei 16 px gelten 720, 960 und 1024 px. Bei grösserer Schrift
    (etwa «Sehr gross» mit 24 px) erscheint das Menü schon in breiteren Fenstern,
-   statt dass «Anfrage» über den Rand ragt. «not all and (min-width: …)» trifft
-   genau die Breiten unter der Grenze; mit max-width: 44.9375em bliebe bei 24 px
-   etwa 1079 px ohne passende Regel. main.js (initNav) nutzt dieselbe Grenze. */
-@media not all and (min-width: 45em) {
+   statt dass «Anfrage» über den Rand ragt. Kleiner als bei 16 px werden sie
+   nicht (die Grenze in px davor): Bei «Klein» mit 12 px stünden die Links sonst
+   schon ab 540 px und brächen mitten im Wort um. Beide Teile stehen als «not
+   all and (min-width: …)» und treffen so genau die Breiten unter der Grenze,
+   auch mit Nachkommastellen (etwa beim Zoomen): Mit max-width: 44.9375em
+   bliebe bei 24 px etwa 1079 px ohne passende Regel, mit max-width: 719px
+   etwa 719,5 px. main.js (initNav) nutzt dieselbe Grenze. */
+@media not all and (min-width: 720px), not all and (min-width: 45em) {
   .site-links {
     display: none;
   }
@@ -747,11 +760,19 @@ p {
     height: 44px;
     overflow: hidden;
   }
+
+  /* Neben der Menütaste genügen 8 px: Die Taste hat ihren eigenen Rand. So
+     bleibt der Schriftzug bei 16 px Grundschrift und 320 px auch mit
+     grösseren Zeilen- und Zeichenabständen ganz (WCAG 1.4.12), bevor «…»
+     greift. */
+  .site-header__inner {
+    gap: 8px;
+  }
 }
 
 /* Tablet: vier Einträge haben neben der Marke nur Platz, wenn sie enger stehen
    (unter 960 px; schmaler blendet die Regel oben die Links ganz aus) */
-@media not all and (min-width: 60em) {
+@media not all and (min-width: 960px), not all and (min-width: 60em) {
   .site-links {
     gap: 0;
   }
@@ -4364,12 +4385,13 @@ p.is-platzhalter > .platzhalter-marke,
   }
 }
 
-/* Kopfzeile: Telefon erst ab 1024 px (64em), darunter fehlt der Platz */
+/* Kopfzeile: Telefon erst ab 1024 px (bei grösserer Grundschrift ab 64em),
+   darunter fehlt der Platz */
 .site-links__tel {
   display: none;
 }
 
-@media (min-width: 64em) {
+@media (min-width: 1024px) and (min-width: 64em) {
   .site-links__tel {
     display: block;
   }

@@ -117,8 +117,8 @@
     if (!toggle || !panel) return;
 
     // Dieselbe Grenze wie in styles.css (Kopfzeile), in em: 720 px bei 16 px
-    // Grundschrift, bei grösserer Schrift entsprechend mehr
-    const narrow = window.matchMedia('not all and (min-width: 45em)');
+    // Grundschrift, bei grösserer Schrift entsprechend mehr, nie weniger
+    const narrow = window.matchMedia('not all and (min-width: 720px), not all and (min-width: 45em)');
     let scrim = null;
     let hideTimer = 0;
     let exit = null;
@@ -216,6 +216,10 @@
     };
     if (narrow.addEventListener) narrow.addEventListener('change', onWidth);
     else narrow.addListener(onWidth);
+    // Ändert sich die Grundschrift bei offener Seite, melden manche Browser den
+    // Wechsel über die Grenze in em nicht (gesehen in Chromium). Die Menütaste
+    // verschwindet trotzdem aus der Kopfzeile, und das meldet ResizeObserver.
+    if ('ResizeObserver' in window) new ResizeObserver(onWidth).observe(toggle);
     // Zurück-Taste: Seite aus dem Verlauf immer mit geschlossenem Menü zeigen
     window.addEventListener('pageshow', () => {
       stopExit();
