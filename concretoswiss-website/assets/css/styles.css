@@ -119,7 +119,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
   /* Ein Wort, das allein nicht in die Zeile passt (etwa «Renovationsarbeiten»
      bei grosser Grundschrift), bricht um, statt über den Rand zu ragen; das
-     zählt auch für die Breite von Spalten. Andere Wörter bleiben ganz. */
+     zählt auch für die Breite von Spalten. Bei grosser Grundschrift brechen
+     darum in schmalen Spalten auch kürzere Wörter an beliebiger Stelle und
+     ohne Trennstrich um. Eine weiche Trennstelle gilt nur, wenn der Teil davor
+     in die Zeile passt. Browser ohne «anywhere» (etwa Safari vor 15.4) nehmen
+     break-word: Das Wort bricht dort auch um, nur rechnen Spalten mit seiner
+     ganzen Breite. */
+  overflow-wrap: break-word;
   overflow-wrap: anywhere;
   overflow-x: hidden;
   overflow-x: clip;
@@ -3081,12 +3087,42 @@ fieldset[aria-invalid="true"] .chip__body {
 }
 
 /* overflow-wrap: anywhere trennt ein Wort nur, wenn es allein nicht in die
-   Zeile passt (etwa «Diamanttechnik» bei 320 px mit grösseren Textabständen,
-   WCAG 1.4.12), und zählt auch bei der Breite der Spalte. */
+   Zeile passt (etwa «technik» in «Diamanttechnik» bei 200 % Grundschrift,
+   320 px und grösseren Textabständen nach WCAG 1.4.12), und zählt auch bei
+   der Breite der Spalte. text-wrap: balance verteilt die Wörter gleichmässig
+   auf die Zeilen: «Montage & | Renovation» statt «Montage & Reno- | vation»;
+   die weiche Trennstelle greift so nur, wenn «Renovation» allein nicht in die
+   Zeile passt. Zwischen «Montage» und «&» steht ein geschütztes Leerzeichen,
+   sonst begänne die zweite Zeile mit «&». Passt schon «Montage &» nicht in
+   die Zeile (am Handy bei 175 und 200 % Grundschrift, mit grösseren
+   Textabständen schon bei 150 %), bricht der Browser dort trotzdem um,
+   solange «Montage» allein in die Zeile passt; sonst bricht er «Montage»
+   selbst (mit grösseren Textabständen bei 175 % bis 343 px, bei 200 % bis
+   392 px). Passt «Montage» allein, aber nicht mit dem Leerzeichen in die
+   Zeile (etwa bei 200 % bis 334 px; mit grösseren Textabständen schon ab
+   150 %), steht das Leerzeichen am Anfang der zweiten Zeile und rückt «&»
+   um seine Breite ein. */
 .svc__title {
   font-size: clamp(2.25rem, 8.6vw, 3.5rem);
   letter-spacing: -0.024em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Ohne text-wrap: balance (ältere Browser) trennte die weiche Trennstelle
+   «Renovation» schon bei 16 px Grundschrift («Montage & Reno- | vation»).
+   Dort gilt sie darum nicht; «Renovation» bricht dann wie früher erst, wenn es
+   allein nicht in die Zeile passt, und ohne Trennstrich. */
+.svc__title--montage {
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+
+@supports (text-wrap: balance) {
+  .svc__title--montage {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
 }
 
 .svc__note {
@@ -4367,7 +4403,9 @@ html:not(.js) .mark__hint {
   left: 6px;
   padding: 2px 7px;
   /* Höchstens 11 px wie bei 16 px Grundschrift: Grösser ragten die Marken
-     am Handy über den Rand (Entwurfsansicht, etwa «Sehr gross» mit 24 px). */
+     am Handy über den Rand (Entwurfsansicht, etwa «Sehr gross» mit 24 px).
+     Der erste Wert gilt in Browsern ohne min(). */
+  font-size: 11px;
   font-size: min(0.6875rem, 11px);
   font-weight: 700;
   line-height: 1.35;
