@@ -628,7 +628,10 @@ p {
   max-height: calc(100svh - var(--header-h) - env(safe-area-inset-top, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px max(var(--pad), env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(var(--pad), env(safe-area-inset-left, 0px));
+  /* Fokusrahmen (2 px, 3 px Abstand) ganz sichtbar: scrollt das Menü beim Tabben, hält es
+     6 px Abstand zum Rand, und oben ist die Polsterung (6 px) breiter als der Rahmen */
+  scroll-padding-block: 6px;
+  padding: 6px max(var(--pad), env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(var(--pad), env(safe-area-inset-left, 0px));
   background: var(--c-bg);
   border-bottom: 1px solid var(--c-line-strong);
   box-shadow: 0 28px 48px rgba(0, 0, 0, 0.55);
