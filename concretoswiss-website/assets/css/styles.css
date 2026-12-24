@@ -3623,12 +3623,20 @@ fieldset[aria-invalid="true"] .chip__body {
   );
 }
 
-.refs-empty[hidden],
+/* Eigene Regel: Browser ohne :has() verwerfen eine Regel mit :has() ganz. In einer
+   Liste mit der Regel darunter ginge auch [hidden] verloren, und display: grid
+   hielte den Hinweis sichtbar, obwohl das Skript ihn verbirgt. */
+.refs-empty[hidden] {
+  display: none;
+}
+
+/* Ohne JavaScript verschwinden «Projektbeispiele folgen.» und «Die ersten Beispiele
+   folgen.», sobald ein echtes Projekt eingetragen ist; mit JavaScript setzt
+   initReferences (main.js) dazu hidden, auch in Browsern ohne :has() */
 .refs:has(.ref:not([data-platzhalter])) .refs-empty {
   display: none;
 }
 
-/* «Die ersten Beispiele folgen.» verschwindet, sobald ein echtes Projekt eingetragen ist */
 body:has(.ref:not([data-platzhalter])) .refs-leer-hinweis {
   display: none;
 }

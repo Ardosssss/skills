@@ -2238,6 +2238,8 @@
     const items = $$('.ref:not([data-platzhalter])', section);
     const empty = $('[data-refs-empty]', section);
     if (empty) empty.hidden = items.length > 0;
+    // «Die ersten Beispiele folgen.» im Seitenkopf, ausserhalb von section
+    $$('.refs-leer-hinweis').forEach((el) => { el.hidden = items.length > 0; });
     if (!items.length) return;
 
     const bar = $('[data-refs-bar]', section);
