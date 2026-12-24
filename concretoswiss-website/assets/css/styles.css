@@ -4469,6 +4469,36 @@ p.is-platzhalter > .platzhalter-marke,
   top: calc(50% - var(--header-h) / 2);
 }
 
+/* Abstand über Platzhaltern, deren Marke über den Eintrag ragt: Ohne ihn
+   verdeckte die Marke den unteren Rand des Fokusrahmens am Link oder Knopf
+   direkt darüber; der Rahmen reicht 5 px unter das Element (Handy-Menü,
+   Fusszeile und Steckbrief: E-Mail; Anfrage-Band: «Adresse kopieren»;
+   Impressum: Instagram; Datenschutz: Link zu Google). Unter dem letzten
+   Platzhalter der Fusszeile berührte der gestrichelte Rahmen sonst den
+   Fokusrahmen des nächsten Links (Instagram). */
+.site-menu__item--kontakt.is-platzhalter {
+  margin-top: 18px;
+}
+
+.site-footer__list > .is-platzhalter {
+  margin-top: 14px;
+}
+
+.site-footer__list > .is-platzhalter + :not(.is-platzhalter) {
+  margin-top: 6px;
+}
+
+.profile__row.is-platzhalter {
+  margin-top: 12px;
+}
+
+/* Hier steht die Marke ganz über dem Platzhalter (siehe «Nur
+   Entwurfsansicht» oben) und ragt 17 px über ihn hinaus. */
+p.is-platzhalter,
+.cta-band__tel.is-platzhalter {
+  margin-top: 28px;
+}
+
 /* ---------- Telefon und WhatsApp (sobald eingetragen) ---------- */
 
 /* Eine Nummer bricht nie mitten in den Ziffern um */
@@ -4656,6 +4686,21 @@ p.is-platzhalter > .platzhalter-marke,
   /* Fokus in der Kopfzeile: dazu der oben entfallene Abstand (siehe oben) */
   html.has-cta-leiste:has(.site-header :focus):not(:has(.nav-menu[open])) {
     scroll-padding-bottom: calc(var(--cta-leiste-h) + 12px + env(safe-area-inset-bottom, 0px) + var(--header-h) + env(safe-area-inset-top, 0px) + 16px);
+  }
+
+  /* Entwurfsansicht: Die Marke über «Anrufen» ragt bis 21 px über die
+     Leiste (siehe «Platzhalter»). Ohne mehr Abstand verdeckte sie den
+     unteren Rand des Fokusrahmens am Link, zu dem die Seite scrollt. */
+  html.is-entwurf.has-cta-leiste {
+    scroll-padding-bottom: calc(var(--cta-leiste-h) + 36px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Entwurfsansicht mit Fokus in der Kopfzeile: der grössere Abstand und dazu
+     der oben entfallene (siehe oben). Ohne diese Regel ginge die Regel für
+     den Fokus in der Kopfzeile vor und setzte unten wieder 12 statt 36 px;
+     Bild ab spränge dann weiter als ohne Fokus in der Kopfzeile. */
+  html.is-entwurf.has-cta-leiste:has(.site-header :focus):not(:has(.nav-menu[open])) {
+    scroll-padding-bottom: calc(var(--cta-leiste-h) + 36px + env(safe-area-inset-bottom, 0px) + var(--header-h) + env(safe-area-inset-top, 0px) + 16px);
   }
 
   html.has-cta-leiste .site-footer {
