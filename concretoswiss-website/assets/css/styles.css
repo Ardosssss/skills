@@ -2268,6 +2268,7 @@ html:not(.js) [data-copy-draft] {
 .montage__body {
   grid-area: body;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .montage__body .svc-items {
@@ -2284,8 +2285,12 @@ html:not(.js) [data-copy-draft] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Ist eine Karte höher als ihr Inhalt (die Nachbarkarte hat einen
+     zweizeiligen Namen oder eine längere Notiz), bleibt der Inhalt oben,
+     statt mit den Zeilen des Rasters nach unten zu rücken. */
   .svc-items--grid .svc-item {
     grid-template-columns: 44px minmax(0, 1fr);
+    align-content: start;
     column-gap: 13px;
     align-items: start;
   }
@@ -2302,7 +2307,22 @@ html:not(.js) [data-copy-draft] {
   }
 }
 
-@media (min-width: 960px) {
+/* Bei grösserer Grundschrift: eine Karte je Zeile, sobald zwei nebeneinander zu
+   schmal für die Wörter wären. Bei 16 px ändert die Grenze (25rem, 400 px)
+   nichts: Unter 600 px steht ohnehin eine Karte je Zeile, und ab 600 px ist
+   .montage__body mindestens rund 418 px breit (bei 960 px). In rem, weil em
+   hier die Schrift des Abschnitts meint (17 px). */
+@container (width < 25rem) {
+  .svc-items--grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Zweispaltige Abschnitte (Montage, Kopf von Dienstleistungen und von Wer wir
+   sind, Leistungen, Abschluss) ab 960 px und bei grösserer Grundschrift erst
+   ab 60em: Sonst blieben für die Wörter nur schmale Spalten, und sie brächen
+   mitten im Wort um. */
+@media (min-width: 960px) and (min-width: 60em) {
   .montage__grid {
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
     grid-template-rows: auto 1fr;
@@ -2702,7 +2722,22 @@ fieldset[aria-invalid="true"] .chip__body {
   grid-area: copy;
 }
 
-@media (min-width: 760px) {
+/* Die Spalten der Fusszeile richten sich bei grösserer Grundschrift nach der
+   Schrift (Grenzen in em, nie unter den Werten in px): Sonst brächen
+   «Dienstleistungen» oder die E-Mail-Adresse mitten im Wort um. */
+@media not all and (min-width: 320px), not all and (min-width: 20em) {
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "brand"
+      "pages"
+      "services"
+      "contact"
+      "copy";
+  }
+}
+
+@media (min-width: 760px) and (min-width: 47.5em) {
   .site-footer__inner {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
@@ -2713,7 +2748,7 @@ fieldset[aria-invalid="true"] .chip__body {
   }
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 1080px) and (min-width: 67.5em) {
   .site-footer__inner {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
     grid-template-areas:
@@ -2915,7 +2950,7 @@ fieldset[aria-invalid="true"] .chip__body {
   color: var(--c-text-muted);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (min-width: 60em) {
   .page-hero__inner--split {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     align-items: end;
@@ -2938,7 +2973,9 @@ fieldset[aria-invalid="true"] .chip__body {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 18px;
+  /* Die Nummer behält ihre Breite: Bei 200 % Grundschrift ist «01» breiter
+     als 26 px und stünde sonst als «0» über «1». */
+  grid-template-columns: minmax(26px, max-content) minmax(0, 1fr) 18px;
   grid-template-areas:
     "num name arrow"
     "num subs arrow";
@@ -2978,6 +3015,7 @@ fieldset[aria-invalid="true"] .chip__body {
   grid-area: num;
   align-self: start;
   padding-top: 4px;
+  white-space: nowrap;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -3170,7 +3208,7 @@ fieldset[aria-invalid="true"] .chip__body {
   margin-top: 28px;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (min-width: 60em) {
   .svc__grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: auto 1fr;
@@ -3272,7 +3310,7 @@ fieldset[aria-invalid="true"] .chip__body {
   margin: 0;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (min-width: 60em) {
   .cta-band__panel {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     align-items: center;
@@ -3779,6 +3817,7 @@ html.is-viewer-open {
   isolation: isolate;
   max-width: 600px;
   padding: clamp(20px, 5vw, 32px);
+  container-type: inline-size;
 }
 
 /* Fläche mit abgeschrägten Ecken; als eigene Ebene, damit der Fokusrahmen der Links nicht abgeschnitten wird */
@@ -3840,8 +3879,24 @@ html.is-viewer-open {
 }
 
 /* Sehr schmale Handys: Bezeichnung über dem Wert, damit Werte wie @concretoswiss
-   die ganze Breite haben und nicht mitten im Wort umbrechen. */
-@media (max-width: 359px) {
+   die ganze Breite haben. Mitten im Wort bricht ein Wert dann nur noch um, wenn
+   ein einzelnes Wort breiter ist als die Zeile (etwa bei 200 % und 320 px).
+   Die Grenze steht in em (22.5em, bei 16 px Grundschrift 360 px, nie darunter)
+   und wächst mit grösserer Schrift: Bei 200 % ist die Spalte der Bezeichnung
+   bis 208 px breit, und für die Werte blieben am Handy nur Stücke von wenigen
+   Buchstaben. */
+@media not all and (min-width: 360px), not all and (min-width: 22.5em) {
+  .profile__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+}
+
+/* Ebenso, wenn der Steckbrief selbst zu schmal ist, etwa neben dem Titel bei
+   200 % Grundschrift. Bei 16 px greift die Grenze (17rem, 272 px Inhalt) nur
+   in Fenstern unter 344 px, wo die Regel oben ohnehin stapelt; neben dem
+   Titel ist der Inhalt mindestens rund 330 px breit (bei 960 px). */
+@container (width < 17rem) {
   .profile__row {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 2px;
@@ -3884,13 +3939,14 @@ html.is-viewer-open {
   list-style: none;
 }
 
-@media (min-width: 640px) {
+/* Grenzen in em wie bei der Fusszeile, nie unter den Werten in px */
+@media (min-width: 640px) and (min-width: 40em) {
   .values {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1100px) and (min-width: 68.75em) {
   .values {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -4379,7 +4435,7 @@ p.is-platzhalter > .platzhalter-marke,
 /* Entwurfsansicht am Handy und Tablet: Der Platzhaltertext («Telefonnummer folgt»)
    darf umbrechen, damit er schmale Spalten nicht sprengt. Eine eingetragene Nummer
    steht nicht mehr in einem Platzhalter und bricht weiterhin nie um. */
-@media not all and (min-width: 64em) {
+@media not all and (min-width: 1024px), not all and (min-width: 64em) {
   .is-platzhalter [data-kontakt-nummer] {
     white-space: normal;
   }
@@ -4490,11 +4546,13 @@ p.is-platzhalter > .platzhalter-marke,
   padding: 0 14px;
 }
 
-/* «Anrufen» so breit wie nötig, «Projekt anfragen» füllt den Rest und
-   bleibt einzeilig. Unter 360 px zeigt «Anrufen» nur das Symbol; der
-   Text bleibt als Name für Screenreader erhalten. Die Grenze steht in em
-   (22.5em): Bei grösserer Grundschrift gilt sie auch in breiteren Fenstern,
-   damit «Projekt anfragen» Platz behält. */
+/* «Anrufen» so breit wie nötig, «Projekt anfragen» füllt den Rest. Unter
+   360 px zeigt «Anrufen» nur das Symbol; der Text bleibt als Name für
+   Screenreader erhalten. Die Grenze steht in em (22.5em, nie unter 360 px):
+   Bei grösserer Grundschrift gilt sie auch in breiteren Fenstern, damit
+   «Projekt anfragen» Platz behält. Einzeilig bleibt es bis 150 % Grundschrift;
+   neben «Anrufen» bricht es bei 175 % in Fenstern bis 343 px auf zwei Zeilen
+   um, bei 200 % bis 375 px. Die Leiste ist dann bis rund 98 px hoch. */
 .cta-leiste .cta-leiste__tel {
   flex: 0 0 auto;
 }
@@ -4503,7 +4561,7 @@ p.is-platzhalter > .platzhalter-marke,
   flex: 1 1 auto;
 }
 
-@media not all and (min-width: 22.5em) {
+@media not all and (min-width: 360px), not all and (min-width: 22.5em) {
   .cta-leiste .cta-leiste__tel {
     gap: 0;
     padding: 0 15px;
