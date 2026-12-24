@@ -4171,6 +4171,13 @@ html:not(.js) .mark__hint {
   touch-action: manipulation;
 }
 
+/* Die Adresse nach «E-Mail:» rückt als Ganzes in die nächste Zeile, wenn sie
+   daneben keinen Platz hat, und bricht nur dann nach dem @ um, wenn sie auch
+   allein nicht in die Zeile passt. */
+.legal__mail {
+  display: inline-block;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .legal a:hover {
     color: var(--c-silver);
