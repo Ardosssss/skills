@@ -4465,6 +4465,28 @@ p.is-platzhalter > .platzhalter-marke,
   white-space: nowrap;
 }
 
+/* «Telefon:» und «WhatsApp:» vor der Nummer: Passen Bezeichnung und Nummer
+   nicht in eine Zeile (etwa bei grosser Grundschrift am Handy), rückt die
+   Nummer in die nächste Zeile. Sonst schrumpfte die Bezeichnung und brach
+   mitten im Wort um: Lange Wörter dürfen überall umbrechen, die Nummer nie. */
+.site-footer__list a[data-kontakt],
+.site-menu__mail[data-kontakt="whatsapp"] {
+  flex-wrap: wrap;
+}
+
+/* Im Menü beginnt die Nummer dann bündig unter «WhatsApp:» statt unter dem
+   Symbol: Das Symbol (18 px) steht im Innenabstand, die 10 px Abstand
+   danach sind sein Rand. Zwischen Bezeichnung und Nummer steht so wie in
+   der Fusszeile nur das geschützte Leerzeichen, ohne zusätzliche Lücke. */
+.site-menu__mail[data-kontakt="whatsapp"] {
+  gap: 0;
+  padding-left: 28px;
+}
+
+.site-menu__mail[data-kontakt="whatsapp"] .btn__icon {
+  margin: 0 10px 0 -28px;
+}
+
 /* Entwurfsansicht am Handy und Tablet: Der Platzhaltertext («Telefonnummer folgt»)
    darf umbrechen, damit er schmale Spalten nicht sprengt. Eine eingetragene Nummer
    steht nicht mehr in einem Platzhalter und bricht weiterhin nie um. */
