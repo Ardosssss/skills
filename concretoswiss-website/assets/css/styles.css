@@ -31,7 +31,12 @@
   --cut-ratio: 1.93;
 
   --header-h: 56px;
-  --wrap: 1200px;
+  /* Breite des Inhalts: 1200 px, bei grösserer Grundschrift bis 75rem (bei
+     24 px 1800 px). So wachsen Spalten und Überschriften in breiten Fenstern
+     mit der Schrift mit, wie beim Zoomen; bei 16 px und kleiner gilt 1200 px.
+     Die Textbreiten (max-width der Texte) folgen demselben Muster:
+     max(Pixel, rem), bei 16 px gleich. */
+  --wrap: max(1200px, 75rem);
   --pad: clamp(16px, 4.6vw, 40px);
 }
 
@@ -371,11 +376,6 @@ p {
   justify-content: space-between;
   gap: 12px;
   height: var(--header-h);
-  /* Bei Grundschrift über 24 px darf die Kopfzeile breiter werden als der
-     Inhalt darunter (bis 50rem statt 1200 px), damit Marke, Links und
-     Telefonnummer nebeneinander Platz haben. Bis 24 px bleibt sie gleich
-     breit wie der Inhalt. */
-  max-width: calc(max(var(--wrap), 50rem) + 2 * var(--pad));
 }
 
 .brand {
@@ -834,7 +834,7 @@ p {
 }
 
 .hero__services {
-  max-width: 520px;
+  max-width: max(520px, 32.5rem);
   margin: clamp(18px, 5vw, 36px) 0 clamp(20px, 5vw, 32px);
   padding: 0;
   list-style: none;
@@ -1364,7 +1364,7 @@ html.js:not(.js-ready)[data-intro="pending"] .hero__cutline {
 }
 
 .section-head {
-  max-width: 720px;
+  max-width: max(720px, 45rem);
   margin-bottom: clamp(28px, 5vw, 48px);
 }
 
@@ -1378,7 +1378,7 @@ html.js:not(.js-ready)[data-intro="pending"] .hero__cutline {
   margin-top: 14px;
   font-size: 1.0625rem;
   color: var(--c-text-muted);
-  max-width: 600px;
+  max-width: max(600px, 37.5rem);
 }
 
 /* ---------- Leistungen ---------- */
@@ -2933,7 +2933,7 @@ fieldset[aria-invalid="true"] .chip__body {
 }
 
 .page-hero__copy {
-  max-width: 720px;
+  max-width: max(720px, 45rem);
 }
 
 .page-hero__title {
@@ -2945,7 +2945,7 @@ fieldset[aria-invalid="true"] .chip__body {
 
 .page-hero__lead {
   margin-top: clamp(14px, 3vw, 22px);
-  max-width: 600px;
+  max-width: max(600px, 37.5rem);
   font-size: clamp(1.0625rem, 2.2vw, 1.1875rem);
   color: var(--c-text-muted);
 }
@@ -3105,7 +3105,7 @@ fieldset[aria-invalid="true"] .chip__body {
 
 .svc__text {
   margin-top: 12px;
-  max-width: 620px;
+  max-width: max(620px, 38.75rem);
   color: var(--c-text-muted);
 }
 
@@ -3654,7 +3654,7 @@ body:has(.ref:not([data-platzhalter])) .refs-leer-hinweis {
 }
 
 .refs-empty__text {
-  max-width: 520px;
+  max-width: max(520px, 32.5rem);
   color: var(--c-text-muted);
 }
 
@@ -3815,9 +3815,8 @@ html.is-viewer-open {
   --cs: 14px;
   position: relative;
   isolation: isolate;
-  max-width: 600px;
+  max-width: max(600px, 37.5rem);
   padding: clamp(20px, 5vw, 32px);
-  container-type: inline-size;
 }
 
 /* Fläche mit abgeschrägten Ecken; als eigene Ebene, damit der Fokusrahmen der Links nicht abgeschnitten wird */
@@ -3886,17 +3885,6 @@ html.is-viewer-open {
    bis 208 px breit, und für die Werte blieben am Handy nur Stücke von wenigen
    Buchstaben. */
 @media not all and (min-width: 360px), not all and (min-width: 22.5em) {
-  .profile__row {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 2px;
-  }
-}
-
-/* Ebenso, wenn der Steckbrief selbst zu schmal ist, etwa neben dem Titel bei
-   200 % Grundschrift. Bei 16 px greift die Grenze (17rem, 272 px Inhalt) nur
-   in Fenstern unter 344 px, wo die Regel oben ohnehin stapelt; neben dem
-   Titel ist der Inhalt mindestens rund 330 px breit (bei 960 px). */
-@container (width < 17rem) {
   .profile__row {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 2px;
@@ -4041,7 +4029,7 @@ html.is-viewer-open {
 }
 
 .mark__body .section-lead {
-  max-width: 560px;
+  max-width: max(560px, 35rem);
 }
 
 /* Hinweis nur, wo sich die Bohrkrone auch drehen kann: mit Skript, ohne reduzierte Bewegung.
@@ -4097,7 +4085,7 @@ html:not(.js) .mark__hint {
 }
 
 .legal__body {
-  max-width: 720px;
+  max-width: max(720px, 45rem);
 }
 
 .legal__body > * + * {
