@@ -18,13 +18,13 @@ python3 -m pip install Pillow
 
 ## Website prüfen
 
-Vor jedem Hochladen, im Ordner der Website:
+Während der Arbeit, im Ordner der Website:
 
 ```bash
 python3 tools/pruefen.py
 ```
 
-Vor dem Livegang zusätzlich mit `--livegang`: Dann gelten offene Punkte, die den Livegang blockieren (zum Beispiel sichtbare Platzhalter in den Rechtstexten), als FEHLER.
+Vor jedem Hochladen auf die Live-Website, vor und nach dem Livegang, mit `--livegang` (`../docs/LIVEGANG.md`, P0, Schritt 8): Dann gelten offene Punkte, die so nicht auf die Live-Website dürfen, als FEHLER, zum Beispiel sichtbare Platzhalter in den Rechtstexten, auch der Prüfvermerk zu WhatsApp in der Datenschutzerklärung, sobald WhatsApp eingetragen ist. Hochladen erst, wenn dieser Lauf keinen FEHLER meldet.
 
 ```bash
 python3 tools/pruefen.py --livegang

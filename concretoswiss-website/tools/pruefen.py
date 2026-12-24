@@ -2492,9 +2492,14 @@ def pruefe_platzhalter(ctx):
                 art = (k.attrs.get('data-platzhalter') or '').strip()
                 zeile = k.zeile_von('data-platzhalter')
                 if 'hidden' not in k.attrs:
-                    b.fehler('Platzhalter', seite.name, zeile,
-                             f'<{k.tag} data-platzhalter="{art}"> ohne hidden – der Platzhalter '
-                             'wäre auf der Live-Website und ohne JavaScript sichtbar.')
+                    # Den Inhalt eines <template> zeigt der Browser nie an. main.js setzt nur die
+                    # Vorlage ein, nur in der Entwurfsansicht, und blendet dort jeden Platzhalter
+                    # ein; ohne hidden ändert sich dort also nichts.
+                    if not in_vorlage(k):
+                        b.fehler('Platzhalter', seite.name, zeile,
+                                 f'<{k.tag} data-platzhalter="{art}"> ohne hidden – der '
+                                 'Platzhalter wäre auf der Live-Website und ohne JavaScript '
+                                 'sichtbar.')
                 elif (k.attrs.get('hidden') or '').strip().lower() == 'until-found':
                     b.warnung('Platzhalter', seite.name, k.zeile_von('hidden'),
                               f'<{k.tag} data-platzhalter="{art}" hidden="until-found"> – so '
@@ -2598,7 +2603,7 @@ def melde_offene_stelle(ctx, seite, knoten, zeile, was):
     versteck = verborgen_durch(knoten) if knoten is not None else None
     if versteck is None:
         ctx.b.blocker('Rechtstexte', seite.name, zeile,
-                      f'{was} – auf der Live-Website sichtbar; vor dem Livegang ersetzen.')
+                      f'{was} – auf der Live-Website sichtbar; vor dem nächsten Hochladen ersetzen.')
         return
     art = versteck.attrs.get('data-platzhalter')
     if art is not None:
