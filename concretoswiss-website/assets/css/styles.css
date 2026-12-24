@@ -5089,6 +5089,16 @@ html.js:not(.js-ready) [data-submit] {
     transition-property: color, background-color, border-color, opacity;
   }
 
+  /* «Montage & Renovation anfragen» ändert seine eigenen Farben nie (beim
+     Darüberfahren hellt nur ::before auf). Mit den Farbübergängen von .btn
+     blendete er in Chromium beim Laden aber selten 160 ms lang von der
+     Linkfarbe des Browsers zur Knopffarbe über, als wäre sein Stil einmal
+     ohne dieses Stylesheet berechnet worden. Ohne den Grössen-Container
+     .montage__body liess sich das nicht nachstellen. */
+  .montage__cta {
+    transition-property: none;
+  }
+
   /* Der Absendeknopf wechselt die Deckkraft (wartend beim Laden, beim Senden)
      ohne Überblenden, wie ohne «Bewegung reduzieren» auch. */
   [data-submit] {
