@@ -154,8 +154,10 @@
             Projekte hier einfügen, das neueste zuerst. Vorlagen: die beiden Muster
             unten und README.md, Abschnitt «Referenzen ergänzen». Bilder vorbereiten
             mit tools/08_referenzbilder.py, es gibt die fertige Karte gleich mit aus.
+            Beim Abschreiben eines Musters data-platzhalter="referenz-muster" und
+            hidden entfernen; tools/pruefen.py meldet es, wenn eines davon bleibt.
           -->
-          <!-- Muster, nur in der Entwurfsansicht sichtbar (nie auf concretoswiss.ch) -->
+          <!-- Muster, nur in der Entwurfsansicht sichtbar (lokal oder mit ?platzhalter), nie in der Ansicht der Live-Website -->
           <template data-platzhalter-vorlage>
             <li class="ref" data-leistung="diamanttechnik" data-platzhalter="referenz-muster" hidden>
               <article class="ref__card">
@@ -169,7 +171,7 @@
                   <p class="ref__tags"><span class="ref__tag">Diamanttechnik</span></p>
                   <h3 class="ref__title">Titel des Projekts</h3>
                   <p class="ref__meta">Ort, Jahr</p>
-                  <p class="ref__text">Zwei bis drei Sätze: was gemacht wurde, an welchem Bauteil und mit welchem Ergebnis.</p>
+                  <p class="ref__text">Ein bis zwei Sätze: was gemacht wurde, an welchem Bauteil und mit welchem Ergebnis.</p>
                 </div>
               </article>
             </li>

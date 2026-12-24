@@ -126,7 +126,7 @@ Die Zuordnung zu den drei Leistungen steht an drei Stellen: in `index.html` in d
 
 Die Seite enthält bewusst noch keine Projekte, weil keine bestätigten vorliegen. Sie zeigt stattdessen «Projektbeispiele folgen.» und einen Link zur Seite Dienstleistungen. Sobald das erste Projekt eingetragen ist, verschwindet dieser Hinweis von selbst, ebenso der Satz «Die ersten Beispiele folgen.» in der Einleitung.
 
-In der Entwurfsansicht stehen zusätzlich zwei Musterkarten, eine mit Foto und eine mit Vorher-Nachher-Regler. Sie zeigen, wie ein Projekt erscheint. Sie stehen in einem `<template>` und kommen auf concretoswiss.ch gar nicht ins Dokument.
+In der Entwurfsansicht stehen zusätzlich zwei Musterkarten, eine mit Foto und eine mit Vorher-Nachher-Regler. Sie zeigen, wie ein Projekt erscheint. Sie stehen in einem `<template>` und kommen in der Ansicht der Live-Website gar nicht ins Dokument; unter concretoswiss.ch erscheinen sie nur mit `?platzhalter` in der Adresse (siehe «Platzhalter und Entwurfsansicht»).
 
 - Die Zahl der Projekte pro Leistung zählt das Skript selbst. Der Filter erscheint, sobald mindestens zwei Leistungen vertreten sind.
 - Ein Klick auf ein Bild öffnet die Bildansicht (ausser bei Vorher-Nachher-Karten: Dort setzt ein Klick den Regler): alle Bilder des Projekts, blättern mit Pfeilen, Pfeiltasten oder Wischen, schliessen mit Escape, dem Knopf oder Tippen neben das Bild.
@@ -182,6 +182,7 @@ Weitere Angaben: `--jahr` (nur wenn bekannt), `--text` (ein bis zwei Sätze), `-
 - `alt` beschreibt, was auf dem Bild zu sehen ist. Weitere Bilder sind die verborgenen Links darunter, `data-bildtext` ist ihre Bildunterschrift. Ohne weitere Bilder entfallen diese Links und «3 Bilder».
 - Am Handy steht eine Spalte, ab 720 px zwei, ab 1100 px drei.
 - Eine Vorher-Nachher-Karte nutzt denselben Regler wie die Materialansicht der Startseite (Ziehen, Tippen, Pfeiltasten, Pos1, Ende). Ihr Aufbau steht in der zweiten Musterkarte im `<template>` von `referenzen.html`; `tools/08_referenzbilder.py` gibt sie fertig aus.
+- Wer eine Karte aus einer der beiden Musterkarten im `<template>` abschreibt, setzt sie wie oben beschrieben vor das `<template>` und entfernt `data-platzhalter="referenz-muster"` und `hidden`. Bleiben beide stehen, fehlt das Projekt auf der Website. Bleibt nur `hidden` stehen, erscheint die Karte nur mit JavaScript; bleibt nur `data-platzhalter` stehen, erscheint sie, aber «Projektbeispiele folgen.» und «Die ersten Beispiele folgen.» bleiben daneben stehen. Eine Karte ohne `data-platzhalter` im `<template>` der Musterkarten und jede Karte in einem anderen `<template>` erscheinen nie auf der Live-Website. `tools/pruefen.py` meldet jeden dieser Fälle als FEHLER.
 - Beim ersten Projekt den Satz «Erste Projektbeispiele folgen.» aus `description` und `og:description` im Kopf von `referenzen.html` streichen.
 
 ## Seite Wer wir sind

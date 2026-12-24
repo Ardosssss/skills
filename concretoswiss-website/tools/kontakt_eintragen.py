@@ -95,6 +95,9 @@ from urllib.parse import unquote
 
 # Platzhalter-Arten der Konvention; andere Werte gelten als Tippfehler
 ARTEN = ('telefon', 'whatsapp', 'einsatzgebiet', 'ablauf', 'foto', 'referenz-muster', 'schadstoff-hinweis')
+# Musterkarten der Referenzen: bleiben als Vorlage verborgen und sind kein offener Platzhalter
+# (wie VORLAGEN_ARTEN in tools/pruefen.py)
+VORLAGEN = ('referenz-muster',)
 NAMEN = {'telefon': 'Telefon', 'whatsapp': 'WhatsApp'}
 GESCHAEFT = 'HomeAndConstructionBusiness'
 
@@ -1671,7 +1674,7 @@ def main(argv=None):
             if art not in ARTEN:
                 warnungen.append(f'{pfad.name}: unbekannter Platzhalter data-platzhalter="{art}" '
                                  f'(erlaubt: {", ".join(ARTEN)}).')
-            elif art not in ('telefon', 'whatsapp'):
+            elif art not in ('telefon', 'whatsapp') and art not in VORLAGEN:
                 uebrige[art] = uebrige.get(art, 0) + anzahl
         # Zeilen im neuen Text: nach dem Schreiben bzw. im Probelauf so, wie sie es danach wären
         nachher = ' (nach dem Schreiben)' if neu != alt and not args.schreiben else ''

@@ -28,8 +28,9 @@ Geprüft wird:
    7  Platzhalter (data-platzhalter, data-kontakt, CSS-Regel für hidden) und Platzhalterinhalt,
       der ausserhalb eines verborgenen Platzhalters stehen geblieben ist (Fotoplätze mit
       «Foto folgt», «Orte und Regionen folgen», «Telefonnummer folgt» …); die Musterkarten
-      der Referenzen (referenz-muster) stehen als eigener Hinweis, nicht unter den offenen
-      Platzhaltern
+      der Referenzen (referenz-muster) im <template> stehen als eigener Hinweis, nicht unter
+      den offenen Platzhaltern; eine verborgene Muster- oder Projektkarte ausserhalb davon
+      ist ein Fehler
    8  Offene Rechtstexte (span.legal-todo, offene «[… ergänzen]»-Stellen)
    9  Texte: Eszett (auch als Entität, auch in *.md), verbotene Begriffe (nicht in *.md; in
       den Seiten auch in Kommentaren, <script> und <style>), Überbleibsel, UTF-8
@@ -114,7 +115,9 @@ PLATZHALTER_ARTEN = ('telefon', 'whatsapp', 'einsatzgebiet', 'ablauf', 'foto',
                      'referenz-muster', 'schadstoff-hinweis')
 # Musterkarten der Referenzen: bleiben dauerhaft verborgen, als Vorlage für echte Projekte
 # (README, «Referenzen ergänzen»). Sie sind darum kein offener Platzhalter und nie eine
-# Warnung, auch nicht mit --livegang.
+# Warnung, auch nicht mit --livegang. Das gilt nur im <template> von referenzen.html: Eine
+# verborgene Musterkarte ausserhalb (abgeschrieben, ohne data-platzhalter und hidden zu
+# entfernen) fehlte auf der Live-Website und ist ein Fehler.
 VORLAGEN_ARTEN = ('referenz-muster',)
 KONTAKT_ARTEN = ('telefon', 'whatsapp')
 # Die sechs Seiten der Website; noindex ist hier fast sicher ein Versehen
@@ -122,13 +125,15 @@ HAUPTSEITEN = ('index.html', 'dienstleistungen.html', 'referenzen.html', 'wer-wi
                'impressum.html', 'datenschutz.html')
 # Texte, die nur in verborgenen Platzhaltern stehen und auf der Live-Website nie sichtbar sein
 # dürfen: Kontakt, Fotoplätze, Einsatzgebiet und die Musterkarten der Referenzen (auch die
-# Vorlage im README). Bewusst sichtbare Zwischenstände gehören nicht dazu, etwa
+# Vorlage im README und der frühere Wortlaut «Zwei bis drei Sätze:» der Musterkarten).
+# Bewusst sichtbare Zwischenstände gehören nicht dazu, etwa
 # «Projektbeispiele folgen.» und «Die ersten Beispiele folgen.» auf referenzen.html: Diese
 # Texte blendet die Seite selbst aus, sobald das erste Projekt eingetragen ist.
 PLATZHALTERTEXT = re.compile(
     r'\b(?:Telefon|WhatsApp-?)[Nn]ummer\s+folgt\b|\bFoto\s+folgt\b|'
     r'\bOrte\s+und\s+Regionen\s+folg(?:en|t)\b|\bTitel\s+des\s+Projekts\b|\bOrt,\s+Jahr\b|'
-    r'\bZwei\s+bis\s+drei\s+Sätze:|\bEin\s+bis\s+zwei\s+Sätze\s+zur\s+Aufgabe\b')
+    r'\b(?:Zwei\s+bis\s+drei|Ein\s+bis\s+zwei)\s+Sätze:|'
+    r'\bEin\s+bis\s+zwei\s+Sätze\s+zur\s+Aufgabe\b')
 # Klassen eines Fotoplatzes ohne Foto: der Rahmen mit «Foto folgt» und der Dateipfad
 FOTOPLATZ_KLASSEN = ('fotoplatz__rahmen', 'fotoplatz__pfad')
 
@@ -1075,6 +1080,12 @@ def in_vorlage(knoten):
     """True, wenn das Element in einem <template> steht. Dessen Inhalt zeigt der Browser nie
     an; erst ein Skript setzt ihn ein (hier nur in der Entwurfsansicht)."""
     return hat_vorfahr(knoten, lambda k: k.tag == 'template')
+
+
+def in_muster_vorlage(knoten):
+    """True, wenn das Element im <template data-platzhalter-vorlage> steht. Nur dieses setzt
+    main.js ein, und nur in der Entwurfsansicht; ein anderes <template> erscheint nie."""
+    return hat_vorfahr(knoten, lambda k: k.tag == 'template' and 'data-platzhalter-vorlage' in k.attrs)
 
 
 def jsonld_objekte(daten):
@@ -2449,8 +2460,34 @@ def melde_sichtbare_platzhalter(ctx, seite):
 def pruefe_platzhalter(ctx):
     b = ctx.b
     tabelle = {}
+    ausserhalb = 0                  # Musterkarten ausserhalb der Vorlage (nicht in der Tabelle)
     for seite in ctx.seiten:
         for k in seite.elemente:
+            # Karten in einem <template>: main.js setzt nur das <template data-platzhalter-vorlage>
+            # ein, und nur in der Entwurfsansicht
+            if 'ref' in k.klassen() and in_vorlage(k) and not in_muster_vorlage(k):
+                b.fehler('Platzhalter', seite.name, k.zeile,
+                         f'<{k.tag} class="ref"> steht in einem <template> ohne '
+                         'data-platzhalter-vorlage und erscheint nie, auch nicht in der '
+                         'Entwurfsansicht. Das <template> entfernen; für ein echtes Projekt '
+                         'ausserdem data-platzhalter und hidden entfernen (README, «Referenzen '
+                         'ergänzen»).')
+                continue
+            if 'ref' in k.klassen() and in_vorlage(k) and 'data-platzhalter' not in k.attrs:
+                b.fehler('Platzhalter', seite.name, k.zeile,
+                         f'<{k.tag} class="ref"> ohne data-platzhalter steht in der Vorlage '
+                         '(<template data-platzhalter-vorlage>) und erscheint nur in der '
+                         'Entwurfsansicht, nie auf der Live-Website. Die Karte aus dem <template> '
+                         'heraus ins Raster setzen (README, «Referenzen ergänzen»).')
+                continue
+            if ('ref' in k.klassen() and 'hidden' in k.attrs and 'data-platzhalter' not in k.attrs
+                    and not in_vorlage(k)):
+                b.fehler('Platzhalter', seite.name, k.zeile_von('hidden'),
+                         f'<{k.tag} class="ref"> mit hidden – ohne JavaScript bleibt die '
+                         'Projektkarte auf der Live-Website verborgen, und die Hinweise '
+                         '«Projektbeispiele folgen.» und «Die ersten Beispiele folgen.» fehlen '
+                         'trotzdem; mit JavaScript zeigt main.js die Karte an. hidden entfernen '
+                         '(README, «Referenzen ergänzen»).')
             if 'data-platzhalter' in k.attrs:
                 art = (k.attrs.get('data-platzhalter') or '').strip()
                 zeile = k.zeile_von('data-platzhalter')
@@ -2467,7 +2504,18 @@ def pruefe_platzhalter(ctx):
                     b.warnung('Platzhalter', seite.name, zeile,
                               f'Unbekannte Platzhalter-Art «{art}» (vorgesehen: '
                               f'{", ".join(PLATZHALTER_ARTEN)}).')
-                tabelle.setdefault((art, seite.name), []).append(zeile)
+                if art in VORLAGEN_ARTEN and not in_vorlage(k):
+                    # ohne hidden meldet das schon die Prüfung oben (wäre sichtbar)
+                    if 'hidden' in k.attrs:
+                        b.fehler('Platzhalter', seite.name, zeile,
+                                 f'<{k.tag} data-platzhalter="{art}"> steht ausserhalb der '
+                                 'Vorlage (<template>) und fehlt auf der Live-Website. Für ein '
+                                 'echtes Projekt data-platzhalter und hidden entfernen und die '
+                                 'Mustertexte ersetzen (README, «Referenzen ergänzen»), sonst die '
+                                 'Karte löschen.')
+                    ausserhalb += 1
+                else:
+                    tabelle.setdefault((art, seite.name), []).append(zeile)
             if k.tag == 'a' and 'data-kontakt' in k.attrs:
                 art = (k.attrs.get('data-kontakt') or '').strip()
                 zeile = k.zeile_von('data-kontakt')
@@ -2506,7 +2554,7 @@ def pruefe_platzhalter(ctx):
         # Fotoplätze, «Orte und Regionen folgen», «Telefonnummer folgt» … ausserhalb eines
         # verborgenen Platzhalters stünden auf der Live-Website
         melde_sichtbare_platzhalter(ctx, seite)
-    if tabelle and not platzhalter_css_regel(ctx):
+    if (tabelle or ausserhalb) and not platzhalter_css_regel(ctx):
         css = 'assets/css/styles.css'
         b.warnung('Platzhalter', css if (ctx.ordner / css).is_file() else None, None,
                   'Keine CSS-Regel «[data-platzhalter][hidden] { display: none !important; }» '
@@ -3699,8 +3747,9 @@ def main(argv=None):
                'irgendeiner Seite, WhatsApp-Links ohne Erwähnung von WhatsApp in der '
                'Datenschutzerklärung und eine fehlende oder lückenhafte .htaccess. Offene '
                'Platzhalter sind mit --livegang eine WARNUNG, sonst ein HINWEIS; die '
-               'Musterkarten der Referenzen (referenz-muster) bleiben als Vorlage verborgen '
-               'und sind immer nur ein HINWEIS. '
+               'Musterkarten der Referenzen (referenz-muster) im <template> bleiben als Vorlage '
+               'verborgen und sind immer nur ein HINWEIS; eine verborgene Muster- oder '
+               'Projektkarte ausserhalb davon ist ein FEHLER. '
                'Platzhalterinhalt ausserhalb eines verborgenen Platzhalters (etwa ein Fotoplatz '
                'mit «Foto folgt») ist immer ein FEHLER. '
                'Bei jedem Lauf werden die Hashes (\'sha256-…\') der Content-Security-Policy in '
