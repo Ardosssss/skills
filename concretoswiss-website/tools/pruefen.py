@@ -27,7 +27,9 @@ Geprüft wird:
    6  JSON-LD (LocalBusiness)
    7  Platzhalter (data-platzhalter, data-kontakt, CSS-Regel für hidden) und Platzhalterinhalt,
       der ausserhalb eines verborgenen Platzhalters stehen geblieben ist (Fotoplätze mit
-      «Foto folgt», «Orte und Regionen folgen», «Telefonnummer folgt» …)
+      «Foto folgt», «Orte und Regionen folgen», «Telefonnummer folgt» …); die Musterkarten
+      der Referenzen (referenz-muster) stehen als eigener Hinweis, nicht unter den offenen
+      Platzhaltern
    8  Offene Rechtstexte (span.legal-todo, offene «[… ergänzen]»-Stellen)
    9  Texte: Eszett (auch als Entität, auch in *.md), verbotene Begriffe (nicht in *.md; in
       den Seiten auch in Kommentaren, <script> und <style>), Überbleibsel, UTF-8
@@ -110,6 +112,10 @@ GRENZE = '\x00'
 
 PLATZHALTER_ARTEN = ('telefon', 'whatsapp', 'einsatzgebiet', 'ablauf', 'foto',
                      'referenz-muster', 'schadstoff-hinweis')
+# Musterkarten der Referenzen: bleiben dauerhaft verborgen, als Vorlage für echte Projekte
+# (README, «Referenzen ergänzen»). Sie sind darum kein offener Platzhalter und nie eine
+# Warnung, auch nicht mit --livegang.
+VORLAGEN_ARTEN = ('referenz-muster',)
 KONTAKT_ARTEN = ('telefon', 'whatsapp')
 # Die sechs Seiten der Website; noindex ist hier fast sicher ein Versehen
 HAUPTSEITEN = ('index.html', 'dienstleistungen.html', 'referenzen.html', 'wer-wir-sind.html',
@@ -2506,15 +2512,21 @@ def pruefe_platzhalter(ctx):
                   'Keine CSS-Regel «[data-platzhalter][hidden] { display: none !important; }» '
                   'gefunden. Ohne sie hebt eine Klasse mit display (flex, grid, block …) das '
                   'hidden auf, und der Platzhalter ist auf der Live-Website sichtbar.')
-    if tabelle:
+    offen = {s: z for s, z in tabelle.items() if s[0] not in VORLAGEN_ARTEN}
+    vorlagen = {s: z for s, z in tabelle.items() if s[0] in VORLAGEN_ARTEN}
+    if offen:
         text = ('Offene Platzhalter (liefert der Inhaber; auf der Live-Website verborgen):\n'
-                + platzhalter_tabelle(tabelle))
+                + platzhalter_tabelle(offen))
         if ctx.b.livegang:
             b.warnung('Platzhalter', None, None, text)
         else:
             b.hinweis('Platzhalter', None, None, text)
     else:
         b.hinweis('Platzhalter', None, None, 'Keine offenen Platzhalter.')
+    if vorlagen:
+        b.hinweis('Platzhalter', None, None,
+                  'Musterkarten der Referenzen (bleiben verborgen, Vorlage für echte Projekte; '
+                  'nichts zu tun):\n' + platzhalter_tabelle(vorlagen))
 
 
 # ---------------------------------------------------------------------------
@@ -3686,7 +3698,9 @@ def main(argv=None):
                '(span.legal-todo), sichtbar genanntes WhatsApp ohne gültigen WhatsApp-Link auf '
                'irgendeiner Seite, WhatsApp-Links ohne Erwähnung von WhatsApp in der '
                'Datenschutzerklärung und eine fehlende oder lückenhafte .htaccess. Offene '
-               'Platzhalter sind mit --livegang eine WARNUNG, sonst ein HINWEIS. '
+               'Platzhalter sind mit --livegang eine WARNUNG, sonst ein HINWEIS; die '
+               'Musterkarten der Referenzen (referenz-muster) bleiben als Vorlage verborgen '
+               'und sind immer nur ein HINWEIS. '
                'Platzhalterinhalt ausserhalb eines verborgenen Platzhalters (etwa ein Fotoplatz '
                'mit «Foto folgt») ist immer ein FEHLER. '
                'Bei jedem Lauf werden die Hashes (\'sha256-…\') der Content-Security-Policy in '
