@@ -39,7 +39,7 @@ Freischalten heisst: beim betreffenden Element `data-platzhalter="…"` und `hid
 ## P0: zwingend vor dem Livegang
 
 1. **Hosting bestätigen.** Anbieter, Paket und Serverstandort klären. Ohne diese Angaben bleiben die beiden roten Platzhalter in der Datenschutzerklärung (Abschnitte 3 und 9) sichtbar.
-2. **Datenschutzerklärung ergänzen.** Die Abschnitte 3 und 9 mit den bestätigten Angaben füllen (Vorlage unten). Danach `python3 tools/pruefen.py --livegang` ausführen: Es darf kein offener Rechtstext mehr gemeldet werden.
+2. **Datenschutzerklärung ergänzen.** Die Abschnitte 3 und 9 mit den bestätigten Angaben füllen (Vorlage unten). Danach `python3 tools/pruefen.py --livegang` ausführen: Zu den Rechtstexten darf kein FEHLER mehr erscheinen. Die WARNUNG zum verborgenen WhatsApp-Vermerk in Abschnitt 9 bleibt, solange WhatsApp offen ist (P1, «Telefon und WhatsApp»); wird WhatsApp eingetragen, wird der Vermerk sichtbar, und `pruefen.py --livegang` meldet ihn als FEHLER, bis eine Fachperson ihn ergänzt hat.
 3. **Rechtstexte prüfen lassen.** Impressum und Datenschutzerklärung vor der Veröffentlichung von einer Fachperson prüfen lassen, mit den Angaben zum Hosting aus Schritt 2. Dabei auch die Empfänger in Abschnitt 8 der Datenschutzerklärung (zum Beispiel Treuhand, beigezogene Firmen) mit den tatsächlichen Abläufen abgleichen. Ändert sich dabei etwas, in `datenschutz.html` das Datum bei «Stand» und in `sitemap.xml` `lastmod` der geänderten Seiten nachführen.
 4. **SSL-Zertifikat einrichten.** Im Infomaniak Manager das kostenlose Let's-Encrypt-Zertifikat für concretoswiss.ch und www.concretoswiss.ch einschalten (Infomaniak-FAQ 2130). Voraussetzung: Die Domain zeigt per DNS auf dieses Hosting. Prüfen: https://concretoswiss.ch/ lädt ohne Warnung, das Zertifikat lautet nicht mehr auf «localhost».
 5. **Dateien hochladen** in den Web-Ordner der Website, Struktur unverändert:
@@ -144,7 +144,7 @@ Empfohlen ist der Versand über das Gmail-Konto selbst: Absender und Empfänger 
 
 Nur einsetzen, wenn der Betrieb Infomaniak als Hosting und den Serverstandort Schweiz bestätigt hat.
 
-**Abschnitt 3, «Hosting-Anbieter»,** statt des roten Platzhalters:
+**Abschnitt 3, «Hosting-Anbieter»,** statt des roten Platzhalters und des Punkts direkt danach:
 
 > Infomaniak Network SA, Rue Eugène Marziano 25, 1227 Les Acacias (Genf), Schweiz. Die Server der Website stehen in der Schweiz.
 
