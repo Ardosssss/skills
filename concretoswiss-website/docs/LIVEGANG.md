@@ -1,6 +1,6 @@
 # Livegang-Checkliste concretoswiss.ch
 
-Stand: 22. Dezember 2026
+Stand: 24. Dezember 2026
 
 Diese Liste beschreibt die Schritte bis zum Livegang. **Erledigt ist davon noch nichts.** Es wurde nichts veröffentlicht und nichts an Domain, DNS, Hosting, Zertifikat oder E-Mail-Konto geändert. Jeder Schritt am Server oder an einem Konto braucht einen eigenen Auftrag.
 
@@ -27,9 +27,12 @@ Die Hinweise auf Hilfeseiten von Infomaniak (FAQ-Nummern) und Google (Hilfe zu A
 | Echte Fotos; für Referenzen das Einverständnis der Auftraggeberin oder des Auftraggebers (Bilder und Ortsangabe) | Referenzen, Startseite «Aus der Praxis», «Wer wir sind» «Bei der Arbeit» | `tools/08_referenzbilder.py` (Referenzen) und `tools/09_fotoplatz.py` (Fotoplätze), siehe README |
 | Hosting: Anbieter, Paket, Sitz, Serverstandort; wie lange Server-Logdateien aufbewahrt werden und ob der Anbieter selbst Cookies setzt | Datenschutz Abschnitte 3 und 9; setzt der Anbieter Cookies, zusätzlich die Aussagen «keine Cookies» in der Datenschutzerklärung («Kurz gesagt», Inhaltsverzeichnis, Abschnitt 4), im README und in dieser Checkliste | vorbereiteter Text unten; Cookie-Aussagen anpassen und von der Fachperson prüfen lassen |
 | Produktive Dateien: Werden die einzelnen `.html`-Dateien hochgeladen (Adressen wie `/dienstleistungen.html`)? | canonical, `og:url`, `sitemap.xml`, interne Links, `.htaccess` | bestätigen; bei anderen Adressen diese Stellen anpassen |
+| Einzeldatei-Demo (rund 3,5 MB) | nirgends: gehört nie auf den Server (Schritt 5, «Nie hochladen») | bestätigen |
 | Schwerpunkt: eher Privatkundschaft, Firmen oder beides (B2C, B2B) | Startseite (Einstieg, Leistungen), Dienstleistungen «Passt, wenn …» | bestätigen; die Texte sprechen heute keine bestimmte Kundschaft an (Montage & Renovation nennt «Räume, Wohnungen, Gewerbeflächen») |
 | Firmenname | Impressum | mit dem Handelsregisteramt des Kantons Luzern klären (Art. 945 OR) |
 | Inhaltliche Bestätigungen: Zuordnung der Unterkategorien, Montage & Renovation, Angaben auf «Wer wir sind» samt Beschreibung des Zeichens, Leistungstexte «Passt, wenn …», Leitsatz «Präzision am Beton.» | Startseite, Dienstleistungen, Wer wir sind | bestätigen oder anpassen; Einzelheiten in README «Offene Punkte vor der Veröffentlichung» |
+
+Freiwillig für die Firmendaten (JSON-LD) der Startseite: Öffnungszeiten, Koordinaten und Preisrahmen. Nur eintragen, wenn der Betrieb sie wünscht und bestätigt (README «Domain und Vorschaubild»).
 
 Freischalten heisst: beim betreffenden Element `data-platzhalter="…"` und `hidden` entfernen, bei WhatsApp `data-platzhalter` in `data-kontakt-inhalt` umbenennen, diese Kennung nur bei WhatsApp (README, «Platzhalter und Entwurfsansicht»). Bis dahin sind alle Plätze auf der Website unsichtbar, unter concretoswiss.ch wie unter jeder anderen Adresse, auch einer Vorschauadresse des Hosters. Sichtbar sind sie nur in der Entwurfsansicht, also lokal oder mit `?platzhalter` in der Adresse.
 
