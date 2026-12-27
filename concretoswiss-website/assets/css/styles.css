@@ -2193,109 +2193,209 @@ html:not(.js) [data-copy-draft] {
   opacity: 0;
 }
 
-/* Szene Diamanttechnik: feine Schnittlinie, Kanten weichen auseinander */
-.scene--diamant {
-  --sep: 3px;
-}
-
-@media (min-width: 960px) {
-  .scene--diamant {
-    --sep: 4px;
-  }
-}
-
-.dia__gap {
+/* Szene Diamanttechnik: Kernbohrung. Die Bohrkrone dreht sich in den Beton
+   und hebt wieder ab; danach steht der Bohrkern neben dem Bohrloch.
+   Masse im Raster 400 × 300 der Fläche: Bohrloch Mitte 140/180, Halbmesser 60;
+   Bohrkern Halbmesser 55, dazwischen der 5 breite Ringschnitt; Bohrkern am
+   Schluss mit Mitte 284/138. Licht und Blick von oben links: Im Bohrloch ist die
+   Wand unten rechts zu sehen, am stehenden Kern der Mantel oben links. */
+.kb__wet,
+.kb__kerf,
+.kb__hole,
+.kb__shadow,
+.kb__core,
+.kb__crown {
   position: absolute;
-  inset: 0;
-  background-color: #070606;
-  background-image: linear-gradient(rgba(6, 5, 5, 0.72), rgba(6, 5, 5, 0.72)), url("../img/beton-schnitt.webp");
-  background-size: auto, 60% auto;
-  background-position: center;
 }
 
-.dia__half {
-  position: absolute;
-  inset: 0;
+/* Nasse Fläche vom Bohrwasser, das nach unten rechts abläuft */
+.kb__wet {
+  left: 10%;
+  top: 26.6667%;
+  width: 50%;
+  height: 66.6667%;
+  background:
+    radial-gradient(circle closest-side, rgba(22, 20, 19, 0.46) 0%, rgba(22, 20, 19, 0.34) 64%, rgba(22, 20, 19, 0) 100%),
+    radial-gradient(34% 28% at 68% 72%, rgba(22, 20, 19, 0.26), rgba(22, 20, 19, 0));
+  opacity: 0.8;
 }
 
-.dia__half--a {
-  clip-path: polygon(0 0, 100% 0, 100% 15.43%, 0 84.57%);
-  transform: translate(calc(var(--sep) * -0.4602), calc(var(--sep) * -0.8878));
-}
-
-.dia__half--b {
-  clip-path: polygon(0 84.57%, 100% 15.43%, 100% 100%, 0 100%);
-  transform: translate(calc(var(--sep) * 0.4602), calc(var(--sep) * 0.8878));
-}
-
-.dia__edge {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.dia__half--a .dia__edge line {
-  stroke: rgba(0, 0, 0, 0.8);
-  stroke-width: 2.6;
-}
-
-.dia__half--b .dia__edge line {
-  stroke: rgba(246, 242, 238, 0.75);
-  stroke-width: 2.2;
-}
-
-.dia__whole {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-.dia__line {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* Ringschnitt, solange der Kern noch im Beton steckt */
+.kb__kerf {
+  left: 20%;
+  top: 40%;
+  width: 30%;
+  height: 40%;
   overflow: visible;
   opacity: 0;
 }
 
-/* Schnittlinie als path: pathLength ist an line nicht zulässiges HTML */
-.dia__line path {
+.kb__kerf circle {
   fill: none;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-.dia__line-glow {
-  stroke: rgba(255, 248, 240, 0.28);
+  stroke: rgba(12, 11, 10, 0.92);
   stroke-width: 5;
 }
 
-.dia__line-core {
-  stroke: rgba(255, 253, 250, 0.96);
-  stroke-width: 1.3;
+/* Bohrloch: Die Tiefe liegt oben links, die Wand unten rechts fängt das Licht */
+.kb__hole {
+  left: 20%;
+  top: 40%;
+  width: 30%;
+  height: 40%;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #12100f;
+  background-image:
+    radial-gradient(circle farthest-corner at 36% 36%, #090808 0%, #0b0a09 48%, rgba(11, 10, 9, 0.78) 56%, rgba(11, 10, 9, 0.28) 68%, rgba(11, 10, 9, 0.04) 77%),
+    url("../img/beton-schnitt.webp");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto, cover;
 }
 
-.dia__spark-track {
+.kb__hole::after {
+  content: "";
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  border-radius: 50%;
+  box-shadow:
+    inset -1px -1px 0 rgba(255, 255, 255, 0.16),
+    inset 6px 7px 12px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
-.dia__spark {
+/* Rillen der Bohrkrone in der Bohrlochwand, nach unten schwächer */
+.kb__grooves {
   position: absolute;
-  left: 0;
-  top: 84.57%;
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kb__grooves circle {
+  fill: none;
+  stroke: #000;
+  stroke-width: 0.7;
+  stroke-opacity: 0.3;
+}
+
+.kb__grooves circle:nth-child(3) {
+  stroke-opacity: 0.22;
+}
+
+.kb__grooves circle:nth-child(4) {
+  stroke-opacity: 0.14;
+}
+
+/* Bohrkern und sein Schatten */
+.kb__core,
+.kb__shadow {
+  left: 21.25%;
+  top: 41.6667%;
+  width: 27.5%;
+  height: 36.6667%;
+}
+
+.kb__shadow {
   border-radius: 50%;
-  background: radial-gradient(circle closest-side, #fff 0%, rgba(255, 238, 220, 0.6) 34%, rgba(255, 226, 200, 0) 100%);
-  mix-blend-mode: screen;
+  background: rgba(0, 0, 0, 0.62);
+  filter: blur(9px);
+  opacity: 0.85;
+  transform: translate(136.4%, -31.2%) scale(1.04);
+}
+
+.kb__core {
+  transform: translate(130.9091%, -38.1818%) scale(1.04);
+}
+
+.kb__core-wall,
+.kb__core-top,
+.kb__core-wet,
+.kb__core-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* Mantel des stehenden Kerns: Sein Fuss liegt nach oben links versetzt */
+.kb__core-wall {
+  background-color: #8a827c;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.34)), url("../img/beton-schnitt.webp");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto, cover;
+  transform: translate(-7%, -7%);
+}
+
+/* Oberseite: dieselbe Betonfläche wie an der Bohrstelle */
+.kb__core-top {
+  background-size: 363.6364% 272.7273%;
+  background-position: 29.3103% 65.7895%;
+}
+
+.kb__core-wet {
+  background: rgba(22, 20, 19, 0.3);
+}
+
+.kb__core-edge {
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.24), inset -1px -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Bohrkrone wie im Emblem: Stahlrohr mit Diamantsegmenten */
+.kb__crown {
+  left: 17.5%;
+  top: 36.6667%;
+  width: 35%;
+  height: 46.6667%;
   opacity: 0;
+}
+
+.kb__crown-shade,
+.kb__crown-spin,
+.kb__crown-sheen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kb__crown-shade {
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.5) 76%, rgba(0, 0, 0, 0.5) 92%, rgba(0, 0, 0, 0) 100%);
+  transform: translate(3%, 4%);
+}
+
+.kb__teeth {
+  fill: #4d4a47;
+  stroke: #232120;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.kb__tube {
+  fill: none;
+  stroke: #b4b0ab;
+  stroke-width: 7;
+}
+
+.kb__tube-edge {
+  fill: none;
+  stroke: #262423;
+  stroke-width: 0.9;
+}
+
+/* Kratzer auf dem Rohr: Sie zeigen, dass sich die Krone dreht */
+.kb__mark {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* Glanz von oben links, dreht nicht mit */
+.kb__crown-sheen circle {
+  fill: none;
+  stroke-width: 7;
 }
 
 /* Szene Betonkosmetik: Vorher-Nachher-Regler */
@@ -5514,6 +5614,12 @@ html.js:not(.js-ready) [data-submit] {
   .tab__radio::after {
     forced-color-adjust: none;
     background: ButtonText;
+  }
+
+  /* Kernbohrung: Das Bild bleibt wie gestaltet. Sonst fiele die Betonfläche
+     (image-set) weg, und neben dem Bohrloch schwebte nur der Mantel des Kerns. */
+  .scene--diamant {
+    forced-color-adjust: none;
   }
 
   .kos__knob {

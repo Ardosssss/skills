@@ -477,20 +477,41 @@
 
               <!-- Diamanttechnik -->
               <div class="scene scene--diamant" data-scene-name="diamant">
-                <div class="dia__gap" aria-hidden="true"></div>
-                <div class="dia__half dia__half--a tex-slab" aria-hidden="true">
-                  <svg class="dia__edge" viewBox="0 0 400 300" preserveAspectRatio="none"><line x1="0" y1="253.7" x2="400" y2="46.3"/></svg>
+                <div class="slab tex-slab"></div>
+                <div class="kb__wet" aria-hidden="true"></div>
+                <svg class="kb__kerf" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="57.5"/></svg>
+                <div class="kb__hole" aria-hidden="true">
+                  <svg class="kb__grooves" viewBox="0 0 120 120"><circle cx="57.5" cy="57.5" r="60"/><circle cx="54.5" cy="54.5" r="60"/><circle cx="51" cy="51" r="60"/><circle cx="47" cy="47" r="60"/></svg>
                 </div>
-                <div class="dia__half dia__half--b tex-slab" aria-hidden="true">
-                  <svg class="dia__edge" viewBox="0 0 400 300" preserveAspectRatio="none"><line x1="0" y1="253.7" x2="400" y2="46.3"/></svg>
+                <div class="kb__shadow" aria-hidden="true"></div>
+                <div class="kb__core" aria-hidden="true">
+                  <div class="kb__core-wall"></div>
+                  <div class="kb__core-top tex-slab"></div>
+                  <div class="kb__core-wet"></div>
+                  <div class="kb__core-edge"></div>
                 </div>
-                <div class="dia__whole tex-slab" aria-hidden="true"></div>
-                <svg class="dia__line" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-                  <path class="dia__line-glow" d="M0 253.7L400 46.3" pathLength="1"/>
-                  <path class="dia__line-core" d="M0 253.7L400 46.3" pathLength="1"/>
-                </svg>
-                <div class="dia__spark-track" aria-hidden="true"><span class="dia__spark"></span></div>
-                <p class="sr-only">Materialbeispiel Diamanttechnik: Eine feine diagonale Schnittlinie läuft durch den Beton. Die beiden Kanten bewegen sich wenige Millimeter auseinander und zeigen den präzisen Schnitt.</p>
+                <div class="kb__crown" aria-hidden="true">
+                  <div class="kb__crown-shade"></div>
+                  <svg class="kb__crown-spin" viewBox="-70 -70 140 140">
+                    <path class="kb__teeth" d="M58.43 -8.21L65.85 -9.26A66.5 66.5 0 0 1 65.85 9.26L58.43 8.21A59 59 0 0 0 58.43 -8.21ZM54.7 22.1L61.66 24.91A66.5 66.5 0 0 1 52.4 40.94L46.49 36.32A59 59 0 0 0 54.7 22.1ZM36.32 46.49L40.94 52.4A66.5 66.5 0 0 1 24.91 61.66L22.1 54.7A59 59 0 0 0 36.32 46.49ZM8.21 58.43L9.26 65.85A66.5 66.5 0 0 1 -9.26 65.85L-8.21 58.43A59 59 0 0 0 8.21 58.43ZM-22.1 54.7L-24.91 61.66A66.5 66.5 0 0 1 -40.94 52.4L-36.32 46.49A59 59 0 0 0 -22.1 54.7ZM-46.49 36.32L-52.4 40.94A66.5 66.5 0 0 1 -61.66 24.91L-54.7 22.1A59 59 0 0 0 -46.49 36.32ZM-58.43 8.21L-65.85 9.26A66.5 66.5 0 0 1 -65.85 -9.26L-58.43 -8.21A59 59 0 0 0 -58.43 8.21ZM-54.7 -22.1L-61.66 -24.91A66.5 66.5 0 0 1 -52.4 -40.94L-46.49 -36.32A59 59 0 0 0 -54.7 -22.1ZM-36.32 -46.49L-40.94 -52.4A66.5 66.5 0 0 1 -24.91 -61.66L-22.1 -54.7A59 59 0 0 0 -36.32 -46.49ZM-8.21 -58.43L-9.26 -65.85A66.5 66.5 0 0 1 9.26 -65.85L8.21 -58.43A59 59 0 0 0 -8.21 -58.43ZM22.1 -54.7L24.91 -61.66A66.5 66.5 0 0 1 40.94 -52.4L36.32 -46.49A59 59 0 0 0 22.1 -54.7ZM46.49 -36.32L52.4 -40.94A66.5 66.5 0 0 1 61.66 -24.91L54.7 -22.1A59 59 0 0 0 46.49 -36.32Z"/>
+                    <circle class="kb__tube" r="57.5"/>
+                    <circle class="kb__tube-edge" r="54"/>
+                    <circle class="kb__tube-edge" r="61"/>
+                    <path class="kb__mark" d="M-55.27 -15.85A57.5 57.5 0 0 1 -39.94 -41.36M50.77 26.99A57.5 57.5 0 0 1 44.05 36.96M-13.91 55.79A57.5 57.5 0 0 1 -21.54 53.31"/>
+                  </svg>
+                  <svg class="kb__crown-sheen" viewBox="-70 -70 140 140">
+                    <defs>
+                      <linearGradient id="kb-sheen" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#fff" stop-opacity="0.65"/>
+                        <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+                        <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+                        <stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+                      </linearGradient>
+                    </defs>
+                    <circle r="57.5" stroke="url(#kb-sheen)"/>
+                  </svg>
+                </div>
+                <p class="sr-only">Materialbeispiel Diamanttechnik: Eine Diamantbohrkrone dreht sich in den Beton und bohrt einen kreisrunden Schnitt. Danach wird der Bohrkern herausgehoben und neben das saubere Bohrloch gestellt.</p>
               </div>
 
               <!-- Betonkosmetik -->

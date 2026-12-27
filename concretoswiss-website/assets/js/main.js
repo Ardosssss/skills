@@ -895,33 +895,64 @@
     ]);
   }
 
+  // Diamanttechnik als Kernbohrung: Die Bohrkrone setzt auf, dreht sich in
+  // den Beton und hebt wieder ab; zurück bleibt der Ringschnitt. Dann hebt
+  // sich der Bohrkern heraus und steht neben dem sauberen Bohrloch.
   function createDiamant(scene) {
-    const whole = $('.dia__whole', scene);
-    const lineSvg = $('.dia__line', scene);
-    const lines = $$('.dia__line path', scene);
-    const track = $('.dia__spark-track', scene);
-    const spark = $('.dia__spark', scene);
-    const halfA = $('.dia__half--a', scene);
-    const halfB = $('.dia__half--b', scene);
-    const edges = $$('.dia__edge', scene);
-    const CUT = 720;
+    const crown = $('.kb__crown', scene);
+    const spin = $('.kb__crown-spin', scene);
+    const wet = $('.kb__wet', scene);
+    const kerf = $('.kb__kerf', scene);
+    const hole = $('.kb__hole', scene);
+    const core = $('.kb__core', scene);
+    const coreWall = $('.kb__core-wall', scene);
+    const coreWet = $('.kb__core-wet', scene);
+    const coreEdge = $('.kb__core-edge', scene);
+    const shadow = $('.kb__shadow', scene);
+    const LIFT = 1180; // Krone hebt ab
+    const PULL = 1480; // Kern kommt heraus
 
-    return timeline(() => {
-      // Abstand der Kanten: wenige Pixel senkrecht zur Schnittlinie (27,4°)
-      const sep = parseFloat(window.getComputedStyle(scene).getPropertyValue('--sep')) || 3;
-      const nx = (0.4602 * sep).toFixed(2);
-      const ny = (0.8878 * sep).toFixed(2);
-      return [
-        animate(whole, [{ opacity: 1 }, { opacity: 0 }], { delay: CUT, duration: 1, easing: 'linear' }),
-        animate(lineSvg, [{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: 1200, easing: 'linear' }),
-        ...lines.map((line) => animate(line, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: CUT, easing: EASE_IN_OUT })),
-        animate(track, [{ transform: 'translate(0%, 0%)' }, { transform: 'translate(100%, -69.14%)' }], { duration: CUT, easing: EASE_IN_OUT }),
-        animate(spark, [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: CUT, easing: EASE_IN_OUT }),
-        animate(halfA, [{ transform: 'translate(0px, 0px)' }, { transform: `translate(-${nx}px, -${ny}px)` }], { delay: CUT, duration: 480, easing: EASE_OUT }),
-        animate(halfB, [{ transform: 'translate(0px, 0px)' }, { transform: `translate(${nx}px, ${ny}px)` }], { delay: CUT, duration: 480, easing: EASE_OUT }),
-        ...edges.map((edge) => animate(edge, [{ opacity: 0 }, { opacity: 1 }], { delay: CUT, duration: 360, easing: 'ease-out' })),
-      ];
-    });
+    return timeline(() => [
+      animate(crown, [
+        { opacity: 0, transform: 'scale(1.12)', easing: EASE_OUT },
+        { opacity: 1, transform: 'scale(1)', offset: 0.2 },
+        { opacity: 1, transform: 'scale(0.985)', offset: LIFT / PULL, easing: 'ease-in' },
+        { opacity: 0, transform: 'scale(1.14)' },
+      ], { duration: PULL }),
+      // Bis zum Abheben gleichmässig gut 400° pro Sekunde, danach langsamer:
+      // Bei 12 Segmenten sähe eine schnellere Drehung in einer Aufnahme mit
+      // 30 Bildern pro Sekunde wie ein Stillstand oder Rücklauf aus.
+      animate(spin, [
+        { transform: 'rotate(0deg)' },
+        { transform: 'rotate(500deg)', offset: LIFT / PULL },
+        { transform: 'rotate(570deg)' },
+      ], { duration: PULL, easing: 'linear' }),
+      animate(wet, [
+        { opacity: 0, transform: 'scale(0.62)' },
+        { opacity: 0.8, transform: 'scale(1)' },
+      ], { delay: 220, duration: 1300, easing: EASE_OUT }),
+      animate(coreWet, [{ opacity: 0 }, { opacity: 1 }], { delay: 300, duration: 900, easing: 'ease-out' }),
+      // Der Ringschnitt bleibt sichtbar, bis das Bohrloch ihn überdeckt
+      animate(kerf, [
+        { opacity: 0 },
+        { opacity: 1, offset: 0.1 },
+        { opacity: 1, offset: 0.9 },
+        { opacity: 0 },
+      ], { delay: LIFT, duration: PULL + 120 - LIFT, easing: 'linear' }),
+      animate(coreEdge, [{ opacity: 0 }, { opacity: 1 }], { delay: LIFT, duration: 240, easing: 'ease-out' }),
+      animate(hole, [{ opacity: 0 }, { opacity: 1 }], { delay: PULL, duration: 60, easing: 'linear' }),
+      animate(core, [
+        { transform: 'translate(0%, 0%) scale(1)', easing: EASE_OUT },
+        { transform: 'translate(5%, 5.5%) scale(1.08)', offset: 0.3, easing: EASE_IN_OUT },
+        { transform: 'translate(130.9091%, -38.1818%) scale(1.04)' },
+      ], { delay: PULL, duration: 1000 }),
+      animate(coreWall, [{ opacity: 0 }, { opacity: 1 }], { delay: PULL, duration: 300, easing: 'ease-out' }),
+      animate(shadow, [
+        { opacity: 0, transform: 'translate(0%, 0%) scale(1)', easing: EASE_OUT },
+        { opacity: 0.6, transform: 'translate(12%, 14%) scale(1.06)', offset: 0.3, easing: EASE_IN_OUT },
+        { opacity: 0.85, transform: 'translate(136.4%, -31.2%) scale(1.04)' },
+      ], { delay: PULL, duration: 1000 }),
+    ]);
   }
 
   // Montage & Renovation: Löcher werden gespachtelt, der Roller streicht die
@@ -1167,7 +1198,7 @@
 
     const captions = {
       rueckbau: 'Schematische Darstellung: Das Segment wird herausgetrennt und gibt die Öffnung frei.',
-      diamant: 'Schematische Darstellung: Ein gerader Schnitt trennt den Beton mit sauberen Kanten.',
+      diamant: 'Schematische Darstellung: Die Bohrkrone bohrt einen runden Kern heraus und hinterlässt ein sauberes Bohrloch.',
       kosmetik: 'Ziehen Sie den Regler: links vorher, rechts nachher.',
     };
 
