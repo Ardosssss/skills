@@ -126,7 +126,7 @@ unset($konfigDatei, $kandidat);
 const CS_ADRESSE = 'concretoswiss@gmail.com';
 
 /** Erlaubte Leistungen, in dieser Reihenfolge erscheinen sie in Betreff und Text. */
-const CS_LEISTUNGEN = ['Rückbau', 'Diamanttechnik', 'Betonkosmetik', 'Montage & Renovation'];
+const CS_LEISTUNGEN = ['Demontagen', 'Entkernungen', 'Rückbau', 'Diamanttechnik', 'Betonkosmetik', 'Montage & Renovation'];
 
 const CS_MAX_NAME = 100;
 const CS_MAX_TELEFON = 40;

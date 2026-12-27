@@ -75,12 +75,16 @@
 
   // Leistungen in Adressen, zum Beispiel index.html?leistung=diamanttechnik#anfrage
   const SERVICES = {
+    demontagen: 'Demontagen',
+    entkernungen: 'Entkernungen',
     rueckbau: 'Rückbau',
     diamanttechnik: 'Diamanttechnik',
     betonkosmetik: 'Betonkosmetik',
     montage: 'Montage & Renovation',
   };
   const SERVICE_ALIASES = {
+    demontage: 'demontagen',
+    entkernung: 'entkernungen',
     'rückbau': 'rueckbau',
     diamant: 'diamanttechnik',
     kosmetik: 'betonkosmetik',

@@ -48,6 +48,8 @@ GROESSEN = ((1600, 1200), (800, 600))
 QUALITAET = 82
 LANCZOS = getattr(Image, 'Resampling', Image).LANCZOS
 LEISTUNGEN = {                             # Schlüssel und Beschriftung (schon als HTML geschrieben)
+    'demontagen': 'Demontagen',
+    'entkernungen': 'Entkernungen',
     'rueckbau': 'Rückbau',
     'diamanttechnik': 'Diamanttechnik',
     'betonkosmetik': 'Betonkosmetik',
