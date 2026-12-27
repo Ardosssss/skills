@@ -1390,6 +1390,324 @@ html.js:not(.js-ready)[data-intro="pending"] .hero__cutline {
   max-width: max(600px, 37.5rem);
 }
 
+/* ---------- Kernkompetenzen: Demontagen und Entkernungen ---------- */
+
+.kern {
+  isolation: isolate;
+}
+
+/* Ein Hauch Markenrot oben links hebt den Abschnitt ab */
+.kern::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(70% 50% at 12% 0%, rgba(208, 22, 29, 0.08), rgba(208, 22, 29, 0) 70%);
+}
+
+/* Kleines Label über dem Titel: wie die Zeile über den Titeln, dazu ein
+   feiner Rahmen und der Schnitt in Rot */
+.kern-label {
+  --cs: 7px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: clamp(16px, 3.4vw, 22px);
+  padding: 8px 16px 8px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-silver);
+}
+
+.kern-label .cut-mark {
+  width: 22px;
+  height: 11px;
+  color: var(--c-red);
+}
+
+/* Rahmen (::before) und Fläche (::after, 1 px kleiner) mit dem Schnitt des
+   Emblems. Die Karte selbst bleibt ohne clip-path, damit der Fokusrahmen
+   ihrer Knöpfe nicht abgeschnitten wird. */
+.kern-label::before,
+.kern-karte::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: polygon(
+    calc(var(--cs) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - var(--cs)),
+    calc(100% - var(--cs) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 var(--cs)
+  );
+}
+
+.kern-label::after,
+.kern-karte::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  clip-path: polygon(
+    calc((var(--cs) - 0.4px) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - (var(--cs) - 0.4px)),
+    calc(100% - (var(--cs) - 0.4px) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 calc(var(--cs) - 0.4px)
+  );
+}
+
+.kern-label::before {
+  background: linear-gradient(100deg, rgba(208, 22, 29, 0.8) 0%, rgba(179, 172, 169, 0.3) 62%);
+}
+
+.kern-label::after {
+  background: var(--c-surface);
+}
+
+.kern__grid {
+  display: grid;
+  gap: clamp(16px, 3vw, 28px);
+}
+
+.kern-karte {
+  --cs: 20px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(24px, 5.6vw, 44px) clamp(20px, 5vw, 44px) clamp(24px, 5.6vw, 44px);
+}
+
+/* Rahmen: von Markenrot in der Ecke oben links zu Stahlgrau */
+.kern-karte::before {
+  background: linear-gradient(
+    135deg,
+    rgba(208, 22, 29, 0.85) 0%,
+    rgba(208, 22, 29, 0.32) 20%,
+    rgba(179, 172, 169, 0.26) 48%,
+    rgba(179, 172, 169, 0.14) 100%
+  );
+}
+
+.kern-karte::after {
+  background: linear-gradient(180deg, #232120 0%, var(--c-surface) 42%);
+}
+
+.kern-karte__icon {
+  --cs: 9px;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 10px;
+  color: var(--c-silver);
+  background: var(--c-surface-2);
+  clip-path: polygon(
+    calc(var(--cs) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - var(--cs)),
+    calc(100% - var(--cs) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 var(--cs)
+  );
+}
+
+.kern-karte__titel {
+  margin-top: clamp(20px, 4vw, 28px);
+  font-size: clamp(1.75rem, 6.4vw, 2.375rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.kern-karte__text {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--c-text-muted);
+}
+
+.kern-karte__liste {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--c-line);
+  list-style: none;
+}
+
+.kern-karte__liste li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Schnitt im Winkel des Emblems als Aufzählungszeichen */
+.kern-karte__liste li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.74em;
+  width: 14px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--c-steel);
+  transform: rotate(-27.4deg);
+}
+
+.kern-karte__hinweis {
+  margin-top: 20px;
+  padding: 14px 16px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--c-text-muted);
+  background: rgba(14, 13, 13, 0.45);
+  border-left: 3px solid var(--c-steel-dim);
+}
+
+/* Der Knopf steht unten in der Karte, auch wenn die Nachbarkarte länger ist */
+.kern-karte__aktion {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.kern-karte__cta {
+  width: 100%;
+  padding-block: 8px;
+}
+
+.kern__hilfe {
+  max-width: max(720px, 45rem);
+  margin-top: clamp(28px, 5vw, 40px);
+}
+
+@media (min-width: 560px) {
+  .kern-karte__cta {
+    width: auto;
+  }
+}
+
+@media (min-width: 900px) and (min-width: 56.25em) {
+  .kern__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kern-karte__icon {
+    width: 72px;
+    height: 72px;
+    padding: 10px;
+  }
+}
+
+/* Erscheinen beim Scrollen (main.js, initCoreCards): Die Karte steigt auf,
+   der Rahmen leuchtet auf, das Symbol zeichnet sich, danach folgen Liste,
+   Hinweis und Knopf. Verborgen ist nur, was das Skript gleich zeigt: ohne
+   Skript, bei «Bewegung reduzieren» und beim Drucken steht alles sofort da.
+   Ein Fokus in der Karte zeigt sie ebenfalls sofort, ebenso ein Sprung zu
+   ihr (#demontagen, #entkernungen): Der Browser richtet sich nach der Lage
+   beim Sprung, mit dem Versatz nach unten käme sie danach 32 px zu hoch und
+   unter der Kopfzeile zu stehen. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .kern-karte {
+    --kern-verzug: 0ms;
+    transition:
+      opacity 700ms var(--ease-out) var(--kern-verzug),
+      transform 900ms var(--ease-out) var(--kern-verzug);
+  }
+
+  .kern-karte::before {
+    transition: opacity 1000ms var(--ease-out) calc(var(--kern-verzug) + 200ms);
+  }
+
+  .kern-karte__icon path {
+    stroke-dasharray: 1 1.1;
+    transition: stroke-dashoffset 1100ms var(--ease-out) calc(var(--kern-verzug) + 220ms);
+  }
+
+  .kern-karte__liste li,
+  .kern-karte__hinweis,
+  .kern-karte__aktion {
+    transition:
+      opacity 500ms var(--ease-out) calc(var(--kern-verzug) + 320ms + var(--kern-folge, 0) * 70ms),
+      transform 600ms var(--ease-out) calc(var(--kern-verzug) + 320ms + var(--kern-folge, 0) * 70ms);
+  }
+
+  .kern-karte__liste li:nth-child(2) {
+    --kern-folge: 1;
+  }
+
+  .kern-karte__liste li:nth-child(3) {
+    --kern-folge: 2;
+  }
+
+  .kern-karte__liste li:nth-child(4) {
+    --kern-folge: 3;
+  }
+
+  .kern-karte__hinweis {
+    --kern-folge: 4;
+  }
+
+  .kern-karte__aktion {
+    --kern-folge: 5;
+  }
+
+  /* Bei Fokus in der Karte und beim Sprung zu ihr (siehe oben) blendet sie
+     nur ein und steht sofort an ihrem Platz: Der Browser berechnet das Ziel
+     des Scrollens zu Beginn, auch beim weichen Scrollen. */
+  .kern-karte:focus-within,
+  .kern-karte:target {
+    transition: opacity 700ms var(--ease-out);
+  }
+
+  .kern-karte:focus-within .kern-karte__liste li,
+  .kern-karte:focus-within .kern-karte__hinweis,
+  .kern-karte:focus-within .kern-karte__aktion,
+  .kern-karte:target .kern-karte__liste li,
+  .kern-karte:target .kern-karte__hinweis,
+  .kern-karte:target .kern-karte__aktion {
+    transition: opacity 500ms var(--ease-out);
+  }
+
+  html.js .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+
+  html.js .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target)::before {
+    opacity: 0.25;
+  }
+
+  /* 1.02 statt 1: Sonst bliebe am Anfang jeder Linie ein runder Punkt stehen */
+  html.js .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__icon path {
+    stroke-dashoffset: 1.02;
+  }
+
+  html.js .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__liste li,
+  html.js .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__hinweis,
+  html.js .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__aktion {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Nebeneinander erscheint die zweite Karte einen Augenblick nach der ersten */
+@media screen and (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-width: 56.25em) {
+  .kern__grid > .kern-karte:nth-child(2) {
+    --kern-verzug: 140ms;
+  }
+}
+
 /* ---------- Leistungen ---------- */
 
 .services__grid {
@@ -3062,6 +3380,45 @@ fieldset[aria-invalid="true"] .chip__body {
     color: var(--c-silver);
     transform: translateY(2px);
   }
+}
+
+/* Erster Eintrag: die Kernkompetenzen, mit demselben Rahmen wie ihre Karten */
+.svc-index__card--kern::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(110deg, rgba(208, 22, 29, 0.85) 0%, rgba(208, 22, 29, 0.3) 24%, rgba(179, 172, 169, 0.24) 60%, rgba(179, 172, 169, 0.14) 100%);
+  clip-path: polygon(
+    calc(var(--cs) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - var(--cs)),
+    calc(100% - var(--cs) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 var(--cs)
+  );
+}
+
+.svc-index__card--kern::before {
+  inset: 1px;
+  clip-path: polygon(
+    calc((var(--cs) - 0.4px) * var(--cut-ratio)) 0,
+    100% 0,
+    100% calc(100% - (var(--cs) - 0.4px)),
+    calc(100% - (var(--cs) - 0.4px) * var(--cut-ratio)) 100%,
+    0 100%,
+    0 calc(var(--cs) - 0.4px)
+  );
+}
+
+.svc-index__card--kern .svc-index__num {
+  padding-top: 6px;
+}
+
+.svc-index__card--kern .cut-mark {
+  width: 22px;
+  height: 11px;
+  color: var(--c-red);
 }
 
 /* ---------- Dienstleistungen: Abschnitte ---------- */
@@ -5077,11 +5434,27 @@ html.js:not(.js-ready) [data-submit] {
     border: 1px solid CanvasText;
   }
 
+  .kern-label,
+  .kern-karte,
+  .svc-index__card--kern {
+    border: 1px solid CanvasText;
+  }
+
+  .kern::before,
+  .kern-label::before,
+  .kern-label::after,
+  .kern-karte::before,
+  .kern-karte::after,
+  .svc-index__card--kern::after {
+    display: none;
+  }
+
   .nav-toggle__icon::before,
   .nav-toggle__icon::after,
   .nav-toggle__bar,
   .hero__subitem::before,
   .svc-help__list li::before,
+  .kern-karte__liste li::before,
   .legal ul > li::before {
     forced-color-adjust: none;
     background: CanvasText;

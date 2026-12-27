@@ -10,6 +10,7 @@
    5. Einzelne Materialbeispiele (Dienstleistungen, Montage & Renovation)
    6. Seite Referenzen: Filter und Bildansicht
    7. Platzhalter (Entwurfsansicht) und Anfrage-Leiste am Handy
+   8. Kernkompetenzen: Karten erscheinen beim Scrollen
    Jeder Teil prüft zuerst, ob seine Elemente auf der Seite
    vorhanden sind, und tut sonst nichts.
    ========================================================= */
@@ -2625,6 +2626,37 @@
   }
 
   /* -------------------------------------------------------
+     8. Kernkompetenzen (Startseite, Dienstleistungen)
+     Die Karten «Demontagen» und «Entkernungen» erscheinen, sobald
+     ihr oberer Rand 12 % der Fensterhöhe über dem unteren Rand
+     steht; Ablauf und Verzögerungen stehen in styles.css.
+     Verborgen sind sie nur mit Skript und ohne «Bewegung
+     reduzieren» (styles.css): Wer das später einschaltet, sieht
+     sie sofort. Fehlt IntersectionObserver, stehen sie sofort da,
+     ebenso wenn dieser Teil abbricht (start()).
+     ------------------------------------------------------- */
+  const showCoreCards = () => {
+    $$('[data-kern-karte]').forEach((card) => card.classList.add('is-sichtbar'));
+  };
+
+  function initCoreCards() {
+    const cards = $$('[data-kern-karte]');
+    if (!cards.length) return;
+    if (prefersReduced() || !('IntersectionObserver' in window)) {
+      showCoreCards();
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        entry.target.classList.add('is-sichtbar');
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    cards.forEach((card) => observer.observe(card));
+  }
+
+  /* -------------------------------------------------------
      Start
      «js-ready» zeigt dem kleinen Skript im Kopf der Seite, dass
      dieses Skript läuft. Fehlt die Klasse, zeigt die Seite die
@@ -2636,13 +2668,14 @@
   function start() {
     const year = $('[data-year]');
     if (year) year.textContent = String(new Date().getFullYear());
-    [initPlaceholders, initNav, initIntro, initEmblemSpin, initHeroServices, initServices,
+    [initPlaceholders, initNav, initIntro, initEmblemSpin, initHeroServices, initCoreCards, initServices,
       initRequest, initContact, initSoloScenes, initReferences, initCtaBar].forEach((init) => {
       try {
         init();
       } catch (error) {
         report(error);
         if (init === initRequest) root.classList.add('anfrage-gestoert');
+        if (init === initCoreCards) showCoreCards();
       }
     });
   }
