@@ -2633,7 +2633,10 @@
      Verborgen sind sie nur mit Skript und ohne «Bewegung
      reduzieren» (styles.css): Wer das später einschaltet, sieht
      sie sofort. Fehlt IntersectionObserver, stehen sie sofort da,
-     ebenso wenn dieser Teil abbricht (start()).
+     ebenso wenn dieser Teil abbricht (start()) oder wenn dieses
+     Skript erst INTRO_FAILSAFE_MS nach dem Aufruf der Seite oder
+     später startet: Dann hat das Sicherheitsnetz in styles.css
+     (Animation kern-failsafe) sie vielleicht schon eingeblendet.
      ------------------------------------------------------- */
   const showCoreCards = () => {
     $$('[data-kern-karte]').forEach((card) => card.classList.add('is-sichtbar'));
@@ -2642,7 +2645,8 @@
   function initCoreCards() {
     const cards = $$('[data-kern-karte]');
     if (!cards.length) return;
-    if (prefersReduced() || !('IntersectionObserver' in window)) {
+    if (prefersReduced() || !('IntersectionObserver' in window)
+      || window.performance.now() >= INTRO_FAILSAFE_MS) {
       showCoreCards();
       return;
     }

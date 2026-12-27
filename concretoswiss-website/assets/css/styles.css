@@ -1699,6 +1699,45 @@ html.js:not(.js-ready)[data-intro="pending"] .hero__cutline {
     opacity: 0;
     transform: translateY(10px);
   }
+
+  /* Sicherheitsnetz wie beim Einstieg (intro-failsafe): Hängt main.js, etwa
+     bei sehr langsamer Verbindung, blenden die Karten 2,5 s nach dem Laden
+     dieser Datei in 0,4 s ein. Startet main.js erst 2,5 s nach dem Aufruf der
+     Seite oder später, zeigt es die Karten sofort (initCoreCards), damit nichts
+     schon Sichtbares nochmals verschwindet. */
+  html.js:not(.js-ready) .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target),
+  html.js:not(.js-ready) .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__liste li,
+  html.js:not(.js-ready) .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__hinweis,
+  html.js:not(.js-ready) .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__aktion {
+    animation: kern-failsafe 400ms ease-out 2500ms forwards;
+  }
+
+  html.js:not(.js-ready) .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target)::before {
+    animation: kern-failsafe-rahmen 400ms ease-out 2500ms forwards;
+  }
+
+  html.js:not(.js-ready) .kern-karte:not(.is-sichtbar):not(:focus-within):not(:target) .kern-karte__icon path {
+    animation: kern-failsafe-linie 400ms ease-out 2500ms forwards;
+  }
+}
+
+@keyframes kern-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kern-failsafe-rahmen {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kern-failsafe-linie {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Nebeneinander erscheint die zweite Karte einen Augenblick nach der ersten */
