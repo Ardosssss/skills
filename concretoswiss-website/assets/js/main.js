@@ -1190,6 +1190,7 @@
     const tabs = $$('[role="tab"]', section);
     const material = $('[data-material]', section);
     const caption = $('[data-material-caption]', section);
+    const badge = $('[data-material-badge]', section);
     const replay = $('[data-replay]', section);
     const sceneEls = {};
     $$('[data-scene-name]', material).forEach((el) => {
@@ -1200,6 +1201,13 @@
       rueckbau: 'Schematische Darstellung: Das Segment wird herausgetrennt und gibt die Öffnung frei.',
       diamant: 'Schematische Darstellung: Die Bohrkrone bohrt einen runden Kern heraus und hinterlässt ein sauberes Bohrloch.',
       kosmetik: 'Ziehen Sie den Regler: links vorher, rechts nachher.',
+    };
+    // Kennzeichnung der Materialansicht: Bei der Diamanttechnik nennt sie, was die Szene zeigt,
+    // denn die Animation zeigt nur die Kernbohrung (nicht auch Betontrennen und Schlitzarbeiten).
+    const badges = {
+      rueckbau: 'Materialbeispiel',
+      diamant: 'Kernbohrung',
+      kosmetik: 'Materialbeispiel',
     };
 
     const panelOf = (tab) => document.getElementById(tab.getAttribute('aria-controls'));
@@ -1287,6 +1295,7 @@
       placeIndicator();
       replay.hidden = name === 'kosmetik';
       if (caption) caption.textContent = captions[name];
+      if (badge) badge.textContent = badges[name];
     };
 
     tabs.forEach((tab) => {
