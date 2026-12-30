@@ -1,0 +1,85 @@
+--- basis-live/index.html
++++ index.html
+@@ -521,2 +521,10 @@
+ .hero .hero-specialty{display:block;margin:clamp(5px,1vw,13px) auto 0;max-width:34ch;font:600 clamp(13px,2.2vw,22px)/1.35 Arial,sans-serif;letter-spacing:.01em;color:#fff8ea;text-shadow:0 1px 5px #172218,0 2px 10px #172218}
++
++/* Urwald-Intro oben: Film, Bilder, Stil und Ablauf kommen von der Adresse in #urwald[data-quelle].
++   Ohne Skript oder ohne Quelle bleibt es weg. Die Höhe entspricht dem Scrollweg in film/info.js. */
++.uw{display:none}
++.uw-an .uw{display:block;position:relative;z-index:38;height:1475vh;height:1475lvh;background:#0c130b}
++.uw-buehne{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0c130b center/cover no-repeat}
++.g-intro .sun,.g-intro .petals{visibility:hidden}
++@media print{.uw-an .uw{display:none}}
+ </style>
+@@ -526,2 +534,18 @@
+ <a class="skip" href="#projekte">Zu den Projekten</a>
++
++<section class="uw" id="urwald" aria-label="Intro: Flug durch den Urwald" data-quelle="https://ardit-urwald.pages.dev/"><div class="uw-buehne" id="uw-buehne"></div></section>
++<script>
++/* Urwald-Intro laden. Kommt intro.js nicht, bleibt die Seite wie bisher (Garten oben). */
++(() => {
++  const root = document.documentElement, q = document.getElementById('urwald').dataset.quelle;
++  const aus = () => root.classList.remove('uw-an');
++  root.classList.add('uw-an');
++  document.getElementById('uw-buehne').style.backgroundImage = `url("${q}bilder/start.webp")`;
++  const s = document.createElement('script');
++  s.src = q + 'intro.js';
++  s.onerror = aus;
++  document.head.append(s);
++  setTimeout(() => { if (!window.URWALD) aus(); }, 12000);
++})();
++</script>
+ 
+@@ -819,3 +843,4 @@
+     // lesen
+-    const heroP = clamp(scrollY / hero.offsetHeight);
++    const heroY = -hero.getBoundingClientRect().top;   // Scrollstrecke ab Beginn des Gartens; darüber kann das Intro stehen
++    const heroP = clamp(heroY / hero.offsetHeight);
+     const sr = statement.getBoundingClientRect();
+@@ -845,3 +870,3 @@
+     if (!soft) {
+-      const sy = scrollY;
++      const sy = heroY;
+       const lin = clamp(sy / (vh * 0.6));
+@@ -1153,3 +1178,4 @@
+     if (burst.sweeping) return;
+-    if (soft || !burst.hats.length) { scrollTo({ top: 0, behavior: soft ? 'auto' : 'smooth' }); return; }
++    const top = hero.getBoundingClientRect().top + scrollY;   // Anfang des Gartens (ohne Intro: 0)
++    if (soft || !burst.hats.length) { scrollTo({ top, behavior: soft ? 'auto' : 'smooth' }); return; }
+     burst.sweeping = true;
+@@ -1157,3 +1183,3 @@
+     flyAway(hats);
+-    const startY = scrollY, D = Math.min(1700, 900 + startY * 0.07);
++    const startY = scrollY, D = Math.min(1700, 900 + (startY - top) * 0.07);
+     let cancelled = false;
+@@ -1165,3 +1191,3 @@
+       const t = Math.min(1, (now - t0) / D);
+-      if (!cancelled) scrollTo({ top: Math.round(startY * (1 - ease(t))), behavior: 'instant' });
++      if (!cancelled) scrollTo({ top: Math.round(top + (startY - top) * (1 - ease(t))), behavior: 'instant' });
+       if (t < 1 && !cancelled) requestAnimationFrame(frame);
+@@ -1220,3 +1246,4 @@
+   });
+-  let heroSeen = true;
++  let heroSeen = hero.getBoundingClientRect().top < innerHeight;   // steht oben das Intro, lädt das Video noch nicht
++  let imIntro = hero.getBoundingClientRect().top >= innerHeight;    // über dem Garten (im Intro): Blüten, Staub und Sonne ruhen
+   video.addEventListener('playing', () => video.classList.add('on'), { once: true });
+@@ -1227,3 +1254,8 @@
+   }
+-  new IntersectionObserver((e) => { heroSeen = e[0].isIntersecting; videoState(); }).observe(hero);
++  new IntersectionObserver((e) => {
++    heroSeen = e[0].isIntersecting;
++    imIntro = !heroSeen && e[0].boundingClientRect.top > 0;
++    document.documentElement.classList.toggle('g-intro', imIntro);
++    videoState(); animState();
++  }).observe(hero);
+   document.addEventListener('visibilitychange', videoState);
+@@ -1305,3 +1337,3 @@
+   function animState() {
+-    const run = !calm.matches && !document.hidden;
++    const run = !calm.matches && !document.hidden && !imIntro;
+     if (run && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+@@ -1315,3 +1347,3 @@
+     const hh = hero.offsetHeight;
+-    const p = clamp(scrollY / hh);
++    const p = clamp(-hero.getBoundingClientRect().top / hh);
+     if (!calm.matches && p < 1) move.style.transform = `translate3d(0,${(p * hh * 0.32).toFixed(1)}px,0) scale(${(1 + p * 0.1).toFixed(4)})`;

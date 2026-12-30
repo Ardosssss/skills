@@ -1,0 +1,83 @@
+Browser: 159.0.8154.112 · Urwald-Ordner: /home/user/ardit-urwald
+
+== Intro desktop
+ok     Intro eingeschaltet (uw-an)
+ok     erstes Filmbild gezeichnet: 1273 ms nach Start der Navigation, Fassung quer, Quelle no-preference, bis dahin 13 Dateien / 15.5 MB von der Urwald-Quelle
+ok     «load» der Seite wartet nicht auf den Film: load fertig nach 1056 ms
+ok     Scrollweg 14,75 Bildschirmhöhen: 14.75
+ok     Browserleiste dunkel im Intro: #0c130b
+ok     Garten-Video wartet: {"src":"garden-d-av1.mp4","laeuft":false,"preload":"none"}
+ok     Sonne und Blüten ruhen (g-intro)
+ok     Kamera folgt bei 3 Höhen: Bild 585 in 502 ms
+ok     Kamera folgt bei 6 Höhen: Bild 1170 in 507 ms
+ok     Kamera folgt bei 9 Höhen: Bild 1717 in 1128 ms
+ok     Kamera folgt bei 11.5 Höhen: Bild 2107 in 1145 ms
+ok     Kamera folgt bei 13.4 Höhen: Bild 2399 in 1134 ms
+ok     am Ende 4 Projektfenster sichtbar: 4
+ok     am Ende «Weiter» statt «Zu den Projekten»
+ok     Intro ruht, sobald der Garten oben ist: 428 → 428 Takte
+ok     Sonne, Blüten und helle Browserleiste wieder da: #F4F3EF
+ok     Garten-Video startet: {"src":"garden-d-av1.mp4","laeuft":true,"preload":"auto"}
+ok     «Zu den Projekten» springt ans Ende des Flugs: 12375 px
+ok     Fokus auf dem ersten Projektfenster: HKBa Coach
+ok     «Weiter» führt zum Garten: 13275 / 13275 px
+ok     Fokus auf dem Hauptinhalt: MAIN
+ok     «Nach oben» endet am Garten-Anfang: 13275 / 13275 px
+ok     Sprunglink «Zu den Projekten» trifft #projekte: 24 px vom oberen Rand
+ok     keine Skriptfehler: 0
+ok     keine Konsolenfehler oder -warnungen: 0
+
+== Intro handy
+ok     Intro eingeschaltet (uw-an)
+ok     erstes Filmbild gezeichnet: 1325 ms nach Start der Navigation, Fassung hoch, Quelle no-preference, bis dahin 13 Dateien / 15.5 MB von der Urwald-Quelle
+ok     «load» der Seite wartet nicht auf den Film: load fertig nach 1109 ms
+ok     Scrollweg 14,75 Bildschirmhöhen: 14.75
+ok     Browserleiste dunkel im Intro: #0c130b
+ok     Garten-Video wartet: {"src":"garden-m-av1.mp4","laeuft":false,"preload":"none"}
+ok     Sonne und Blüten ruhen (g-intro)
+ok     Kamera folgt bei 3 Höhen: Bild 585 in 506 ms
+ok     Kamera folgt bei 6 Höhen: Bild 1170 in 508 ms
+ok     Kamera folgt bei 9 Höhen: Bild 1717 in 520 ms
+ok     Kamera folgt bei 11.5 Höhen: Bild 2107 in 1129 ms
+ok     Kamera folgt bei 13.4 Höhen: Bild 2399 in 1129 ms
+ok     am Ende 4 Projektfenster sichtbar: 4
+ok     am Ende «Weiter» statt «Zu den Projekten»
+ok     Intro ruht, sobald der Garten oben ist: 384 → 384 Takte
+ok     Sonne, Blüten und helle Browserleiste wieder da: #F4F3EF
+ok     Garten-Video startet: {"src":"garden-m-av1.mp4","laeuft":true,"preload":"auto"}
+ok     «Zu den Projekten» springt ans Ende des Flugs: 11605 px
+ok     Fokus auf dem ersten Projektfenster: HKBa Coach
+ok     «Weiter» führt zum Garten: 12449 / 12449 px
+ok     Fokus auf dem Hauptinhalt: MAIN
+ok     «Nach oben» endet am Garten-Anfang: 12449 / 12449 px
+ok     Sprunglink «Zu den Projekten» trifft #projekte: 24 px vom oberen Rand
+ok     Drehen im Garten lädt die Seite nicht neu
+ok     keine Skriptfehler: 0
+ok     keine Konsolenfehler oder -warnungen: 0
+
+== Garten wie live (desktop)
+ok     ohne Intro beginnt der Garten bei 0: 0
+ok     Schweben, Hut, Video-Bewegung, Hinweis und Satz gleich wie live (49/49)
+
+== Garten wie live (handy)
+ok     ohne Intro beginnt der Garten bei 0: 0
+ok     Schweben, Hut, Video-Bewegung, Hinweis und Satz gleich wie live (49/49)
+
+== Reduzierte Bewegung (desktop)
+ok     Film zeigt Bilder: 1
+ok     am Ende keine Ruheschleife, Fenster stehen: 57 → 57, 4 Fenster
+ok     keine Skriptfehler: 0
+
+== Urwald-Quelle nicht erreichbar
+ok     Intro weg, Garten oben wie bisher: {"an":false,"oben":0,"hoehe":11935}
+ok     keine Skriptfehler: 0
+
+== film/info.js fehlt
+ok     Intro weg, Garten oben wie bisher: {"an":false,"oben":0,"hoehe":11935}
+ok     keine Skriptfehler: 0
+
+== ohne JavaScript
+ok     Intro weg, Garten oben wie bisher: {"an":false,"oben":0,"hoehe":7243}
+ok     keine Skriptfehler: 0
+
+Alles grün (64 Prüfungen)

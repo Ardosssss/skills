@@ -1,0 +1,12 @@
+desktop live garten: 1 Verstösse
+    color-contrast (serious): #statement > span:nth-child(1), #statement > span:nth-child(2), #statement > span:nth-child(3), #statement > span:nth-child(4) … 50
+desktop intro anfang: 0 Verstösse
+desktop intro ende: 0 Verstösse
+desktop intro garten: 1 Verstösse
+    color-contrast (serious): #statement > span:nth-child(1), #statement > span:nth-child(2), #statement > span:nth-child(3), #statement > span:nth-child(4) … 50
+handy live garten: 1 Verstösse
+    color-contrast (serious): #statement > span:nth-child(11), span:nth-child(12), span:nth-child(13), span:nth-child(14) … 40
+handy intro anfang: 0 Verstösse
+handy intro ende: 0 Verstösse
+handy intro garten: 1 Verstösse
+    color-contrast (serious): #statement > span:nth-child(11), span:nth-child(12), span:nth-child(13), span:nth-child(14) … 40

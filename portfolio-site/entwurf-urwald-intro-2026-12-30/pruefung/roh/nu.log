@@ -1,0 +1,45 @@
+##### basis-live/index.html
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Error: CSS: “offset-path”: Property “offset-path” doesn't exist.
+At line 151, column 156 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Error: CSS: “offset-rotate”: Property “offset-rotate” doesn't exist.
+From line 151, column 172; to line 151, column 175 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 151, column 193; to line 151, column 194 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 155, column 44; to line 155, column 45 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 155, column 71; to line 155, column 74 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 155, column 97; to line 155, column 98 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Warning: The document is not mappable to XML 1.0 due to two consecutive hyphens in a comment.
+From line 545, column 7; to line 546, column 28 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Warning: The document is not mappable to XML 1.0 due to two consecutive hyphens in a comment.
+From line 608, column 5; to line 609, column 12 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Error: The “sizes” attribute must only be specified if the “srcset” attribute is also specified.
+From line 714, column 35; to line 714, column 238 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/basis-live/index.html
+Document checking completed.
+##### index.html (mit Intro)
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Error: CSS: “offset-path”: Property “offset-path” doesn't exist.
+At line 151, column 156 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Error: CSS: “offset-rotate”: Property “offset-rotate” doesn't exist.
+From line 151, column 172; to line 151, column 175 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 151, column 193; to line 151, column 194 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 155, column 44; to line 155, column 45 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 155, column 71; to line 155, column 74 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Error: CSS: “offset-distance”: Property “offset-distance” doesn't exist.
+From line 155, column 97; to line 155, column 98 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Warning: The document is not mappable to XML 1.0 due to two consecutive hyphens in a comment.
+From line 569, column 7; to line 570, column 28 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Warning: The document is not mappable to XML 1.0 due to two consecutive hyphens in a comment.
+From line 632, column 5; to line 633, column 12 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Error: The “sizes” attribute must only be specified if the “srcset” attribute is also specified.
+From line 738, column 35; to line 738, column 238 in resource file:/home/user/skills/portfolio-site/entwurf-urwald-intro-2026-12-30/index.html
+Document checking completed.
+##### intro.css
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Document checking completed. No errors found.
