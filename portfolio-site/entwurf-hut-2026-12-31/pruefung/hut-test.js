@@ -25,7 +25,7 @@ async function seite(browser, ansicht, { quelle = 'ok', motion = 'no-preference'
   const ctx = await browser.newContext({ ...ANSICHTEN[ansicht], deviceScaleFactor: 1, reducedMotion: motion, javaScriptEnabled: js, locale: 'de-CH' });
   const p = await ctx.newPage();
   const log = { konsole: [], fehler: [], status: [] };
-  p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log.konsole.push(`${m.type()}: ${m.text().slice(0, 160)}`); });
+  p.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message/.test(m.text())) log.konsole.push(`${m.type()}: ${m.text().slice(0, 160)}`); });   // Treiberhinweise der Software-Grafik im Testbrowser zählen nicht
   p.on('pageerror', (e) => log.fehler.push(String(e)));
   p.on('response', (r) => { if (r.status() >= 400) log.status.push(`${r.status()} ${r.url()}`); });
   await p.route('https://ardit.ch/', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'content-security-policy': CSP }, body: HTML }));
@@ -59,6 +59,9 @@ const lage = (p) => p.evaluate((HUT) => {
   };
 }, HUT);
 const springe = (p, y) => p.evaluate((v) => scrollTo({ top: v, behavior: 'instant' }), Math.round(y));
+async function amEnde(p, ms = 40000) {   // warten, bis die Kamera am letzten Filmbild steht (die feine Stufe lädt zuerst)
+  const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(() => window.URWALD.mess.pos >= 2398.5)) return true; await new Promise((r) => setTimeout(r, 250)); } return false;
+}
 async function bild(p, name) { if (BILDER) await p.screenshot({ path: path.join(BILDER, `${name}.jpg`), type: 'jpeg', quality: 80 }); }
 
 (async () => {
@@ -77,7 +80,7 @@ async function bild(p, name) { if (BILDER) await p.screenshot({ path: path.join(
     await springe(p, 6 * l.soll.hoehe); await pause(1500); l = await lage(p);
     melde(l.hut.opacity === 0 && l.klick === 'hidden' && l.gIntro && l.sonne === 0, 'im Flug: Hut unsichtbar, keine Klickfläche, Sonne/Blüten aus', { opacity: l.hut.opacity, klick: l.klick, sonne: l.sonne });
     // letztes Filmbild erreicht: Hut deckungsgleich auf dem Kopf (noch unsichtbar)
-    await springe(p, l.soll.ab); await pause(2500); l = await lage(p);
+    await springe(p, l.soll.ab); await amEnde(p); await pause(1500); l = await lage(p);
     const d = Math.hypot(l.hut.x - l.soll.x, l.hut.y - l.soll.y);
     melde(d < 2 && Math.abs(l.hut.w - l.soll.w) < 2 && l.hut.opacity === 0, 'letztes Filmbild: Hut sitzt auf Ardits Kopf (noch vom Film gezeigt)', { abweichung: +d.toFixed(2), breite: +l.hut.w.toFixed(1), filmbild: Math.round(l.pos) });
     if (BILDER) {   // zur Sichtkontrolle: Hut auf dem Kopf kurz sichtbar machen
@@ -113,7 +116,7 @@ async function bild(p, name) { if (BILDER) await p.screenshot({ path: path.join(
     melde(Math.abs(l.scrollY - l.soll.ab) < 3 && l.hut.opacity === 0, '«Nach oben» führt zum letzten Filmbild, Hut zurück auf dem Kopf', `${l.scrollY} / ${Math.round(l.soll.ab)} px`);
     // Knöpfe im Intro
     await springe(p, 0); await pause(800);
-    await p.click('#uw-vor'); await pause(2500); l = await lage(p);
+    await p.click('#uw-vor'); await amEnde(p); await pause(1500); l = await lage(p);
     melde(l.hut.opacity === 1, '«Zu den Projekten»: am Ende des Flugs ist der Hut schon abgehoben');
     await p.click('#uw-weiter'); await pause(1800); l = await lage(p);
     const fokus = await p.evaluate(() => document.activeElement.tagName);

@@ -13,7 +13,7 @@ ok     nach dem Intro: Sonne/Blüten da, Hut fliegt mit, Klickfläche da: {"sonn
 ok     Hut wechselt den Farbton je Abschnitt: ["#5B86E8","#E79BE0","#F0C24F","#7FB6E6"]
 ok     «Nach oben» führt zum letzten Filmbild, Hut zurück auf dem Kopf: 12060 / 12060 px
 ok     «Zu den Projekten»: am Ende des Flugs ist der Hut schon abgehoben
-ok     «Weiter» führt zum Anfang der Seite, Fokus auf dem Inhalt: 13275 / 13275
+ok     «Weiter» führt zum Anfang der Seite, Fokus auf dem Inhalt: 13276 / 13275
 ok     Sprunglink «Zu den Projekten»: 24 px
 ok     keine Skriptfehler, Konsolenmeldungen oder fehlenden Dateien: 0
 
@@ -30,7 +30,7 @@ ok     nach dem Intro: Sonne/Blüten da, Hut fliegt mit, Klickfläche da: {"sonn
 ok     Hut wechselt den Farbton je Abschnitt: ["#5B86E8","#E79BE0","#F0C24F","#7FB6E6"]
 ok     «Nach oben» führt zum letzten Filmbild, Hut zurück auf dem Kopf: 11310 / 11310 px
 ok     «Zu den Projekten»: am Ende des Flugs ist der Hut schon abgehoben
-ok     «Weiter» führt zum Anfang der Seite, Fokus auf dem Inhalt: 12449 / 12449
+ok     «Weiter» führt zum Anfang der Seite, Fokus auf dem Inhalt: 12450 / 12449
 ok     Sprunglink «Zu den Projekten»: 24 px
 ok     keine Skriptfehler, Konsolenmeldungen oder fehlenden Dateien: 0
 

@@ -1,6 +1,9 @@
-# Ton im Urwald-Intro (Entwurf – nicht live, 31.12.2026)
+# Ton im Urwald-Intro (live seit 31.12.2026)
 
-> **Entwurf – nicht live.** Die Ton-Steuerung ist gebaut und mit einem Prüfton getestet. Es fehlt noch der echte Ton aus dem Originalvideo. Der Film im Repo `ardit-urwald` hat keine Tonspur.
+> **Live:**
+> - Der Ton aus `video/ardit-urwald-mit-ton.mp4` steckt in `film/ton.js` im Repo `ardit-urwald`.
+> - Zweig `ton` ist in `main` übernommen (Commit `b84e2af`), Cloudflare Pages hat veröffentlicht.
+> - Auf ardit.ch selbst musste nichts geändert werden.
 
 ## Wie es funktioniert
 
@@ -29,16 +32,25 @@ Code: Repo `ardit-urwald`, Zweig `ton`, Dateien `intro.js` und `intro.css`. Die 
   - keine Fehler
 - **Bisherige Tests mit der neuen `intro.js`:** weiter 36 von 36 grün (`roh/hut-test-mit-ton.log`).
 
-## Noch offen: echter Ton
+## Echter Ton
 
-Sobald das Originalvideo mit Ton da ist:
+- **Quelle:** `video/ardit-urwald-mit-ton.mp4` (1280 × 720, 30 Bilder/s, 42,0 s; Ton AAC Stereo 48 kHz 256 kbit/s; −17 LUFS).
+- **Zeitachse:** Bild für Bild geprüft. Bis 42 s gilt Filmzeit = Videozeit, auf ein Bild genau. Ab 34 s sind im Video die Projektfenster eingerechnet, deshalb wurde nur die Bildmitte mit Ardit verglichen. Nach 42 s endet das Video; die Ruheschleife des Films nimmt Bilder um 39 bis 40 s wieder auf.
+- **Ton:** Durchgehend Urwald-Stimmung mit Vogelrufen, lauter um 13 bis 24 s (Wasserfall), kein Einzelgeräusch bei den Fenstern. In der letzten Sekunde blendet das Video aus. Die Schleife am Ende nimmt deshalb 37 bis 41 s.
+- **`film/ton.js`:** MP3 192 kbit/s, Stereo, 48 kHz, 42,0 s, Pegel wie im Original (−17,2 LUFS). Die MP3 ist 1,01 MB gross, als Base64 1,35 MB; übertragen wird sie mit Brotli.
 
-1. Den Ton auf die Zeitachse des Films legen; einen Versatz am Anfang gleicht `--ab` aus.
-   ```bash
-   python3 -I pruefung/ton-bauen.py ORIGINAL.mp4 ../../../ardit-urwald/film/ton.js
-   ```
-2. Mit dem echten Ton testen.
-   ```bash
-   PRUEFTON=0 URWALD=../../../ardit-urwald CHROME=/pfad/zu/chrome node pruefung/ton-test.js
-   ```
-3. Zweig `ton` in `main` übernehmen. Cloudflare Pages veröffentlicht dann automatisch.
+```bash
+python3 -I pruefung/ton-bauen.py ardit-urwald-mit-ton.mp4 ../../../ardit-urwald/film/ton.js
+```
+
+## Geprüft mit dem echten Ton und der neuen Fassung von `main`
+
+- **Ton-Test mit echtem Ton:** 20 Prüfungen grün (`roh/ton-test-echt.log`). Beim Anhalten läuft die Schleife hörbar weiter, mit −32 bis −37 dBFS Effektivpegel. Das Ende-Fenster liegt bei 37 bis 41 s.
+- **Ton-Test mit Prüfton:** 20 Prüfungen grün (`roh/ton-test-pruefton.log`). Im Flug folgt der Ton der Kamera mit höchstens 0,44 s Abweichung.
+- **Hut und Seite ohne Hero:** 36 Prüfungen grün mit der neuen `intro.js` (`roh/hut-test-mit-ton.log`).
+- **Live auf ardit.ch, ohne Umleitung** (`roh/live-ton-2026-12-31.log`):
+  - Desktop und Handy: Knopf da; Ton nach 0,6 s bzw. 1 s geladen
+  - im Flug volle Lautstärke, beim Anhalten leise Schleife (41 %)
+  - keine Fehler
+
+Die einzigen Konsolenmeldungen im Testbrowser sind Treiberhinweise («GPU stall due to ReadPixels»). Sie kommen von einer einmaligen Prüfung beim Start in `werk.js`, nicht vom Ton.

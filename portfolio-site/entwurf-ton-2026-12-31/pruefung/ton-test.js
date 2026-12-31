@@ -29,7 +29,7 @@ async function seite(browser, opt, motion = 'no-preference') {
   const ctx = await browser.newContext({ ...opt, deviceScaleFactor: 1, reducedMotion: motion, locale: 'de-CH' });
   const p = await ctx.newPage();
   const log = [];
-  p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log.push(`${m.type()}: ${m.text().slice(0, 160)}`); });
+  p.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message/.test(m.text())) log.push(`${m.type()}: ${m.text().slice(0, 160)}`); });   // Treiberhinweise der Software-Grafik im Testbrowser zählen nicht
   p.on('pageerror', (e) => log.push(String(e)));
   await p.route('https://ardit.ch/', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'content-security-policy': CSP }, body: HTML }));
   for (const [rel, datei] of Object.entries(LOKAL)) await p.route(`https://ardit-urwald.pages.dev/${rel}`, (r) => r.fulfill({ status: 200, contentType: TYP[path.extname(datei)], body: fs.readFileSync(datei) }));
@@ -47,9 +47,14 @@ const messen = (p) => p.evaluate(() => {
     const hz = T.ctx.sampleRate / an.fftSize; let best = -Infinity, bi = 0;
     for (let i = Math.floor(250 / hz); i < Math.ceil(1300 / hz); i++) if (d[i] > best) { best = d[i]; bi = i; }
     r.db = +best.toFixed(1); r.hz = +(bi * hz).toFixed(1); r.tonzeit = +((bi * hz - 300) / 20).toFixed(2);
+    const td = new Float32Array(an.fftSize); an.getFloatTimeDomainData(td); let q = 0; for (const x of td) q += x * x;
+    r.rms = +(10 * Math.log10(q / td.length + 1e-12)).toFixed(1);   // Effektivpegel in dBFS
   }
   return r;
 });
+async function amEnde(p, ms = 40000) {   // warten, bis die Kamera nach «Zu den Projekten» am letzten Filmbild steht
+  const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(() => window.URWALD.mess.pos >= 2398.5)) return true; await pause(250); } return false;
+}
 async function tonAn(p) {
   await p.click('#uw-ton');
   const t0 = Date.now(); let txt;
@@ -93,11 +98,12 @@ async function tonAn(p) {
     for (let i = 0; i < 12; i++) { await pause(400); schleife.push(await messen(p)); }
     const draussen = schleife.filter((x) => x.tonzeit < x.stimme.von - 0.4 || x.tonzeit > x.stimme.bis + 0.4);
     melde(!PRUEFTON || draussen.length === 0, 'Schleife: nur Ton aus dem Fenster um die Stelle, 5 s lang', PRUEFTON ? schleife.map((x) => x.tonzeit) : undefined);
-    melde(schleife.every((x) => x.db > -70), 'Schleife: durchgehend hörbar, keine Lücke', schleife.map((x) => x.db));
+    melde(schleife.every((x) => x.rms > -55), 'Schleife: durchgehend hörbar, keine Lücke (Effektivpegel dBFS)', schleife.map((x) => x.rms));
     // Ende: Ruheschleife bei Ardit
-    await p.click('#uw-vor'); await pause(3500);
+    await p.click('#uw-vor'); melde(await amEnde(p), '«Zu den Projekten»: Kamera am letzten Bild'); await pause(2500);
     m = await messen(p);
-    melde(m.stimme && m.stimme.art === 'schleife' && Math.abs(m.stimme.von - 40) < 0.05 && Math.abs(m.stimme.bis - 45.6) < 0.1, 'Ende: Ton der Ruheschleife (40–45,6 s)', m.stimme && [m.stimme.von, +m.stimme.bis.toFixed(2)]);
+    const dauer = await p.evaluate(() => window.URWALD.ton.dauer), endeBis = Math.min(dauer - 1, 45.6);   // letzte Sekunden des Tons, ohne dessen Ausblenden
+    melde(m.stimme && m.stimme.art === 'schleife' && Math.abs(m.stimme.bis - endeBis) < 0.05 && Math.abs(m.stimme.von - (endeBis - 4)) < 0.05, 'Ende bei Ardit: Schleife aus den letzten Sekunden des Tons', { fenster: m.stimme && [+m.stimme.von.toFixed(2), +m.stimme.bis.toFixed(2)], tonDauer: +dauer.toFixed(2) });
     // Seite verlassen: still; zurück: wieder hörbar
     await p.click('#uw-weiter'); await pause(2000);
     m = await messen(p);
@@ -134,7 +140,7 @@ async function tonAn(p) {
     console.log('\n== Reduzierte Bewegung');
     const { ctx, p, log } = await seite(browser, { viewport: { width: 1440, height: 900 } }, 'reduce');
     await tonAn(p);
-    await p.click('#uw-vor'); await pause(3000);
+    await p.click('#uw-vor'); await amEnde(p); await pause(2500);
     const m = await messen(p);
     melde(m.stimme && m.stimme.art === 'schleife' && m.stimme.bis <= 40.01 && m.stimme.von >= 35.9, 'Ende ohne Ruheschleife: leise Schleife vor dem letzten Bild', m.stimme && [+m.stimme.von.toFixed(2), +m.stimme.bis.toFixed(2)]);
     melde(!log.length, 'keine Fehler', log.slice(0, 3).join(' | ') || '0');
