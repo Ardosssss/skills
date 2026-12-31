@@ -103,6 +103,14 @@ Die `.htaccess` auf dem Server setzt eine Content-Security-Policy. Die Kopie im 
 
 Alte und neue Regel stehen auch in `pruefung/roh/csp-alt.txt` und `csp-neu.txt`.
 
+**Fertige Datei:** `server/.htaccess` ist die Live-Datei vom 31.12. (`basis-live/htaccess-live.txt`), in der nur Zeile 32 geändert ist. Sie ersetzt die `.htaccess` im Ordner der `index.html`.
+
+Geprüft mit Apache 2.4.58:
+- Beide Dateien ergeben «Syntax OK». Die alte erzeugt genau die heutige Live-Regel, die neue die ergänzte. Die übrigen Kopfzeilen und Weiterleitungen sind gleich.
+- Im Browser mit den Apache-Kopfzeilen und den echten Pages-Dateien:
+  - alte Datei: Intro blockiert, wie live;
+  - neue Datei: Intro vollständig (erstes Filmbild nach 1,4 bzw. 1,9 s, Bild 2399, 4 Fenster, «Weiter»), keine Fehler.
+
 ## Speicher auf Infomaniak
 
 - **Bedarf:** 1 Block mehr (4 KiB). Schreibt der Dateimanager beim Hochladen erst eine Kopie, braucht es kurz rund 100 KB.
@@ -171,7 +179,8 @@ Alte und neue Regel stehen auch in `pruefung/roh/csp-alt.txt` und `csp-neu.txt`.
 | Pfad | Inhalt |
 | --- | --- |
 | `index.html`, `index.html.diff` | Startseite mit Intro und Unterschied zum Live-Stand |
-| `basis-live/` | Live-Stand vom 30.12., 21:41 GMT, mit Kopfzeilen |
+| `basis-live/` | Live-Stand vom 30.12., 21:41 GMT, mit Kopfzeilen; `htaccess-live.txt` = `.htaccess` vom Server (31.12.) |
+| `server/.htaccess` | neue `.htaccess` mit ergänzter Sicherheitsregel (nur Zeile 32 geändert) |
 | `vorschau-intro.jpg` | Ablauf auf Desktop und Handy |
 | `pruefung/bauen.py` | baut `index.html` aus dem Live-Stand (optional mit anderer Pages-Adresse) |
 | `pruefung/intro-test.js`, `filmbild-check.py`, `a11y.js` | Tests; Rohresultate in `pruefung/roh/` |
