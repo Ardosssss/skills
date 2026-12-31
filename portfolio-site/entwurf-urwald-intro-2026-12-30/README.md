@@ -6,6 +6,17 @@
 
 Der Flug durch den Urwald aus dem Repo `Ardosssss/ardit-urwald` steht zuoberst auf der Startseite. Am Ende des Flugs steht Ardit am Bach, die vier Projektfenster schweben herein. Danach scrollt man in die bestehende Gartenseite weiter. `vorschau-intro.jpg` zeigt den Ablauf auf Desktop und Handy (Aufnahmen aus dem Test).
 
+## Stand 31.12.2026: online, aber vom Server blockiert
+
+- **Erledigt:**
+  - Der Zweig ist gemergt (Pull Request #1, 30.12., 23:36).
+  - `ardit-urwald.pages.dev` liefert genau die Dateien aus dem Repo.
+  - Die neue `index.html` ist live (30.12., 23:44, sha256 `191e40d0…`).
+- **Noch nötig:**
+  - Die Sicherheitsregel des Servers (Content-Security-Policy aus der `.htaccess` auf Infomaniak) erlaubt Skripte nur von ardit.ch selbst und Bilder nur zusätzlich von `ardit-qv-medien.pages.dev`. Der Browser blockiert deshalb `intro.js` und das Standbild. Das Intro fällt wie vorgesehen weg, und die Seite beginnt mit dem Garten.
+  - In den ersten Tests fehlte diese Kopfzeile, deshalb fiel es erst live auf.
+- **Behebung:** Die Zeile in der `.htaccess` auf dem Server ergänzen, siehe «Sicherheitsregel (CSP) anpassen». Sie wurde mit der echten Seite und der echten Pages-Adresse geprüft.
+
 ## Kurzfassung
 
 | Teil | Wo | Grösse |
@@ -76,6 +87,22 @@ Ohne Intro beginnt der Garten bei 0, und alle Werte sind gleich wie heute (getes
 
 Die Reihenfolge ist fehlertolerant: Ist die neue `index.html` vor Pages online, bleibt das Intro einfach weg, und die Seite beginnt wie heute mit dem Garten.
 
+## Sicherheitsregel (CSP) anpassen
+
+Die `.htaccess` auf dem Server setzt eine Content-Security-Policy. Die Kopie im Repo (`portfolio-site/.htaccess`) ist älter und enthält sie nicht. Ändern muss man also die Datei auf dem Server.
+
+1. Im WebFTP den Ordner mit der `index.html` öffnen. Versteckte Dateien anzeigen lassen, denn `.htaccess` beginnt mit einem Punkt.
+2. `.htaccess` herunterladen und als Rückweg sichern.
+3. Die Zeile mit `Content-Security-Policy` suchen und nur den Text zwischen den doppelten Anführungszeichen ersetzen durch:
+   ```
+   default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://kmuwebstudio.ch https://www.kmuwebstudio.ch; frame-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://ardit-urwald.pages.dev; style-src 'self' 'unsafe-inline' https://ardit-urwald.pages.dev; img-src 'self' data: https://ardit-qv-medien.pages.dev https://ardit-urwald.pages.dev; media-src 'self' https://ardit-garten-medien.pages.dev blob:; font-src 'self' data:; connect-src 'self'
+   ```
+   Gegenüber heute kommt `https://ardit-urwald.pages.dev` bei `script-src`, `style-src` und `img-src` dazu, und `blob:` bei `media-src`. `blob:` braucht der Video-Ersatzweg für Browser ohne WebCodecs; ohne `blob:` bleibt dort das Bild stehen (getestet).
+4. Speichern bzw. wieder hochladen. Die Änderung wirkt sofort.
+5. https://ardit.ch/ in einem privaten Fenster öffnen: Jetzt erscheint der Urwald.
+
+Alte und neue Regel stehen auch in `pruefung/roh/csp-alt.txt` und `csp-neu.txt`.
+
 ## Speicher auf Infomaniak
 
 - **Bedarf:** 1 Block mehr (4 KiB). Schreibt der Dateimanager beim Hochladen erst eine Kopie, braucht es kurz rund 100 KB.
@@ -116,6 +143,10 @@ Die Reihenfolge ist fehlertolerant: Ist die neue `index.html` vor Pages online, 
   - Intro: 0 Verstösse am Anfang und am Ende, Desktop und Handy.
   - Garten: wie live, nur der bekannte Satz-Kontrast im noch nicht eingeblendeten Zustand (`roh/a11y.log`).
 - **Ausfälle:** Quelle nicht erreichbar, `film/info.js` fehlt, kein JavaScript: Das Intro fehlt, der Garten steht oben wie heute.
+- **Nachtrag 31.12., mit der echten Pages-Adresse:**
+  - Ohne Sicherheitsregel: 64 Prüfungen grün (`roh/intro-test-pages.log`). Erstes Filmbild nach 1,6 s auf Desktop und 1,3 s am Handy; die Seite ist nach 1,0 bis 1,2 s fertig geladen.
+  - Mit der neuen Sicherheitsregel: ebenfalls 64 grün, keine Konsolenmeldung (`roh/intro-test-csp-neu.log`); die Filmbilder stimmen.
+  - Live mit der heutigen Regel: Intro blockiert, Garten wie bisher (`roh/live-2026-12-31.log`).
 
 ## Befunde und Hinweise
 
@@ -167,4 +198,10 @@ URWALD=../../../ardit-urwald python3 -I pruefung/filmbild-check.py /tmp/urwald-b
 
 ```bash
 URWALD=../../../ardit-urwald node pruefung/a11y.js
+```
+
+Mit der echten Pages-Adresse und der Sicherheitsregel des Servers (`QUELLE_ECHT`, `CSP`):
+
+```bash
+QUELLE_ECHT=1 CSP="$(cat pruefung/roh/csp-neu.txt)" URWALD=../../../ardit-urwald CHROME=/pfad/zu/chrome node pruefung/intro-test.js /tmp/urwald-bilder
 ```

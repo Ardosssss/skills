@@ -14,6 +14,8 @@ const E = path.resolve(__dirname, '..');
 const URWALD = process.env.URWALD || path.resolve(E, '../../../ardit-urwald');
 const BILDER = process.argv[2] || '';
 const QUELLE = 'https://ardit-urwald.pages.dev/';
+const ECHT = !!process.env.QUELLE_ECHT;
+const CSP = process.env.CSP || '';   // Content-Security-Policy wie auf dem Server (Kopfzeile aus der .htaccess), leer = keine   // 1 = Urwald-Dateien wirklich von Cloudflare Pages holen (nur die Ausfall-Tests fangen ab)
 const ENTWURF = fs.readFileSync(path.join(E, 'index.html'));
 const BASIS = fs.readFileSync(path.join(E, 'basis-live/index.html'));
 const TYP = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.html': 'text/html; charset=utf-8' };
@@ -36,8 +38,13 @@ async function seite(browser, ansicht, { html = ENTWURF, quelle = 'ok', motion =
   const log = { konsole: [], seitenfehler: [], urwaldBytes: 0, urwaldAnfragen: [] };
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log.konsole.push(`${m.type()}: ${m.text()}`); });
   p.on('pageerror', (e) => log.seitenfehler.push(String(e)));
-  await p.route('https://ardit.ch/', (r) => r.fulfill({ status: 200, contentType: TYP['.html'], body: html }));
-  await p.route(`${QUELLE}**`, async (r) => {
+  await p.route('https://ardit.ch/', (r) => r.fulfill({ status: 200, contentType: TYP['.html'], headers: CSP ? { 'content-security-policy': CSP } : {}, body: html }));
+  if (ECHT && quelle === 'ok') p.on('requestfinished', async (rq) => {
+    if (!rq.url().startsWith(QUELLE)) return;
+    log.urwaldAnfragen.push(rq.url());
+    try { log.urwaldBytes += (await rq.sizes()).responseBodySize; } catch {}
+  });
+  else await p.route(`${QUELLE}**`, async (r) => {
     const rel = new URL(r.request().url()).pathname.replace(/^\//, '');
     if (quelle === 'weg') return r.abort('internetdisconnected');
     if (quelle === 'ohne-info' && rel === 'film/info.js') return r.fulfill({ status: 404, body: 'nicht da' });
@@ -125,7 +132,7 @@ const garten = (p) => p.evaluate(() => {
 (async () => {
   const exe = process.env.CHROME;
   const browser = await chromium.launch(exe ? { executablePath: exe, args: ['--autoplay-policy=no-user-gesture-required'] } : {});
-  console.log('Browser:', exe ? await browser.version() : `Playwright-Chromium ${browser.version()}`, '· Urwald-Ordner:', URWALD);
+  console.log('Browser:', exe ? await browser.version() : `Playwright-Chromium ${browser.version()}`, '· Urwald-Quelle:', ECHT ? `${QUELLE} (echt)` : `${URWALD} (lokal)`);
   if (BILDER) fs.mkdirSync(BILDER, { recursive: true });
 
   for (const ansicht of ['desktop', 'handy']) {
