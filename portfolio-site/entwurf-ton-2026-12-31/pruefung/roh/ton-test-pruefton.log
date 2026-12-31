@@ -1,0 +1,28 @@
+Browser 159.0.8154.112 · Ton: ton/ton.js (Prüfton)
+
+== Desktop
+ok     Knopf «Ton an» oben links, Ton zuerst aus: {"text":"Ton an","links":20,"oben":16}
+ok     vor dem Klick kein Ton und nichts geladen
+ok     nach dem Klick: Ton geladen, Knopf zeigt «Ton aus»
+ok     Flug: Ton der Stelle, an der die Kamera ist: {"proben":11,"flug":11,"groessteAbweichungSek":0.24,"neustarts":7}
+ok     Flug: volle Lautstärke: [1,1,1,1,1]
+ok     Anhalten: leise Schleife um diese Stelle: {"gain":0.413,"kamera":4.55,"fenster":[3.55,7.55]}
+ok     Schleife: nur Ton aus dem Fenster um die Stelle, 5 s lang: [4.78,5.19,5.59,5.99,6.4,6.8,7.07,4.11,4.51,4.92,5.32,5.73]
+ok     Schleife: durchgehend hörbar, keine Lücke: [-29,-28.9,-29,-29.1,-28.9,-29.1,-32.6,-29,-28.6,-28.6,-28.7,-28.6]
+ok     Ende: Ton der Ruheschleife (40–45,6 s): [40,45.6]
+ok     nach dem Intro: still: 0
+ok     zurück im Urwald: wieder hörbar: 0.454
+ok     Ton aus: still, Audio angehalten: {"gain":0,"zustand":"suspended"}
+ok     Ton wieder an: {"gain":0.433,"zustand":"running"}
+ok     keine Fehler oder Meldungen (auch keine der Sicherheitsregel): 0
+
+== Handy
+ok     Handy: «Ton an» und «Zu den Projekten» überlappen nicht: {"ton":[20,127],"vor":[214,370],"ueberlapp":false}
+ok     Handy: Antippen schaltet den Ton ein: {"zustand":"running","gain":0.44762563705444336}
+ok     keine Fehler: 0
+
+== Reduzierte Bewegung
+ok     Ende ohne Ruheschleife: leise Schleife vor dem letzten Bild: [36,40]
+ok     keine Fehler: 0
+
+Alles grün (19 Prüfungen)

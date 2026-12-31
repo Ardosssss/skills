@@ -30,6 +30,9 @@ async function seite(browser, ansicht, { quelle = 'ok', motion = 'no-preference'
   p.on('response', (r) => { if (r.status() >= 400) log.status.push(`${r.status()} ${r.url()}`); });
   await p.route('https://ardit.ch/', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'content-security-policy': CSP }, body: HTML }));
   if (quelle === 'weg') await p.route(`${QUELLE}**`, (r) => r.abort('internetdisconnected'));
+  else if (process.env.URWALD_LOKAL) {   // intro.js und intro.css aus einem lokalen Klon von ardit-urwald (zum Prüfen vor dem Hochladen)
+    for (const f of ['intro.js', 'intro.css']) await p.route(`${QUELLE}${f}`, (r) => r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/css', body: fs.readFileSync(path.join(process.env.URWALD_LOKAL, f)) }));
+  }
   await p.goto('https://ardit.ch/', { waitUntil: 'domcontentloaded', timeout: 90000 });
   return { ctx, p, log };
 }
