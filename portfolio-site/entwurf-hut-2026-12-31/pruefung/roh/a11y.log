@@ -1,0 +1,17 @@
+desktop live anfang: 0 Verstösse
+desktop live ende: 0 Verstösse
+desktop live seite: 1 Verstösse
+    color-contrast (serious): 50 Stellen, z. B. #statement > span:nth-child(1)
+desktop entwurf anfang: 0 Verstösse
+desktop entwurf ende: 1 Verstösse
+    color-contrast (serious): 50 Stellen, z. B. #statement > span:nth-child(1)
+desktop entwurf seite: 1 Verstösse
+    color-contrast (serious): 3 Stellen, z. B. span:nth-child(48)
+handy live anfang: 0 Verstösse
+handy live ende: 0 Verstösse
+handy live seite: 1 Verstösse
+    color-contrast (serious): 40 Stellen, z. B. #statement > span:nth-child(11)
+handy entwurf anfang: 0 Verstösse
+handy entwurf ende: 1 Verstösse
+    color-contrast (serious): 50 Stellen, z. B. #statement > span:nth-child(1)
+handy entwurf seite: 0 Verstösse

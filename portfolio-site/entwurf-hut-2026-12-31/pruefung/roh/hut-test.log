@@ -1,0 +1,49 @@
+Browser 159.0.8154.112
+
+== desktop
+ok     Garten-Hero weg, H1 «Ardit Selimi …» bleibt (unsichtbar): Ardit Selimi Webdesign, Web-Apps und digitale Lernprojekte
+ok     Intro läuft, erstes Filmbild gezeichnet
+ok     im Flug: Hut unsichtbar, keine Klickfläche, Sonne/Blüten aus: {"opacity":0,"klick":"hidden","sonne":0}
+ok     letztes Filmbild: Hut sitzt auf Ardits Kopf (noch vom Film gezeigt): {"abweichung":0.01,"breite":57.5,"filmbild":2399}
+ok     Hut hebt ab (+0.12 Bildschirmhöhen): {"x":727,"y":354,"breite":72}
+ok     Hut hebt ab (+0.3 Bildschirmhöhen): {"x":828,"y":463,"breite":124}
+ok     Hut hebt ab (+0.5 Bildschirmhöhen): {"x":1039,"y":658,"breite":168}
+ok     Hut hebt ab (+0.75 Bildschirmhöhen): {"x":1183,"y":694,"breite":186}
+ok     nach dem Intro: Sonne/Blüten da, Hut fliegt mit, Klickfläche da: {"sonne":1,"klick":"visible"}
+ok     Hut wechselt den Farbton je Abschnitt: ["#5B86E8","#E79BE0","#F0C24F","#7FB6E6"]
+ok     «Nach oben» führt zum letzten Filmbild, Hut zurück auf dem Kopf: 12060 / 12060 px
+ok     «Zu den Projekten»: am Ende des Flugs ist der Hut schon abgehoben
+ok     «Weiter» führt zum Anfang der Seite, Fokus auf dem Inhalt: 13275 / 13275
+ok     Sprunglink «Zu den Projekten»: 24 px
+ok     keine Skriptfehler, Konsolenmeldungen oder fehlenden Dateien: 0
+
+== handy
+ok     Garten-Hero weg, H1 «Ardit Selimi …» bleibt (unsichtbar): Ardit Selimi Webdesign, Web-Apps und digitale Lernprojekte
+ok     Intro läuft, erstes Filmbild gezeichnet
+ok     im Flug: Hut unsichtbar, keine Klickfläche, Sonne/Blüten aus: {"opacity":0,"klick":"hidden","sonne":0}
+ok     letztes Filmbild: Hut sitzt auf Ardits Kopf (noch vom Film gezeigt): {"abweichung":0.01,"breite":53.9,"filmbild":2399}
+ok     Hut hebt ab (+0.12 Bildschirmhöhen): {"x":195,"y":331,"breite":60}
+ok     Hut hebt ab (+0.3 Bildschirmhöhen): {"x":222,"y":430,"breite":78}
+ok     Hut hebt ab (+0.5 Bildschirmhöhen): {"x":277,"y":617,"breite":89}
+ok     Hut hebt ab (+0.75 Bildschirmhöhen): {"x":316,"y":655,"breite":97}
+ok     nach dem Intro: Sonne/Blüten da, Hut fliegt mit, Klickfläche da: {"sonne":1,"klick":"visible"}
+ok     Hut wechselt den Farbton je Abschnitt: ["#5B86E8","#E79BE0","#F0C24F","#7FB6E6"]
+ok     «Nach oben» führt zum letzten Filmbild, Hut zurück auf dem Kopf: 11310 / 11310 px
+ok     «Zu den Projekten»: am Ende des Flugs ist der Hut schon abgehoben
+ok     «Weiter» führt zum Anfang der Seite, Fokus auf dem Inhalt: 12449 / 12449
+ok     Sprunglink «Zu den Projekten»: 24 px
+ok     keine Skriptfehler, Konsolenmeldungen oder fehlenden Dateien: 0
+
+== ohne Intro
+ok     Seite beginnt mit «Was ich mache», Hut noch nicht da: {"oben":0}
+ok     Hut fliegt beim Scrollen von oben herein, Sonne/Blüten da: {"y":699}
+ok     keine Skriptfehler: 0
+
+== reduzierte Bewegung
+ok     Intro läuft, Hut ausgeblendet wie bisher
+ok     keine Skriptfehler oder Konsolenmeldungen: 0
+
+== ohne JavaScript
+ok     Intro weg, Seite beginnt mit «Was ich mache»: {"machen":0,"intro":"none"}
+
+Alles grün (36 Prüfungen)

@@ -1,0 +1,24 @@
+{
+ "desktop live anfang": [],
+ "desktop live ende": [],
+ "desktop live seite": [
+  "color-contrast (serious): 50 Stellen, z. B. #statement > span:nth-child(1)"
+ ],
+ "desktop entwurf anfang": [],
+ "desktop entwurf ende": [
+  "color-contrast (serious): 50 Stellen, z. B. #statement > span:nth-child(1)"
+ ],
+ "desktop entwurf seite": [
+  "color-contrast (serious): 3 Stellen, z. B. span:nth-child(48)"
+ ],
+ "handy live anfang": [],
+ "handy live ende": [],
+ "handy live seite": [
+  "color-contrast (serious): 40 Stellen, z. B. #statement > span:nth-child(11)"
+ ],
+ "handy entwurf anfang": [],
+ "handy entwurf ende": [
+  "color-contrast (serious): 50 Stellen, z. B. #statement > span:nth-child(1)"
+ ],
+ "handy entwurf seite": []
+}

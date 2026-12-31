@@ -1,0 +1,324 @@
+--- basis-live/index.html
++++ index.html
+@@ -523,7 +523,9 @@
+ /* Urwald-Intro oben: Film, Bilder, Stil und Ablauf kommen von der Adresse in #urwald[data-quelle].
+-   Ohne Skript oder ohne Quelle bleibt es weg. Die Höhe entspricht dem Scrollweg in film/info.js. */
++   Ohne Skript oder ohne Quelle bleibt es weg. Die Höhe entspricht dem Scrollweg in film/info.js.
++   Ebene 0: Der Hut (Ebene 1) fliegt über dem Film; Sonne und Blüten ruhen, solange das Intro zu sehen ist. */
+ .uw{display:none}
+-.uw-an .uw{display:block;position:relative;z-index:38;height:1475vh;height:1475lvh;background:#0c130b}
++.uw-an .uw{display:block;position:relative;z-index:0;height:1475vh;height:1475lvh;background:#0c130b}
+ .uw-buehne{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0c130b center/cover no-repeat}
+-.g-intro .sun,.g-intro .petals{visibility:hidden}
++.sun,.petals{transition:opacity .6s}
++.g-intro .sun,.g-intro .petals{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+ @media print{.uw-an .uw{display:none}}
+@@ -559,46 +561,3 @@
+ 
+-  <section class="hero" id="hero">
+-    <div class="g-bg" aria-hidden="true"><div class="g-bg__m" id="gMove">
+-      <picture>
+-        <source media="(max-aspect-ratio:1/1)" srcset="garden-live-m.webp">
+-        <img src="garden-live-d.webp" width="2560" height="1920" alt="" fetchpriority="high">
+-      </picture>
+-      <video id="gVideo" muted loop playsinline preload="none"></video>
+-    </div></div>
+-    <div class="wrap">
+-      <!-- Schwebende Karte: Position und Grösse stehen in den Klassen f-a … f-f,
+-           Bewegung über --ax/--ay (Weg), --tx/--ty (Dauer), --ar (Drehung). Jede Karte führt zu ihrem Projekt.
+-           data-depth = wie stark die Karte beim Scrollen mitzieht. -->
+-      <div class="scene-persp"><div class="scene" id="scene">
+-        <a class="float f-a" href="#p-hkba" aria-label="Zum Projekt HKBa Coach" data-depth=".55" style="--d:1;--ax:12px;--ay:16px;--ar:1.2deg;--tx:7.3s;--ty:9.7s;--dl:-2s">
+-          <div class="dx"><div class="dy"><div class="card" style="--rot:-6deg"><div class="chrome" data-label="HKBa Coach"><i></i><i></i><i></i></div><img src="hkba-hero-1440.webp" width="1440" height="900" alt="HKBa Coach: Vorschau des Lernangebots für die KV-Ausbildung"></div></div></div>
+-        </a>
+-        <a class="float f-b" href="#p-kmu" aria-label="Zum Projekt KMU Web Studio" data-depth=".95" style="--d:2;--ax:16px;--ay:12px;--ar:1.6deg;--tx:8.9s;--ty:6.8s;--dl:-5s">
+-          <div class="dx"><div class="dy"><div class="card" style="--rot:5deg"><div class="chrome chrome--dark" data-label="KMU Web Studio"><i></i><i></i><i></i></div><img src="kmuwebstudio-hero-1440.webp?v=3" width="1440" height="900" alt="KMU Web Studio: Vorschau der Startseite für Schweizer KMU"></div></div></div>
+-        </a>
+-        <a class="float f-c" href="#p-qv" aria-label="Zum Projekt QV-Assistent" data-depth="1.25" style="--d:3;--ax:14px;--ay:14px;--ar:1.4deg;--tx:6.4s;--ty:8.3s;--dl:-1s">
+-          <div class="dx"><div class="dy"><div class="card" style="--rot:4deg"><div class="chrome" data-label="QV-Assistent"><i></i><i></i><i></i></div><img src="https://ardit-qv-medien.pages.dev/qv-live-hero-1440-20261207.webp" width="1440" height="900" alt="QV-Assistent: Vorschau des Lernangebots für die KV-Abschlussprüfung"></div></div></div>
+-        </a>
+-        <div class="float f-d" aria-hidden="true" data-depth=".75" style="--d:4;--ax:10px;--ay:18px;--ar:1deg;--tx:9.6s;--ty:7.4s;--dl:-4s">
+-          <div class="dx"><div class="dy"><div class="card" style="--rot:-4deg"><div class="chrome chrome--dark"><i></i><i></i><i></i></div><img src="kmuwebstudio-blue-1440.webp?v=3" width="1440" height="900" alt=""></div></div></div>
+-        </div>
+-        <a class="float f-e" href="#p-hkbd" aria-label="Zum Projekt HKBd Coach" data-depth="1.1" style="--d:5;--ax:9px;--ay:13px;--ar:2deg;--tx:5.8s;--ty:7.9s;--dl:-3s">
+-          <div class="dx"><div class="dy"><div class="card card--phone" style="--rot:-7deg"><span class="keys"></span><img src="hkbd-phone-630.webp" width="630" height="1302" alt="HKBd Coach: mobile Vorschau für Kunden- und Lieferantenbeziehungen"></div></div></div>
+-        </a>
+-
+-        <!-- Porträt: Hochformat 3:4 -->
+-        <figure class="float portrait" data-depth=".3" style="--d:0">
+-          <img src="portrait-1440.webp" width="1440" height="1920" alt="Porträt von Ardit Selimi" fetchpriority="high">
+-          <span class="hat-anchor" id="hatAnchor"></span>
+-        </figure>
+-
+-        <a class="float f-f" href="#p-kmu" aria-label="Zum Projekt KMU Web Studio" data-depth="1.5" style="--d:6;--ax:11px;--ay:15px;--ar:2.2deg;--tx:6.9s;--ty:5.6s;--dl:-6s">
+-          <div class="dx"><div class="dy"><div class="card card--phone" style="--rot:7deg"><span class="keys"></span><img src="kmuwebstudio-phone-630.webp?v=3" width="630" height="1302" alt="KMU Web Studio: mobiler Website-Konfigurator zur Projektauswahl"></div></div></div>
+-        </a>
+-      </div></div>
+-
+-      <h1 class="sig-h"><span class="sr">Ardit Selimi</span><svg class="sig" viewBox="-40 8 1214 312" aria-hidden="true" focusable="false"><path d="M294 178C298 168 311 137 320 114C328 92 345 49 347 43C349 37 341 63 332 79C324 94 311 114 297 136C282 157 263 185 245 207C227 229 206 251 190 267C174 284 155 303 151 306C147 310 157 300 164 289C171 277 183 255 193 239C203 223 216 205 226 192C235 180 246 173 248 164C250 155 246 147 239 139C231 131 219 123 203 118C187 112 164 108 145 107C125 106 100 109 86 114C73 119 65 129 64 136C62 142 62 149 77 153C91 158 120 161 148 162C176 163 214 160 245 159C276 157 309 155 334 153C359 152 383 149 396 150C409 150 407 153 412 156C417 159 422 162 426 166C430 170 433 173 433 178C433 183 430 191 428 198C426 205 422 217 422 218C422 219 424 209 425 204C426 199 429 192 431 188C433 184 436 181 439 179C442 177 446 175 450 175C454 175 457 176 460 178C463 180 463 185 466 186C469 187 473 183 478 182C483 181 489 179 494 178C499 177 508 177 508 178C508 179 498 180 494 183C490 186 484 194 482 199C480 204 481 212 484 215C487 218 494 217 499 214C504 211 509 207 516 196C523 185 531 165 538 150C546 135 555 115 561 104C567 93 572 84 572 82C573 80 568 82 564 90C559 98 552 113 545 130C538 147 526 176 522 190C517 204 517 210 518 214C519 218 525 217 529 216C533 215 539 210 542 206C546 202 550 196 553 192C556 188 560 181 560 182C560 183 554 194 552 200C551 206 549 214 551 216C553 218 560 216 564 214C568 212 571 210 575 204C579 198 583 193 589 180C595 167 612 125 613 124C613 123 599 158 593 172C588 186 583 200 582 208C581 216 584 219 588 220C592 221 601 217 608 214C615 211 628 204 632 202"/><path d="M568 158C569 158 572 156 573 155"/><path d="M584 152C592 151 626 145 634 144"/><path d="M837 62C833 58 828 41 817 36C806 31 785 28 771 30C756 32 740 39 731 48C722 57 717 72 720 84C722 96 737 107 747 118C756 129 772 139 778 152C783 165 784 181 778 194C773 207 761 222 746 232C731 242 707 250 688 252C669 254 644 251 632 246C619 241 612 230 613 222C614 214 625 205 638 200C652 195 673 192 695 191C718 190 756 194 774 196C791 198 793 201 800 200C808 199 816 192 818 188C820 184 817 178 813 178C810 178 799 184 796 190C792 196 790 207 793 212C795 217 803 219 809 218C814 217 819 214 826 206C834 198 842 188 854 170C866 152 887 116 896 100C906 84 909 77 909 74C909 71 903 71 897 80C890 89 879 110 871 130C862 150 850 185 846 200C843 215 847 217 851 218C854 219 862 213 868 208C873 203 882 189 884 190C885 191 877 211 878 214C879 217 886 214 891 210C896 206 908 189 910 190C912 191 902 215 903 216C904 217 911 201 916 196C920 191 927 186 931 186C935 186 938 191 938 196C938 201 930 216 931 216C932 216 939 201 944 196C948 191 955 186 959 186C963 186 966 191 966 196C966 201 957 217 959 216C962 215 977 190 980 190C982 190 972 211 974 214C976 217 979 211 990 208C1001 205 1019 200 1038 194C1058 188 1092 173 1106 170C1120 167 1128 169 1121 178C1115 187 1100 212 1068 226C1037 240 1021 252 933 262C844 272 648 280 540 284C431 288 349 286 280 284C210 282 149 274 123 272"/><path d="M897 160C898 160 901 158 902 157"/><path d="M991 160C992 160 995 158 996 157"/></svg> <span class="hero-specialty">Webdesign, Web-Apps und digitale Lernprojekte</span></h1>
+-      <a class="cue" id="cue" href="#machen" aria-label="Nach unten scrollen"><span></span></a>
+-    </div>
+-  </section>
++  <h1 class="sr">Ardit Selimi <span>Webdesign, Web-Apps und digitale Lernprojekte</span></h1>
+ 
+@@ -804,13 +763,28 @@
+ 
+-  const hero = document.getElementById('hero');
+-  const floats = [...document.querySelectorAll('.float')].map((el) => ({ el, depth: +el.dataset.depth }));
+-  let heroLive = true;
+   const hat = document.getElementById('hat');
+   const hatHit = document.getElementById('hatHit');
+-  const portrait = document.querySelector('.portrait');
+-  const hatAnchor = document.getElementById('hatAnchor');
+-  const scene = document.getElementById('scene');
+-  // Lage des Huts im Porträt (Anteile von Breite und Höhe) und Grundmass des Hut-Elements
+-  const HAT = { base: 200, ratio: 0.6312 };   // Grundmass des Hut-Elements; die Lage im Porträt gibt .hat-anchor vor
+-  let portraitOff = 0, hatK = -1, hatZone = '';
++  const intro = document.getElementById('urwald');
++  const HAT = { base: 200, ratio: 0.6312 };   // Grundmass des Hut-Elements (Bild 751 × 474)
++  let hatK = -1, hatZone = '';
++  // Abflug des Huts: von Ardits Kopf im letzten Bild des Urwald-Films. Lage in Filmpixeln der breiten Fassung
++  // (1920 × 1080); die schmale Fassung ist derselbe Ausschnitt, mittig. b = Breite des Hut-Elements.
++  const HUT_IM_FILM = { x: 957, y: 402, b: 69 };
++  // Startpunkt (Lage und Grösse auf dem Bildschirm) und Scrollstelle, ab der der Hut abhebt.
++  // Mit Intro: Ardits Kopf, sobald das letzte Filmbild erreicht ist. Ohne Intro: oben in der Mitte knapp über
++  // dem Bildrand; der Hut fliegt dann von oben herein. Solange das Intro noch lädt, hebt er nicht ab.
++  function hatStart(vw) {
++    if (!intro || !root.classList.contains('uw-an')) return { x: vw / 2, y: -80, w: 120, ab: 0 };
++    const m = window.URWALD && window.URWALD.mess, F = window.FILMINFO;
++    if (!m || !m.geladen || !F) return { x: vw / 2, y: -80, w: 120, ab: Infinity };
++    const D = Object.assign({}, F.gemeinsam, F[m.geladen[2]]);
++    const b = document.getElementById('uw-buehne').getBoundingClientRect();
++    const s = Math.max(b.width / D.breite, b.height / 1080);   // wie object-fit: cover
++    const fx = HUT_IM_FILM.x - (1920 - D.breite) / 2;
++    return {
++      x: b.left + b.width / 2 + (fx - D.breite / 2) * s,
++      y: b.top + b.height / 2 + (HUT_IM_FILM.y - 540) * s,
++      w: HUT_IM_FILM.b * s,
++      ab: intro.getBoundingClientRect().top + scrollY + D.weg[D.weg.length - 1][0] * b.height,
++    };
++  }
+   // Farbton und Stärke des Schimmers je Abschnitt
+@@ -843,7 +817,5 @@
+     // lesen
+-    const heroY = -hero.getBoundingClientRect().top;   // Scrollstrecke ab Beginn des Gartens; darüber kann das Intro stehen
+-    const heroP = clamp(heroY / hero.offsetHeight);
+     const sr = statement.getBoundingClientRect();
+-    const pr = hatAnchor.getBoundingClientRect();   // berücksichtigt auch die 3D-Neigung
+     const vw = root.clientWidth;
++    const hs = hatStart(vw);
+     for (const z of zones) z.top = z.el.getBoundingClientRect().top;
+@@ -863,17 +835,9 @@
+     // schreiben
+-    if (!soft && (heroP < 1 || heroLive)) {
+-      heroLive = heroP < 1;
+-      for (const f of floats) f.el.style.transform = `translate3d(0,${-heroP * f.depth * 150}px,0)`;
+-    }
+-
+-    // Hut: bei k = 0 deckungsgleich auf dem Kopf, bei k = 1 frei schwebend auf einer Bahn, die der Scroll-Position folgt
++    // Hut: bei k = 0 deckungsgleich auf Ardits Kopf im letzten Filmbild, bei k = 1 frei schwebend auf einer Bahn,
++    // die der Scroll-Position folgt
+     if (!soft) {
+-      const sy = heroY;
++      const sy = Number.isFinite(hs.ab) ? scrollY - hs.ab : -1;   // Scrollstrecke seit dem letzten Filmbild
+       const lin = clamp(sy / (vh * 0.6));
+       const k = lin * lin * (3 - 2 * lin);
+-      const nextOff = heroLive ? -heroP * 0.3 * 150 : portraitOff;   // das Porträt wird in diesem Frame erst verschoben
+-      const ax = pr.left + pr.width / 2;
+-      const ay = pr.top + pr.height / 2 + (nextOff - portraitOff);
+-      portraitOff = nextOff;
+-      const aw = pr.width;
++      const ax = hs.x, ay = hs.y, aw = hs.w;
+       const fw = Math.max(86, Math.min(180, vw * 0.115));
+@@ -890,7 +854,4 @@
+       const kr = Math.round(k * 200) / 200;
+-      if (kr !== hatK) { hatK = kr; hat.style.setProperty('--k', kr); hat.style.opacity = Math.min(1, kr * 25); }   // auf dem Kopf trägt das Foto den Hut selbst
+-      // die Neigung klingt beim Wegscrollen aus, damit der Hut sauber abhebt
+-      cue.style.opacity = sy > 4 ? Math.max(0, 0.55 * (1 - sy / 160)) : '';
+-      const gain = 1 - clamp(sy / (vh * 0.25));
+-      if (gain !== tiltGain) { tiltGain = gain; tiltKick(); }
++      // auf dem Kopf trägt der Film den Hut selbst; solange er dort sitzt, ist auch die Klickfläche weg
++      if (kr !== hatK) { hatK = kr; hat.style.setProperty('--k', kr); hat.style.opacity = Math.min(1, kr * 25); hatHit.style.visibility = kr > 0 ? '' : 'hidden'; }
+     }
+@@ -918,49 +879,2 @@
+ 
+-  // 3D-Neigung des Hero-Blocks: Die Ecke gegenüber der Maus kommt nach vorn, in der Bildmitte liegt der Block flach
+-  let tiltIdle = 0, aimX = 0, aimY = 0, tiltX = 0, tiltY = 0, tiltGain = 1, tiltRaf = 0, tiltLast = 0;
+-  function tiltFrame(t) {
+-    const dt = tiltLast ? Math.min(50, t - tiltLast) : 16;
+-    tiltLast = t;
+-    const f = 1 - Math.exp(-dt / 150);
+-    const gx = on ? aimX * tiltGain : 0, gy = on ? aimY * tiltGain : 0;
+-    tiltX += (gx - tiltX) * f;
+-    tiltY += (gy - tiltY) * f;
+-    const done = Math.abs(gx - tiltX) < 0.0015 && Math.abs(gy - tiltY) < 0.0015;
+-    if (done) { tiltX = gx; tiltY = gy; }
+-    const tilted = !!(tiltX || tiltY || gx || gy);
+-    depth(tilted);
+-    scene.style.transform = tiltX || tiltY ? `rotateX(${(-tiltY * 10).toFixed(3)}deg) rotateY(${(tiltX * 13).toFixed(3)}deg)` : '';
+-    tiltRaf = done ? 0 : requestAnimationFrame(tiltFrame);
+-    if (done) tiltLast = 0;
+-  }
+-  // Räumlich nur während der Neigung: erst 3D einschalten, dann die Ebenen in die Tiefe gleiten lassen;
+-  // zurück in umgekehrter Reihenfolge, damit nichts springt. Danach wird die Szene wieder flach und scharf gezeichnet.
+-  let deep = false, flatTimer = 0;
+-  function depth(want) {
+-    if (want === deep) return;
+-    deep = want;
+-    clearTimeout(flatTimer);
+-    if (want) {
+-      scene.classList.add('is-3d');
+-      requestAnimationFrame(() => { if (deep) scene.classList.add('is-deep'); });
+-    } else {
+-      scene.classList.remove('is-deep');
+-      flatTimer = setTimeout(() => { if (!deep) scene.classList.remove('is-3d'); }, 500);
+-    }
+-    // der Hut liest die Lage des Porträts, solange es in die Tiefe gleitet
+-    const until = performance.now() + 520;
+-    (function follow() { request(); if (performance.now() < until) requestAnimationFrame(follow); })();
+-  }
+-  function tiltKick() { if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltFrame); }
+-  addEventListener('pointermove', (e) => {
+-    if (!on || soft || e.pointerType === 'touch') return;
+-    aimX = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
+-    aimY = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1));
+-    tiltKick();
+-    // ruht die Maus, legt sich der Block wieder flach und wird gestochen scharf gezeichnet
+-    clearTimeout(tiltIdle);
+-    tiltIdle = setTimeout(() => { aimX = aimY = 0; tiltKick(); }, 2000);
+-  });
+-  root.addEventListener('pointerleave', () => { aimX = aimY = 0; tiltKick(); });
+-
+   function request() {
+@@ -982,8 +896,2 @@
+     }
+-    if (soft) {
+-      for (const f of floats) f.el.style.transform = '';
+-      portraitOff = 0;
+-      aimX = aimY = 0; tiltKick();
+-    }
+-    heroLive = true;
+     paint();
+@@ -1001,6 +909,2 @@
+   new IntersectionObserver(([en]) => skills.classList.toggle('live', en.isIntersecting)).observe(skills);
+-  const cue = document.getElementById('cue');
+-
+-  // Schweben anhalten, sobald der Hero nicht mehr zu sehen ist
+-  new IntersectionObserver(([en]) => hero.classList.toggle('paused', !en.isIntersecting)).observe(hero);
+ 
+@@ -1008,3 +912,2 @@
+   addEventListener('resize', request);
+-  portrait.addEventListener('animationend', request);
+   addEventListener('load', request);
+@@ -1031,25 +934,2 @@
+   const rnd = (a, b) => a + Math.random() * (b - a);
+-
+-  // --- Unterschrift: wird beim Laden Strich für Strich mit gleichmässigem Stifttempo geschrieben,
+-  //     kurze Pausen dort, wo der Stift abgesetzt wird. Maus darüber oder Antippen: neu unterschreiben.
+-  const sig = hero.querySelector('.sig');
+-  const strokes = [...sig.querySelectorAll('path')].map((el) => ({ el, len: el.getTotalLength() }));
+-  let sigBusy = false, sigAnims = [];
+-  function sign() {
+-    if (!on || soft || sigBusy) return;
+-    sigBusy = true;
+-    for (const a of sigAnims) a.cancel();
+-    sigAnims = [];
+-    let t = 380;
+-    for (const s of strokes) {
+-      const dur = Math.max(90, (s.len / 1500) * 1000);
+-      s.el.style.strokeDasharray = `${s.len} ${s.len}`;
+-      sigAnims.push(s.el.animate([{ strokeDashoffset: s.len }, { strokeDashoffset: 0 }], { duration: dur, delay: t, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'both' }));
+-      t += dur + 110;
+-    }
+-    setTimeout(() => { sigBusy = false; }, t + 1200);
+-  }
+-  setTimeout(sign, 0);   // erst nachdem start() die Bewegung eingeschaltet hat
+-  sig.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') sign(); });
+-  sig.addEventListener('click', sign);
+ 
+@@ -1178,3 +1058,3 @@
+     if (burst.sweeping) return;
+-    const top = hero.getBoundingClientRect().top + scrollY;   // Anfang des Gartens (ohne Intro: 0)
++    const hs = hatStart(root.clientWidth), top = Number.isFinite(hs.ab) ? hs.ab : 0;   // dorthin, wo der Hut abhebt: letztes Filmbild (ohne Intro: ganz oben)
+     if (soft || !burst.hats.length) { scrollTo({ top, behavior: soft ? 'auto' : 'smooth' }); return; }
+@@ -1211,3 +1091,3 @@
+ 
+-  calm.addEventListener('change', () => { start(calm.matches); if (soft) { dismissHats(); for (const a of sigAnims) a.cancel(); sigAnims = []; for (const s of strokes) s.el.style.strokeDasharray = ''; } });
++  calm.addEventListener('change', () => { start(calm.matches); if (soft) dismissHats(); });
+   start(calm.matches);
+@@ -1217,8 +1097,5 @@
+ <script>
+-/* Garten: Video, Blütenblätter, Sonnenlicht */
++/* Garten: Blütenblätter und Sonnenlicht */
+ (() => {
+   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+-  const hero = document.getElementById('hero');
+-  const move = document.getElementById('gMove');
+-  const video = document.getElementById('gVideo');
+   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+@@ -1226,38 +1103,12 @@
+ 
+-  /* ---- Video: Hochformat-Ausschnitt fürs Handy, sonst das breite Bild; bestes Format, das der Browser kann ---- */
+-  const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+-  const kind = tall ? 'm' : 'd';
+-  const originals = 'https://ardit-garten-medien.pages.dev';
+-  const types = [
+-    ['av1', 'video/mp4; codecs="av01.0.12M.08"'],
+-    ['hevc', 'video/mp4; codecs="hvc1"'],
+-    ['h264', 'video/mp4']
+-  ];
+-  const choices = types
+-    .filter(([format, mime]) => format === 'h264' || video.canPlayType(mime))
+-    .map(([format]) => `${originals}/garden-${kind}-${format}.mp4`);
+-  choices.push(`garden-live-${kind}.mp4`);
+-  let sourceIndex = 0;
+-  video.src = choices[0];
+-  video.addEventListener('error', () => {
+-    if (++sourceIndex >= choices.length) return;
+-    video.src = choices[sourceIndex];
+-    videoState();
+-  });
+-  let heroSeen = hero.getBoundingClientRect().top < innerHeight;   // steht oben das Intro, lädt das Video noch nicht
+-  let imIntro = hero.getBoundingClientRect().top >= innerHeight;    // über dem Garten (im Intro): Blüten, Staub und Sonne ruhen
+-  video.addEventListener('playing', () => video.classList.add('on'), { once: true });
+-  function videoState() {
+-    if (calm.matches || !heroSeen || document.hidden) { video.pause(); return; }
+-    if (video.preload !== 'auto') video.preload = 'auto';
+-    const p = video.play(); if (p) p.catch(() => {});
+-  }
+-  new IntersectionObserver((e) => {
+-    heroSeen = e[0].isIntersecting;
+-    imIntro = !heroSeen && e[0].boundingClientRect.top > 0;
++  /* ---- Solange das Urwald-Intro zu sehen ist, ruhen Blüten, Staub und Sonne (sie lägen sonst über dem Film) ---- */
++  const intro = document.getElementById('urwald');
++  const introDa = () => !!intro && document.documentElement.classList.contains('uw-an') && intro.getBoundingClientRect().bottom > 0;
++  let imIntro = introDa();
++  document.documentElement.classList.toggle('g-intro', imIntro);
++  if (intro) new IntersectionObserver(() => {
++    imIntro = introDa();
+     document.documentElement.classList.toggle('g-intro', imIntro);
+-    videoState(); animState();
+-  }).observe(hero);
+-  document.addEventListener('visibilitychange', videoState);
+-  calm.addEventListener('change', videoState);
++    animState();
++  }).observe(intro);
+ 
+@@ -1342,12 +1193,2 @@
+ 
+-  /* ---- Scrollen: Video zieht langsamer mit und kommt leicht näher ---- */
+-  let queued = false;
+-  function frame() {
+-    queued = false;
+-    const hh = hero.offsetHeight;
+-    const p = clamp(-hero.getBoundingClientRect().top / hh);
+-    if (!calm.matches && p < 1) move.style.transform = `translate3d(0,${(p * hh * 0.32).toFixed(1)}px,0) scale(${(1 + p * 0.1).toFixed(4)})`;
+-  }
+-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+-
+   let rT = 0;
+@@ -1363,4 +1204,2 @@
+   animState();
+-  videoState();
+-  frame();
+ })();
